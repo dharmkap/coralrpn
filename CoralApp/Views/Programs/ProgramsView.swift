@@ -1,0 +1,227 @@
+import SwiftUI
+import CoralMath
+import CoralEngine
+
+struct ProgramsView: View {
+    @Bindable var vm: CalculatorViewModel
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var tab = 0
+    @State private var newName = ""
+    @State private var newParams = "x"
+    @State private var newBody = ""
+    @State private var testArgs = "3, 4"
+    @State private var runResult = ""
+    @State private var newMacroName = ""
+    @State private var aiPrompt = ""
+    @State private var aiSummary = ""
+    @State private var isGeneratingAI = false
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                Picker("Kind", selection: $tab) {
+                    Text("Formulas & Scripts").tag(0)
+                    Text("HP Keystroke").tag(1)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+
+                if tab == 0 {
+                    formulasTab
+                } else {
+                    keystrokeTab
+                }
+            }
+            .navigationTitle("Programs & Formulas")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    WorkspaceHelpButton(topic: .programs)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private var formulasTab: some View {
+        List {
+            Section("Saved Formulas & Scripts") {
+                ForEach(vm.engine.userFormulas) { formula in
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(formula.signature)
+                                .font(.system(.headline, design: .monospaced))
+                                .foregroundStyle(Color.accentColor)
+                            Spacer()
+                            Button("Run (Stack)") {
+                                let res = vm.engine.runFormula(formula)
+                                runResult = "\(formula.name) → \(vm.engine.format(res))"
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.small)
+                        }
+                        Text(formula.body)
+                            .font(.system(.caption, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 2)
+                }
+                .onDelete {
+                    vm.engine.userFormulas.remove(atOffsets: $0)
+                    CoralPersistenceController.shared.saveFormulas(vm.engine.userFormulas)
+                }
+            }
+
+            if !runResult.isEmpty {
+                Section("Last Run") {
+                    Text(runResult)
+                        .font(.system(.body, design: .monospaced))
+                }
+            }
+
+            Section("New Formula / Script") {
+                HStack(spacing: 8) {
+                    TextField("Describe formula (e.g. cylinder volume, BMI)", text: $aiPrompt)
+                    Button {
+                        generateFormulaWithAI()
+                    } label: {
+                        if isGeneratingAI {
+                            ProgressView()
+                        } else {
+                            Label("AI", systemImage: "sparkles")
+                                .font(.caption.weight(.semibold))
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                    .disabled(isGeneratingAI || aiPrompt.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+
+                if !aiSummary.isEmpty {
+                    Text(aiSummary)
+                        .font(.caption)
+                        .foregroundStyle(Color.accentColor)
+                }
+
+                TextField("Name (e.g. area)", text: $newName)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                TextField("Parameters (e.g. a, b)", text: $newParams)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                TextEditor(text: $newBody)
+                    .font(.system(.body, design: .monospaced))
+                    .frame(minHeight: 80)
+                    .overlay(alignment: .topLeading) {
+                        if newBody.isEmpty {
+                            Text("Expression or script (let / if / while / return)")
+                                .font(.caption)
+                                .foregroundStyle(.tertiary)
+                                .padding(.top, 8)
+                                .padding(.leading, 4)
+                                .allowsHitTesting(false)
+                        }
+                    }
+                Button("Save Formula") {
+                    let cleanName = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let params = newParams.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+                    guard !cleanName.isEmpty, !newBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+                    vm.engine.userFormulas.append(UserFormula(name: cleanName, parameters: params, body: newBody))
+                    CoralPersistenceController.shared.saveFormulas(vm.engine.userFormulas)
+                    newName = ""; newParams = "x"; newBody = ""
+                }
+                .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || newBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        }
+    }
+
+    private var keystrokeTab: some View {
+        List {
+            Section("Record New Keystroke Macro") {
+                TextField("Macro name or AI description (e.g. Cylinder Volume)", text: $newMacroName)
+                HStack(spacing: 12) {
+                    Button {
+                        let name = newMacroName
+                        newMacroName = ""
+                        vm.startMacroRecording(name: name)
+                        dismiss()
+                    } label: {
+                        Label("Record Live", systemImage: "record.circle.fill")
+                            .foregroundStyle(.red)
+                    }
+                    Spacer()
+                    Button {
+                        generateMacroWithAI()
+                    } label: {
+                        Label("Generate with AI", systemImage: "sparkles")
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .disabled(isGeneratingAI || newMacroName.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+
+            Section("Saved HP Keystroke Programs") {
+                ForEach(vm.engine.keystrokePrograms) { prog in
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(prog.name)
+                                .font(.headline)
+                            Spacer()
+                            Button("XEQ") {
+                                vm.engine.runKeystrokeProgram(prog)
+                                dismiss()
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.small)
+                        }
+                        Text(prog.steps.enumerated().map { String(format: "%02d %@", $0.offset + 1, $0.element.description) }.joined(separator: "  ·  "))
+                            .font(.system(.caption2, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 2)
+                }
+                .onDelete { offsets in
+                    vm.engine.keystrokePrograms.remove(atOffsets: offsets)
+                    CoralPersistenceController.shared.saveKeystrokePrograms(vm.engine.keystrokePrograms)
+                }
+            }
+        }
+    }
+
+    private func generateFormulaWithAI() {
+        let prompt = aiPrompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !prompt.isEmpty else { return }
+        isGeneratingAI = true
+        Task {
+            let gen = await CoralAIService.shared.generateFormulaOrMacro(from: prompt)
+            await MainActor.run {
+                newName = gen.name
+                newParams = gen.parameters.joined(separator: ", ")
+                newBody = gen.formulaBody
+                aiSummary = gen.summary
+                isGeneratingAI = false
+            }
+        }
+    }
+
+    private func generateMacroWithAI() {
+        let prompt = newMacroName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !prompt.isEmpty else { return }
+        isGeneratingAI = true
+        Task {
+            let gen = await CoralAIService.shared.generateFormulaOrMacro(from: prompt)
+            await MainActor.run {
+                let prog = KeystrokeProgram(name: gen.name, steps: gen.rpnSteps)
+                vm.engine.keystrokePrograms.append(prog)
+                CoralPersistenceController.shared.saveKeystrokePrograms(vm.engine.keystrokePrograms)
+                newMacroName = ""
+                isGeneratingAI = false
+            }
+        }
+    }
+}

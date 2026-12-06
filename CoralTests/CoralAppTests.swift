@@ -1,0 +1,342 @@
+import Testing
+import Foundation
+import CoralMath
+import CoralEngine
+@testable import Coral
+
+// MARK: - KeyHelpCatalog Tests
+
+@Suite("KeyHelpCatalog Coverage & Integrity")
+struct KeyHelpCatalogTests {
+
+    @Test("All keypad keys, soft rows, palette tabs, and annunciators have dedicated help entries")
+    func allKeysHaveRealHelpEntries() {
+        let keysToVerify = [
+            // Shift & Trig & Logs
+            "2nd", "sin", "sin⁻¹", "cos", "cos⁻¹", "tan", "tan⁻¹",
+            "ln", "eˣ", "log", "10ˣ", "log₂", "2ˣ", "sinh", "cosh", "tanh",
+            // Powers, Roots, Fractions, Number Theory & Engineering
+            "x²", "√x", "x³", "∛x", "xʸ", "ʸ√x", "1/x", "x!",
+            "GCD", "LCM", "HYP", "Δ%", "FIB", "P≥x",
+            "FLR", "CEIL", "FP", "IP", "RND", "RAN",
+            // RPN & Editing
+            "ENTER", "x↔y", "R↓", "R↑", "DROP", "LASTx",
+            "CLx", "AC", "⌫", "EE", "±", "%", "mod", "nCr", "nPr", "|x|",
+            // Constants & Memory
+            "π", "e", "φ", "STO", "RCL", "M+", "M−", "MC",
+            // Palette Tabs
+            "SCI", "CPLX", "MAT", "UNIT", "BASE", "STAT", "GRAPH", "FIN", "PROG", "AI",
+            // Display Annunciators & Base-N
+            "RPN", "ALG", "DEG", "RAD", "GRAD", "EXACT", "DEC_MODE",
+            "HEX", "DEC", "OCT", "BIN", "8b", "16b", "32b", "64b", "SGN", "UNS",
+            "FMT_NORM", "FMT_FIX", "FMT_SCI", "FMT_ENG", "UNDO"
+        ]
+
+        for key in keysToVerify {
+            let entry = KeyHelpCatalog.entry(primary: key, secondary: nil)
+            #expect(
+                !entry.primary.summary.hasPrefix("Executes the "),
+                "Key '\(key)' fell back to generic help text instead of a dedicated catalog entry"
+            )
+            #expect(!entry.primary.title.isEmpty)
+            #expect(!entry.primary.rpnUsage.isEmpty)
+            #expect(!entry.primary.algUsage.isEmpty)
+            #expect(!entry.primary.example.isEmpty)
+        }
+    }
+
+    @Test("Primary + secondary pair returns both help details")
+    func primaryAndSecondaryPair() {
+        let entry = KeyHelpCatalog.entry(primary: "sin", secondary: "sin⁻¹")
+        #expect(entry.primary.label == "sin")
+        #expect(entry.secondary?.label == "sin⁻¹")
+    }
+}
+
+// MARK: - CoralAIService Tests
+
+@Suite("CoralAIService Natural-Language Solver & Macro Generator")
+@MainActor
+struct CoralAIServiceTests {
+
+    @Test("Solves natural-language math expressions including sqrt(-1) and exact symbolic fractions")
+    func naturalLanguageMathExpressions() async {
+        let engine = CalculatorEngine(inputMode: .rpn, stackMode: .classic4, angleMode: .deg)
+        let ai = CoralAIService.shared
+
+        // sqrt(-1) -> i
+        let sqrtNeg1 = await ai.solveNaturalLanguage("What is the sqrt of -1?", engine: engine)
+        #expect(sqrtNeg1.formattedResult == "i")
+        #expect(sqrtNeg1.verifiedValue != nil)
+
+        // sqrt(144) -> 12
+        let sqrt144 = await ai.solveNaturalLanguage("What is the square root of 144?", engine: engine)
+        #expect(sqrt144.formattedResult == "12")
+
+        // Exact linear combination 3*pi/2 + 4/5 -> (15π + 8)/10
+        let exact = await ai.solveNaturalLanguage("3*pi/2 + 4/5", engine: engine)
+        #expect(exact.formattedResult == "(15π + 8)/10")
+
+        // Empty query returns guidance without crashing
+        let empty = await ai.solveNaturalLanguage("   ", engine: engine)
+        #expect(empty.verifiedValue == nil)
+        #expect(!empty.explanation.isEmpty)
+    }
+
+    @Test("Solves unit conversions, loans, percentages, GCD/LCM, factorial, and Fibonacci")
+    func domainSpecificNaturalLanguageQueries() async {
+        let engine = CalculatorEngine(inputMode: .rpn, stackMode: .classic4, angleMode: .deg)
+        let ai = CoralAIService.shared
+
+        // Unit conversion: 100 km to mi
+        let conv = await ai.solveNaturalLanguage("Convert 100 km to mi", engine: engine)
+        #expect(conv.verifiedValue != nil)
+        #expect(conv.formattedResult?.contains("mi") == true)
+
+        // Loan monthly payment
+        let loan = await ai.solveNaturalLanguage("Monthly payment on 400000 at 6.5% for 30 years", engine: engine)
+        #expect(loan.verifiedValue != nil)
+        if let payment = loan.verifiedValue?.decimalValue?.doubleValue {
+            #expect(abs(payment - 2528.27) < 0.05)
+        } else {
+            Issue.record("Expected numeric loan payment")
+        }
+
+        // Percentage: 15% of 240 = 36
+        let pct = await ai.solveNaturalLanguage("15% of 240", engine: engine)
+        #expect(pct.formattedResult == "36")
+
+        // Percentage of physical constant: 27% of the speed of light = 80,943,963.66 m/s
+        let lightPct = await ai.solveNaturalLanguage("What is 27% of the speed of light.", engine: engine)
+        #expect(lightPct.verifiedValue != nil)
+        #expect(lightPct.formattedResult?.contains("m/s") == true)
+        #expect(lightPct.explanation.contains("mi/s"))
+
+        // GCD & LCM
+        let gcdRes = await ai.solveNaturalLanguage("GCD of 48 and 18", engine: engine)
+        #expect(gcdRes.formattedResult == "6")
+        let lcmRes = await ai.solveNaturalLanguage("LCM of 12 and 18", engine: engine)
+        #expect(lcmRes.formattedResult == "36")
+
+        // Factorial & Fibonacci
+        let factRes = await ai.solveNaturalLanguage("factorial of 7", engine: engine)
+        #expect(factRes.formattedResult == "5,040")
+        let fibRes = await ai.solveNaturalLanguage("fibonacci of 10", engine: engine)
+        #expect(fibRes.formattedResult == "55")
+    }
+
+    @Test("Generates reusable formulas and HP RPN keystroke macros from descriptions")
+    func formulaAndMacroGenerator() async {
+        let ai = CoralAIService.shared
+
+        let compound = await ai.generateFormulaOrMacro(from: "compound interest calculator")
+        #expect(compound.name == "compound")
+        #expect(compound.parameters == ["P", "r", "n"])
+        #expect(!compound.rpnSteps.isEmpty)
+
+        let cyl = await ai.generateFormulaOrMacro(from: "cylinder volume")
+        #expect(cyl.name == "cylVol")
+        #expect(cyl.parameters == ["r", "h"])
+
+        // Evaluate generated formula via FormulaScriptEngine
+        let formula = UserFormula(name: cyl.name, parameters: cyl.parameters, body: cyl.formulaBody)
+        let vol = FormulaScriptEngine.evaluate(formula: formula, arguments: [CalcValue(2), CalcValue(5)], angleMode: .rad)
+        #expect(CalcFormatter().format(vol) == "20π")
+    }
+
+    @Test("Explains calculations clearly")
+    func explainsCalculation() async {
+        let record = CalcHistoryRecord(
+            mode: .rpn,
+            expression: "3*pi/2 + 4/5",
+            result: AlgebraicEvaluator.evaluateString("3*pi/2 + 4/5"),
+            formattedResult: "(15π + 8)/10"
+        )
+        let response = await CoralAIService.shared.explainCalculation(record: record)
+        #expect(!response.explanation.isEmpty)
+    }
+}
+
+// MARK: - CalculatorViewModel Tests
+
+@Suite("CalculatorViewModel State, Undo, Macro Recorder & Settings")
+@MainActor
+struct CalculatorViewModelTests {
+
+    @Test("Undo stack restores previous RPN states and caps at 30 steps")
+    func undoStackBehavior() {
+        let vm = CalculatorViewModel()
+        vm.perform(.clearAll)
+        vm.perform(.pushValue(CalcValue(10)))
+        vm.perform(.pushValue(CalcValue(5)))
+        vm.perform(.add)
+        #expect(vm.engine.rpn.x == CalcValue(15))
+        #expect(vm.canUndo)
+
+        vm.undo()
+        #expect(vm.engine.rpn.x == CalcValue(5))
+        #expect(vm.engine.rpn.y == CalcValue(10))
+
+        // Verify cap at 30 undo snapshots
+        for i in 1...35 {
+            vm.perform(.pushValue(CalcValue(i)))
+        }
+        var undoCount = 0
+        while vm.canUndo {
+            vm.undo()
+            undoCount += 1
+        }
+        #expect(undoCount == 30)
+    }
+
+    @Test("Pulling stack value to X pushes the value onto X")
+    func pullStackValueToX() {
+        let vm = CalculatorViewModel()
+        vm.perform(.clearAll)
+        vm.perform(.pushValue(CalcValue(99)))
+        vm.perform(.pushValue(CalcValue(1)))
+        vm.pullStackValueToX(vm.engine.rpn.y, label: "Y")
+        #expect(vm.engine.rpn.x == CalcValue(99))
+    }
+
+    @Test("Live HP keystroke macro recording saves and replays correctly")
+    func liveMacroRecordingAndPlayback() {
+        let vm = CalculatorViewModel()
+        let initialCount = vm.engine.keystrokePrograms.count
+
+        vm.perform(.clearAll)
+        vm.perform(.pushValue(CalcValue(5)))
+
+        vm.startMacroRecording(name: "DoubleAndAddOne")
+        #expect(vm.isRecordingMacro)
+        vm.perform(.pushValue(CalcValue(2)))
+        vm.perform(.multiply)
+        vm.perform(.pushValue(CalcValue(1)))
+        vm.perform(.add)
+        #expect(vm.recordedSteps.count == 4)
+
+        vm.finishMacroRecording()
+        #expect(!vm.isRecordingMacro)
+        #expect(vm.engine.keystrokePrograms.count == initialCount + 1)
+
+        // Replay recorded macro on input 10 -> 10 * 2 + 1 = 21
+        let saved = vm.engine.keystrokePrograms.last!
+        vm.perform(.clearAll)
+        vm.perform(.pushValue(CalcValue(10)))
+        KeystrokeRunner.run(program: saved, engine: &vm.engine)
+        #expect(vm.engine.rpn.x == CalcValue(21))
+
+        // Clean up test program from persisted list
+        vm.engine.keystrokePrograms.removeLast()
+        CoralPersistenceController.shared.saveKeystrokePrograms(vm.engine.keystrokePrograms)
+    }
+
+    @Test("Help inspect mode, format/angle cycling, and resetToDefaults")
+    func helpInspectAndSettingsReset() {
+        let vm = CalculatorViewModel()
+        vm.toggleHelpInspectMode()
+        #expect(vm.isHelpInspectMode)
+        vm.inspectKey(primary: "GCD", secondary: "LCM")
+        #expect(vm.inspectedKeyHelp?.primary.label == "GCD")
+        #expect(vm.inspectedKeyHelp?.secondary?.label == "LCM")
+
+        // Modify settings then reset
+        vm.defaultInputMode = .algebraic
+        vm.appearanceMode = .light
+        vm.lcdTint = .sageGreen
+        vm.registerFontSize = 28
+        vm.formatKind = .eng
+        vm.engine.angleMode = .rad
+        vm.engine.preferExact = false
+
+        vm.resetToDefaults()
+        #expect(vm.defaultInputMode == .rpn)
+        #expect(vm.appearanceMode == .system)
+        #expect(vm.lcdTint == .warmIvory)
+        #expect(vm.registerFontSize == 24)
+        #expect(vm.formatKind == .normal)
+        #expect(vm.engine.angleMode == .deg)
+        #expect(vm.engine.numberBase == .dec)
+        #expect(vm.engine.preferExact == true)
+        #expect(vm.engine.useSIPrefixes == true)
+        #expect(vm.hapticsEnabled == true)
+        #expect(vm.soundEnabled == false)
+    }
+
+    @Test("All user settings persist across app launches")
+    func allSettingsPersistAcrossLaunches() {
+        let vm1 = CalculatorViewModel()
+        vm1.soundEnabled = true
+        vm1.hapticsEnabled = false
+        vm1.formatKind = .eng
+        vm1.fixedPlaces = 3
+        vm1.engine.angleMode = .rad
+        vm1.engine.preferExact = false
+        vm1.engine.useThousandsSeparator = false
+        vm1.engine.useSIPrefixes = false
+
+        let vm2 = CalculatorViewModel()
+        #expect(vm2.soundEnabled == true)
+        #expect(vm2.hapticsEnabled == false)
+        #expect(vm2.formatKind == .eng)
+        #expect(vm2.fixedPlaces == 3)
+        #expect(vm2.engine.angleMode == .rad)
+        #expect(vm2.engine.preferExact == false)
+        #expect(vm2.engine.useThousandsSeparator == false)
+        #expect(vm2.engine.useSIPrefixes == false)
+
+        // Clean up back to defaults
+        vm2.resetToDefaults()
+    }
+
+    @Test("Base cycling (DEC→HEX→OCT→BIN→DEC), HEX A-F entry, and CPLX/BASE palette toggles")
+    func baseCyclingHexEntryAndPaletteToggles() {
+        let vm = CalculatorViewModel()
+        vm.perform(.clearAll)
+
+        // Base cycling order
+        #expect(vm.engine.numberBase == .dec)
+        vm.cycleNumberBase()
+        #expect(vm.engine.numberBase == .hex)
+
+        // Enter 0xFF + 0x01 = 0x100 in HEX mode
+        vm.perform(.digit("F"))
+        vm.perform(.digit("F"))
+        vm.perform(.enter)
+        vm.perform(.digit("1"))
+        vm.perform(.add)
+        if case .integer(let b) = vm.engine.rpn.x {
+            #expect(b.unsignedValue == 256)
+        } else {
+            Issue.record("Expected BaseNInteger 0x100")
+        }
+
+        vm.cycleNumberBase()
+        #expect(vm.engine.numberBase == .oct)
+        vm.cycleNumberBase()
+        #expect(vm.engine.numberBase == .bin)
+        vm.cycleNumberBase()
+        #expect(vm.engine.numberBase == .dec)
+
+        // CPLX and BASE toggle back to SCI on second tap
+        #expect(vm.activePalette == .sci)
+        vm.selectPalette(.cplx)
+        #expect(vm.activePalette == .cplx)
+        vm.selectPalette(.cplx)
+        #expect(vm.activePalette == .sci)
+
+        vm.selectPalette(.base)
+        #expect(vm.activePalette == .base)
+        vm.selectPalette(.base)
+        #expect(vm.activePalette == .sci)
+
+        // Word size cycling & signed/unsigned toggle
+        #expect(vm.engine.wordSize == .bits64)
+        vm.cycleWordSize()
+        #expect(vm.engine.wordSize == .bits32)
+        vm.toggleSignedBaseN()
+        #expect(vm.engine.isSignedBaseN == false)
+        vm.storeValueToMemory(CalcValue(42), name: "M")
+        #expect(vm.engine.variables["M"] == CalcValue(42))
+    }
+}
