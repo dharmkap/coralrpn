@@ -269,6 +269,19 @@ struct AIAssistantView: View {
                 }
             }
 
+            // Apple Intelligence chooses the method and can get it wrong; Coral only guarantees the arithmetic.
+            // Show the expression so the method can be checked.
+            if res.usedAppleIntelligence, let expr = res.expression, res.formattedResult != nil {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("METHOD (APPLE INTELLIGENCE) · CHECK IT")
+                        .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    Text(expr)
+                        .font(.system(size: 12.5, design: .monospaced))
+                        .textSelection(.enabled)
+                }
+            }
+
             if !res.rpnSteps.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("RPN KEYSTROKES")

@@ -583,3 +583,39 @@ struct WidgetBridgeTests {
         #expect(FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: WidgetBridge.appGroupID) != nil)
     }
 }
+
+@Suite("On-device model integration")
+@MainActor
+struct ModelIntegrationTests {
+    @Test("The calculate tool returns CoralCore's exact result, or an error message")
+    func calculateTool() throws {
+        #if canImport(FoundationModels)
+        guard #available(iOS 26.0, *) else { return }
+        let engine = CalculatorEngine()
+        #expect(CoralCalculateTool.evaluate("3*pi/2 + 4/5", engine: engine) == engine.format(AlgebraicEvaluator.evaluateString("3*pi/2 + 4/5")))
+        #expect(CoralCalculateTool.evaluate("1/0", engine: engine).hasPrefix("Error:"))
+        #expect(CoralCalculateTool.evaluate("x + (", engine: engine).hasPrefix("Error:"))
+        #endif
+    }
+
+    @Test("Model answers only show numbers Coral computed itself")
+    func modelResponseVerifies() {
+        let engine = CalculatorEngine()
+        let ai = CoralAIService.shared
+        let good = ai.modelResponse(prompt: "q", expression: " gcd(48, 18) ", rpnKeys: ["48", " ENTER", "18", "GCD", ""],
+                                    explanation: "GCD.", engine: engine)
+        #expect(good.formattedResult == "6")
+        #expect(good.rpnSteps == ["48", "ENTER", "18", "GCD"])
+
+        let bad = ai.modelResponse(prompt: "q", expression: "the answer is 42", rpnKeys: [], explanation: "x", engine: engine)
+        #expect(bad.formattedResult == nil && bad.verifiedValue == nil)
+
+        let none = ai.modelResponse(prompt: "q", expression: "", rpnKeys: [], explanation: "No numeric answer.", engine: engine)
+        #expect(none.expression == nil && none.formattedResult == nil)
+
+        // The model writes r² even when asked for ^ (seen with the real model); Coral must still evaluate it.
+        #expect(CoralAIService.normalizeModelMath(" π * r² * h ") == "π * r^2 * h")
+        let squared = ai.modelResponse(prompt: "q", expression: "π*3²*2", rpnKeys: [], explanation: "", engine: engine)
+        #expect(squared.formattedResult == engine.format(AlgebraicEvaluator.evaluateString("pi*3^2*2")))
+    }
+}

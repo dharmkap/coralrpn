@@ -63,19 +63,20 @@ final class CoralAIService {
             return local
         }
 
-        // If Apple Intelligence on-device FoundationModels is available, use it to translate to a Coral expression
+        // Apple Intelligence (on-device): the model plans the steps and calls CoralCore through the
+        // calculate tool for every number; Coral re-evaluates its final expression before showing it.
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *), case .available = SystemLanguageModel.default.availability {
             do {
-                let session = LanguageModelSession(instructions: """
+                let session = LanguageModelSession(tools: [CoralCalculateTool(engine: engine)], instructions: """
                 You are Coral, an expert scientific RPN calculator assistant.
-                Convert the user's question into a concise response with up to 3 lines:
-                EXPR: <a valid mathematical expression using +, -, *, /, ^, sin(), cos(), tan(), sqrt(), ln(), log(), gcd(a,b), lcm(a,b), hypot(a,b), fib(n), pi, e, or NONE>
-                RPN: <comma-separated RPN keystrokes like 48, ENTER, 18, GCD or NONE>
-                EXPLAIN: <1-2 clear sentences explaining the solution>
+                Never do arithmetic yourself: use the calculate tool for every number, including intermediate steps.
+                Then write the whole calculation as one final expression using only numbers from the question,
+                check it with the calculate tool, and give its RPN keystrokes and a short explanation.
                 """)
-                let reply = try await session.respond(to: trimmed).content
-                return parseModelResponse(prompt: trimmed, raw: reply, engine: engine)
+                let answer = try await session.respond(to: trimmed, generating: SolverAnswer.self).content
+                return modelResponse(prompt: trimmed, expression: answer.expression, rpnKeys: answer.rpnKeys,
+                                     explanation: answer.explanation, engine: engine)
             } catch {
                 // Fall through to helpful fallback below
             }
@@ -194,31 +195,12 @@ final class CoralAIService {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *), case .available = SystemLanguageModel.default.availability {
             do {
-                let session = LanguageModelSession(instructions: """
-                Generate a single mathematical formula for a scientific calculator.
-                Reply in exactly 4 lines:
-                NAME: <short camelCase identifier>
-                PARAMS: <comma-separated parameter names like a, b>
-                BODY: <valid math expression using +, -, *, /, ^, sqrt(), sin(), cos(), pi, e>
-                SUMMARY: <one concise sentence>
-                """)
-                let raw = try await session.respond(to: description).content
-                var name = "customFn"
-                var params = ["x"]
-                var body = "x^2"
-                var summary = "Generated custom formula."
-                for line in raw.components(separatedBy: .newlines) {
-                    let t = line.trimmingCharacters(in: .whitespaces)
-                    if t.uppercased().hasPrefix("NAME:") {
-                        name = String(t.dropFirst(5)).trimmingCharacters(in: .whitespaces)
-                    } else if t.uppercased().hasPrefix("PARAMS:") {
-                        params = String(t.dropFirst(7)).split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-                    } else if t.uppercased().hasPrefix("BODY:") {
-                        body = String(t.dropFirst(5)).trimmingCharacters(in: .whitespaces)
-                    } else if t.uppercased().hasPrefix("SUMMARY:") {
-                        summary = String(t.dropFirst(8)).trimmingCharacters(in: .whitespaces)
-                    }
-                }
+                let session = LanguageModelSession(instructions: "Generate a single mathematical formula for a scientific calculator.")
+                let f = try await session.respond(to: description, generating: GeneratedFormula.self).content
+                let name = f.name.trimmingCharacters(in: .whitespaces)
+                let params = f.parameters.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+                let body = Self.normalizeModelMath(f.body)
+                let summary = f.summary
                 let generated = UserFormula(name: name.isEmpty ? "customFn" : name,
                                             parameters: params.isEmpty ? ["x"] : params,
                                             body: body)
@@ -683,42 +665,35 @@ final class CoralAIService {
         }
     }
 
-    private func parseModelResponse(prompt: String, raw: String, engine: CalculatorEngine) -> AIQueryResponse {
-        var expr: String? = nil
-        var rpn: [String] = []
-        var explain = raw
-
-        for line in raw.components(separatedBy: .newlines) {
-            let t = line.trimmingCharacters(in: .whitespaces)
-            if t.uppercased().hasPrefix("EXPR:") {
-                let candidate = String(t.dropFirst(5)).trimmingCharacters(in: .whitespaces)
-                if candidate.uppercased() != "NONE", !candidate.isEmpty { expr = candidate }
-            } else if t.uppercased().hasPrefix("RPN:") {
-                let candidate = String(t.dropFirst(4)).trimmingCharacters(in: .whitespaces)
-                if candidate.uppercased() != "NONE" {
-                    rpn = candidate.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-                }
-            } else if t.uppercased().hasPrefix("EXPLAIN:") {
-                explain = String(t.dropFirst(8)).trimmingCharacters(in: .whitespaces)
-            }
-        }
-
+    /// Builds the reply from the model's structured answer. The shown result is only ever Coral's own
+    /// evaluation of the expression; an expression Coral can't evaluate shows no number.
+    func modelResponse(prompt: String, expression: String, rpnKeys: [String], explanation: String,
+                       engine: CalculatorEngine) -> AIQueryResponse {
+        let expr = Self.normalizeModelMath(expression)
         var verified: CalcValue? = nil
         var formatted: String? = nil
-        if let expr, let val = evaluateExpr(expr, engine: engine), !isCalcError(val) {
+        if !expr.isEmpty, let val = evaluateExpr(expr, engine: engine), !isCalcError(val) {
             verified = val
             formatted = engine.format(val)
         }
-
         return AIQueryResponse(
             prompt: prompt,
-            expression: expr,
+            expression: expr.isEmpty ? nil : expr,
             verifiedValue: verified,
             formattedResult: formatted,
-            rpnSteps: rpn,
-            explanation: explain,
+            rpnSteps: rpnKeys.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty },
+            explanation: explanation,
             usedAppleIntelligence: true
         )
+    }
+
+    /// The model writes superscripts (r²) even when asked for ^; CoralCore parses ^ but not ².
+    nonisolated static func normalizeModelMath(_ s: String) -> String {
+        s.replacingOccurrences(of: "²", with: "^2")
+         .replacingOccurrences(of: "³", with: "^3")
+         .replacingOccurrences(of: "×", with: "*")
+         .replacingOccurrences(of: "÷", with: "/")
+         .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private func evaluateExpr(_ expr: String, engine: CalculatorEngine) -> CalcValue? {
