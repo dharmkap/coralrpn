@@ -553,3 +553,19 @@ struct UpsertTests {
         #expect(try ctx.fetchCount(FetchDescriptor<PersistedKeystrokeProgram>()) == 0)
     }
 }
+
+@Suite("Widget bridge")
+struct WidgetBridgeTests {
+    @Test("Publishing a result writes it to the shared App Group the widget reads")
+    func publishesToAppGroup() throws {
+        let rec = CalcHistoryRecord(id: UUID(), timestamp: Date(timeIntervalSince1970: 2_000_000), mode: .rpn,
+                                    expression: "2 3 +", result: CalcValue(5), formattedResult: "5")
+        WidgetBridge.publish(rec)
+        let shared = try #require(UserDefaults(suiteName: WidgetBridge.appGroupID))
+        #expect(shared.string(forKey: "lastResult") == "5")
+        #expect(shared.string(forKey: "lastExpression") == "2 3 +")
+        #expect(shared.object(forKey: "lastUpdated") as? Date == rec.timestamp)
+        // The widget reads files in the group container; this is nil when the App Groups entitlement is missing.
+        #expect(FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: WidgetBridge.appGroupID) != nil)
+    }
+}
