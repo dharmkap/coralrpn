@@ -262,10 +262,11 @@ public enum MathOperations {
         guard let dec = x.decimalValue else {
             return .error(.domainError("NEXTP requires a real number"))
         }
-        if dec.isNegative {
+        if dec.isNegative || dec.orderOfMagnitude < 0 {
             return .real(.rational(Rational(BigInt(2), .one)))
         }
-        guard let ceiled = dec.ceilValue().intValue, ceiled <= 10_000_000 else {
+        // Check magnitude first: ceilValue()/intValue materialize 10^exponent, which hangs on inputs like 1e999999.
+        guard dec.orderOfMagnitude <= 7, let ceiled = dec.ceilValue().intValue, ceiled <= 10_000_000 else {
             return .error(.domainError("NEXTP input too large"))
         }
         let start = max(2, ceiled)

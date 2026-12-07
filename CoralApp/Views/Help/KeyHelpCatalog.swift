@@ -948,6 +948,14 @@ enum KeyHelpCatalog {
         "FMT_FIX": formatModeDetail("FIX", title: "Fixed Decimal Places (FIX)", summary: "Rounds every displayed value to a fixed number of decimal places (configurable in Settings). Tap to cycle NORM → FIX → SCI → ENG."),
         "FMT_SCI": formatModeDetail("SCI", title: "Scientific Notation (SCI)", summary: "Displays every number in normalized scientific notation (a × 10ⁿ) with configurable significant digits in Settings. Tap to cycle NORM → FIX → SCI → ENG."),
         "FMT_ENG": formatModeDetail("ENG", title: "Engineering Notation & SI Prefixes (ENG)", summary: "Displays numbers with exponents that are multiples of 3, using SI prefixes (f, p, n, µ, m, k, M, G, T, P) when enabled in Settings. Tap to cycle NORM → FIX → SCI → ENG."),
+        "UNDO": FunctionHelpDetail(
+            label: "UNDO",
+            title: "Undo Last Operation",
+            summary: "Restores the stack and expression to how they were before the last operation. Up to 30 steps are kept.",
+            rpnUsage: "Tap the ↩ button on the LCD, or press ⌘Z on a hardware keyboard",
+            algUsage: "Tap ↩, swipe right on the LCD, or press ⌘Z",
+            example: "3 ENTER 4 × → 12, then UNDO → 3 and 4 back on the stack"
+        ),
         "EXACT": FunctionHelpDetail(
             label: "EXACT",
             title: "Exact Symbolic Mode",

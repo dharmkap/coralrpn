@@ -484,5 +484,12 @@ struct ExtendedDomainsTests {
         let negHuge = CalcValue(BigDecimal("-1e30")!)
         #expect(MathOperations.nextPrime(negHuge) == CalcValue(2))
         #expect(MathOperations.nextPrime(CalcValue(10)) == CalcValue(11))
+
+        // Extreme exponents must return immediately instead of materializing huge powers of 10.
+        if case .error = MathOperations.nextPrime(CalcValue(BigDecimal("1e5000")!)) {
+        } else {
+            Issue.record("Expected error for nextPrime(1e5000)")
+        }
+        #expect(MathOperations.nextPrime(CalcValue(BigDecimal("1e-5000")!)) == CalcValue(2))
     }
 }

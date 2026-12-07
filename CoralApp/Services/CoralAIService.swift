@@ -135,12 +135,9 @@ final class CoralAIService {
                 usedAppleIntelligence: false
             )
         }
-        if lower.contains("to fahrenheit")
-            || lower.contains("c to f")
-            || lower.contains("c→f")
-            || lower.contains("c->f")
-            || lower.range(of: #"\bto\s+f\b"#, options: .regularExpression) != nil
-            || (lower.contains("celsius") && !lower.contains("to celsius") && !lower.contains("f to c") && !lower.contains("f→c") && !lower.contains("f->c") && lower.range(of: #"\bto\s+c\b"#, options: .regularExpression) == nil) {
+        let toF = lower.range(of: #"\b(?:c|celsius)\s*(?:to|→|->)\s*(?:f|fahrenheit)\b|\bto\s+(?:f|fahrenheit)\b"#, options: .regularExpression) != nil
+        let toC = lower.range(of: #"\b(?:f|fahrenheit)\s*(?:to|→|->)\s*(?:c|celsius)\b|\bto\s+(?:c|celsius)\b"#, options: .regularExpression) != nil
+        if toF || (lower.contains("celsius") && !toC) {
             return AIGeneratedProgram(
                 name: "c2f",
                 parameters: ["C"],
@@ -158,7 +155,7 @@ final class CoralAIService {
                 usedAppleIntelligence: false
             )
         }
-        if lower.contains("fahrenheit") || lower.contains("f to c") || lower.contains("f→c") || lower.contains("f->c") || lower.contains("celsius") {
+        if toC || lower.contains("fahrenheit") {
             return AIGeneratedProgram(
                 name: "f2c",
                 parameters: ["F"],
@@ -740,16 +737,16 @@ final class CoralAIService {
 
         // Term: number followed by year(s)/yr(s), or month(s)/mo(s)
         var yearsVal: Double? = nil
-        if let ym = firstMatchValue(#"(\d+(?:\.\d+)?)\s*(?:years?|yrs?)\b"#) {
+        if let ym = firstMatchValue(#"(\d+(?:\.\d+)?)\s*-?\s*(?:years?|yrs?)\b"#) {
             yearsVal = ym.0
             usedRanges.append(ym.1)
-        } else if let mm = firstMatchValue(#"(\d+(?:\.\d+)?)\s*(?:months?|mos?)\b"#) {
+        } else if let mm = firstMatchValue(#"(\d+(?:\.\d+)?)\s*-?\s*(?:months?|mos?)\b"#) {
             yearsVal = mm.0 / 12.0
             usedRanges.append(mm.1)
         }
 
         // Remaining numbers (supporting suffix `k` ONLY directly attached to the number, e.g. 400k or $400k)
-        guard let numRegex = try? NSRegularExpression(pattern: #"(\d+(?:\.\d+)?)(k)?(?![a-zA-Z])"#, options: [.caseInsensitive]) else {
+        guard let numRegex = try? NSRegularExpression(pattern: #"(?<![\d.])(\d++(?:\.\d++)?+)(k)?+(?![a-zA-Z\d])"#, options: [.caseInsensitive]) else {
             return nil
         }
         var remaining: [Double] = []

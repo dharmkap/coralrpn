@@ -213,6 +213,22 @@ struct CoralAIServiceTests {
         // Finding #2: 20-digit factorial does not crash
         let hugeFact = await ai.solveNaturalLanguage("factorial of 99999999999999999999", engine: engine)
         #expect(hugeFact.prompt.contains("99999999999999999999"))
+
+        // Hyphenated term ("30-year") parses
+        let hyphenLoan = await ai.solveNaturalLanguage("30-year mortgage of 400000 at 6.5%", engine: engine)
+        #expect(hyphenLoan.formattedResult == "$2528.27 / mo")
+
+        // Numbers glued to unknown suffixes are ignored, never truncated ("1.5m" must not become 1)
+        let millionLoan = await ai.solveNaturalLanguage("loan of 1.5m at 6% for 30 years", engine: engine)
+        #expect(millionLoan.formattedResult?.hasSuffix("/ mo") != true)
+
+        // "c to f" inside words must not trigger temperature templates
+        let film = await ai.generateFormulaOrMacro(from: "make a music to film formula")
+        #expect(film.name != "c2f" && film.name != "f2c")
+        let arrow = await ai.generateFormulaOrMacro(from: "convert c→f")
+        #expect(arrow.name == "c2f")
+        let f2c = await ai.generateFormulaOrMacro(from: "f->c")
+        #expect(f2c.name == "f2c")
     }
 
     @Test("Explains calculations clearly")
