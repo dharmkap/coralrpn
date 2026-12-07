@@ -181,6 +181,8 @@ struct ContentView: View {
         vm.activeSheet = nil
         vm.perform(.clearAll)
         switch demo {
+        case "blank":
+            vm.switchInputMode(to: .rpn)
         case "rpn_exact", "shift", "keyhelp", "theme_dark":
             vm.switchInputMode(to: .rpn)
             vm.perform(.pushValue(.real(.radical(coeff: Rational(1, 2), radicand: BigInt(2)))))
