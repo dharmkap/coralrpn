@@ -405,6 +405,7 @@ final class CalculatorViewModel {
         }
         if let rec = engine.perform(action) {
             CoralPersistenceController.shared.saveHistoryEntry(rec)
+            WidgetBridge.publish(rec)
         }
         switch action {
         case .storeVariable(let name), .memoryAdd(let name), .memorySubtract(let name):
