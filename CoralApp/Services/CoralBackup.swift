@@ -40,6 +40,11 @@ struct CoralBackup: Codable, Equatable {
         // Programs can embed pushed values that skip text-entry limits: a decoded BigDecimal exponent
         // (arithmetic on 1e99999999 materializes 10^exponent) or a huge BigInt in a rational both hang.
         guard numbersInRange(json) else { throw ImportError.numberOutOfRange }
+        // Checked before decoding: a newer program may use keys this version can't decode at all.
+        let programs = ((json as? [String: Any])?["programs"] as? [[String: Any]]) ?? []
+        if let v = programs.compactMap({ $0["stepsVersion"] as? Int }).max(), v > KeystrokeProgram.currentStepsVersion {
+            throw ImportError.newerVersion(v)
+        }
         guard let backup = try? JSONDecoder().decode(CoralBackup.self, from: data) else {
             if let v = (json as? [String: Any])?["version"] as? Int, v > currentVersion { throw ImportError.newerVersion(v) }
             throw ImportError.unreadable

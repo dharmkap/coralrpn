@@ -529,6 +529,12 @@ struct CoralBackupTests {
         let newer = Data(#"{"version": 2, "formulas": [], "programs": [], "extra": true}"#.utf8)
         #expect { try CoralBackup.decode(newer) } throws: { ($0 as? CoralBackup.ImportError).map { if case .newerVersion(2) = $0 { true } else { false } } ?? false }
 
+        // A program from a newer Coral (new keys) reports "update Coral", not "not a backup"
+        let newerSteps = text.replacingOccurrences(of: "\"stepsVersion\" : 1", with: "\"stepsVersion\" : 2")
+            .replacingOccurrences(of: "\"rtn\" : {", with: "\"futureKey\" : {")
+        #expect(newerSteps != text)
+        #expect { try CoralBackup.decode(Data(newerSteps.utf8)) } throws: { ($0 as? CoralBackup.ImportError).map { if case .newerVersion(2) = $0 { true } else { false } } ?? false }
+
         #expect(throws: CoralBackup.ImportError.self) { try CoralBackup.decode(Data(count: CoralBackup.maxImportBytes + 1)) }
         #expect(throws: CoralBackup.ImportError.self) { try CoralBackup.decode(Data(#"{"hello": 1}"#.utf8)) }
     }

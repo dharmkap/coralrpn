@@ -51,16 +51,36 @@ public enum KeystrokeStep: Sendable, Hashable, Codable, CustomStringConvertible 
 }
 
 public struct KeystrokeProgram: Sendable, Hashable, Codable, Identifiable {
+    /// Version of the step format (`KeystrokeStep` / `CalcAction`). Bump it whenever a case is added,
+    /// renamed or changes meaning, so an older Coral (iOS or Android) reports "made by a newer version"
+    /// instead of failing to read the program.
+    public static let currentStepsVersion = 1
+
     public let id: UUID
     public var name: String
     public var steps: [KeystrokeStep]
     public var updatedAt: Date
+    public var stepsVersion: Int
 
-    public init(id: UUID = UUID(), name: String, steps: [KeystrokeStep], updatedAt: Date = Date()) {
+    public init(id: UUID = UUID(), name: String, steps: [KeystrokeStep], updatedAt: Date = Date(),
+                stepsVersion: Int = KeystrokeProgram.currentStepsVersion) {
         self.id = id
         self.name = name
         self.steps = steps
         self.updatedAt = updatedAt
+        self.stepsVersion = stepsVersion
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, name, steps, updatedAt, stepsVersion }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        steps = try c.decode([KeystrokeStep].self, forKey: .steps)
+        updatedAt = try c.decode(Date.self, forKey: .updatedAt)
+        // Programs written before versioning (Coral 1.0.0) carry no version: they are version 1.
+        stepsVersion = try c.decodeIfPresent(Int.self, forKey: .stepsVersion) ?? 1
     }
 }
 

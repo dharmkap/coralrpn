@@ -1,9 +1,25 @@
+import Foundation
 import Testing
 import CoralMath
 @testable import CoralEngine
 
 @Suite("Phase 6: Formulas, Scripts & Keystroke Programs")
 struct Phase6ProgramTests {
+    @Test("Keystroke programs carry a steps version; programs saved before versioning read as version 1")
+    func stepsVersion() throws {
+        let prog = KeystrokeProgram(name: "sq", steps: [.action(.digit("2")), .rtn])
+        #expect(prog.stepsVersion == KeystrokeProgram.currentStepsVersion)
+        let data = try JSONEncoder().encode(prog)
+        #expect(String(decoding: data, as: UTF8.self).contains("\"stepsVersion\":1"))
+        #expect(try JSONDecoder().decode(KeystrokeProgram.self, from: data) == prog)
+
+        // Coral 1.0.0 wrote no stepsVersion
+        var legacy = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        legacy.removeValue(forKey: "stepsVersion")
+        let old = try JSONDecoder().decode(KeystrokeProgram.self, from: JSONSerialization.data(withJSONObject: legacy))
+        #expect(old.stepsVersion == 1 && old.steps == prog.steps)
+    }
+
     @Test("Single-line user formula hyp(a, b) = sqrt(a^2 + b^2)")
     func singleLineFormula() {
         let hyp = UserFormula(name: "hyp", parameters: ["a", "b"], body: "sqrt(a^2 + b^2)")
