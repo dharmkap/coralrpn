@@ -181,11 +181,20 @@ struct ContentView: View {
         vm.activeSheet = nil
         vm.perform(.clearAll)
         switch demo {
-        case "rpn_exact":
+        case "rpn_exact", "shift", "keyhelp", "theme_dark":
             vm.switchInputMode(to: .rpn)
             vm.perform(.pushValue(.real(.radical(coeff: Rational(1, 2), radicand: BigInt(2)))))
             vm.perform(.pushValue(.real(.rational(Rational(4, 5)))))
             vm.perform(.pushValue(AlgebraicEvaluator.evaluateString("3*pi/2 + 4/5")))
+            if demo == "shift" { vm.isSecondActive = true }
+            if demo == "keyhelp" {
+                vm.isHelpInspectMode = true
+                vm.inspectKey(primary: "sin", secondary: "sin⁻¹")
+            }
+            if demo == "theme_dark" { // persists like the Settings toggles; reset with defaults delete
+                vm.appearanceMode = .dark
+                vm.lcdTint = .sageGreen
+            }
         case "cplx":
             vm.switchInputMode(to: .rpn)
             vm.selectPalette(.cplx)

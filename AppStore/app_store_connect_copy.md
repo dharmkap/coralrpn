@@ -62,6 +62,8 @@
 ---
 
 ## Suggested App Store Screenshot Captions (6.9" iPhone)
+Captured at 1320×2868 in `AppStore/screenshots/` (numbered to match the captions; 4a–4c cover caption 4). Recapture on the iPhone 17 Pro Max simulator with `-coralDemo rpn_exact | shift | keyhelp | matrix | graph | finance | theme_dark`.
+
 1. **Precision RPN & Exact Math** — *Exact stacked fractions, π multiples, and classic 4-level stack control.*
 2. **Every Function Within Reach** — *Tap `2nd` or press-and-hold any key for amber secondary functions.*
 3. **Interactive Per-Key Help** — *Tap `?` then any key for instant RPN & Algebraic examples.*
