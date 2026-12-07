@@ -326,9 +326,10 @@
             <div class="toc-item"><span class="toc-num">07</span> 2D Graphing &amp; Numerical Calculus</div>
             <div class="toc-item"><span class="toc-num">08</span> Linear Algebra &amp; Matrices (MAT)</div>
             <div class="toc-item"><span class="toc-num">09</span> Statistics, Distributions &amp; Units</div>
-            <div class="toc-item"><span class="toc-num">10</span> Finance (TVM), Polynomials &amp; Macros</div>
-            <div class="toc-item"><span class="toc-num">11</span> On-Device Coral AI &amp; Vision Scanner</div>
-            <div class="toc-item"><span class="toc-num">12</span> Settings, Troubleshooting &amp; Privacy</div>
+            <div class="toc-item"><span class="toc-num">10</span> Finance (TVM) &amp; Polynomial Solver</div>
+            <div class="toc-item"><span class="toc-num">11</span> Programs, Formulas &amp; HP Macros</div>
+            <div class="toc-item"><span class="toc-num">12</span> On-Device Coral AI &amp; Vision Scanner</div>
+            <div class="toc-item"><span class="toc-num">13</span> Settings, Troubleshooting &amp; Privacy</div>
           </div>
         </div>
       </div>
@@ -839,10 +840,10 @@
     </tbody>
   </table>
 
-  <!-- ==================== CHAPTER 10: FINANCE, POLYNOMIALS & PROGRAMS ==================== -->
+  <!-- ==================== CHAPTER 10: FINANCE & POLYNOMIALS ==================== -->
   <div class="page-break"></div>
   <div class="chapter-tag">Chapter 10</div>
-  <h1>Finance (TVM), Polynomials &amp; HP Programs</h1>
+  <h1>Finance (TVM) &amp; Polynomial Solver</h1>
 
   <div class="split">
     <div class="split-text">
@@ -868,29 +869,97 @@
     </div>
   </div>
 
-  <div class="two-col">
-    <div>
-      <h2>Quadratic &amp; Cubic Polynomial Solver</h2>
+  <h2>Quadratic &amp; Cubic Polynomial Solver</h2>
+  <p>
+    Switch to the <strong>Polynomial</strong> tab inside <code>FIN</code> to solve quadratic (<code>ax² + bx + c = 0</code>) or cubic (<code>ax³ + bx² + cx + d = 0</code>) equations with full real and complex root support:
+  </p>
+  <table class="ref">
+    <thead>
+      <tr><th style="width: 24%;">Equation Type</th><th style="width: 34%;">Example Coefficients</th><th>Computed Roots (Pushable to X)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Quadratic (Real)</strong></td><td><code>a=1, b=−5, c=6</code></td><td><code>x₁ = 3</code>, <code>x₂ = 2</code></td></tr>
+      <tr><td><strong>Quadratic (Complex)</strong></td><td><code>a=1, b=2, c=5</code></td><td><code>x₁ = −1 + 2i</code>, <code>x₂ = −1 − 2i</code></td></tr>
+      <tr><td><strong>Cubic</strong></td><td><code>a=1, b=−6, c=11, d=−6</code></td><td><code>x₁ = 1</code>, <code>x₂ = 2</code>, <code>x₃ = 3</code></td></tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== CHAPTER 11: PROGRAMS, FORMULAS & HP MACROS (2 PAGES) ==================== -->
+  <div class="page-break"></div>
+  <div class="chapter-tag">Chapter 11</div>
+  <h1>Programs, Formulas &amp; HP Keystroke Macros</h1>
+
+  <div class="split">
+    <div class="split-text">
+      <h2>Custom Formulas &amp; Multi-Line Scripts (<span class="key">PROG</span>)</h2>
       <p>
-        Switch to the <strong>Polynomial</strong> tab inside <code>FIN</code> to solve <code>ax² + bx + c = 0</code> or <code>ax³ + bx² + cx + d = 0</code>.
+        Open <span class="key">PROG</span> from the soft-menu bar to build reusable engineering formulas, multi-line scripts, and classic HP keystroke macros — all saved persistently on your device.
       </p>
       <ul>
-        <li>Displays the discriminant and all real or complex conjugate roots (<code>a ± bi</code>).</li>
-        <li>Tap any root to push it directly onto your calculator stack.</li>
+        <li><strong>Stack-Bound Execution (<span class="key key-coral">Run (Stack)</span>):</strong> Arguments are pulled directly from your live RPN stack in order (for <code>hyp(a, b)</code>: <code>Y → a</code>, <code>X → b</code>; for <code>quad(a, b, c)</code>: <code>Z → a</code>, <code>Y → b</code>, <code>X → c</code>) and the result is pushed straight back to <code>X</code>.</li>
+        <li><strong>AI Formula Generator (<span class="key key-amber">AI</span>):</strong> Describe any formula in plain English (e.g., <em>"cylinder volume"</em>, <em>"BMI"</em>, or <em>"compound interest"</em>) and tap <strong>AI</strong> to auto-fill Name, Parameters, and Body.</li>
+        <li><strong>Swipe to Delete:</strong> Swipe left on any saved formula to remove it.</li>
       </ul>
+
+      <h2>Scripting Language (<code>let</code> / <code>if</code> / <code>while</code> / <code>return</code>)</h2>
+      <p>
+        Beyond single-line expressions, the body editor supports multi-line structured scripts with local bindings, conditionals, and loops:
+      </p>
     </div>
-    <div>
-      <h2>Formulas &amp; HP Keystroke Macros (<span class="key">PROG</span>)</h2>
-      <ul>
-        <li><strong>Custom Formulas:</strong> Write reusable multi-parameter expressions (e.g., <code>V = pi*r^2*h</code>), or type a plain-English description and tap <strong>AI</strong> to auto-fill Name, Parameters, and Body.</li>
-        <li><strong>Live HP Keystroke Recorder:</strong> Name a macro → tap <strong>Record Live</strong> → press real keys on the main keypad (watch the red <span class="key key-coral">● REC</span> counter on the LCD) → tap <strong>Stop</strong>. Run it anytime with <span class="key">XEQ</span> directly against your live RPN stack!</li>
-      </ul>
+    <div class="split-img">
+      <img class="phone-shot" src="../Website/assets/screen-programs-formulas.png" alt="Programs Formulas & Scripts Tab" />
+      <div class="img-caption">Formulas &amp; Scripts tab with Run (Stack), AI generator, and structured script editor.</div>
     </div>
   </div>
 
-  <!-- ==================== CHAPTER 11: CORAL AI & SCANNER ==================== -->
+  <div class="two-col">
+    <div class="example">
+      <div class="example-title">Example 1 — Single-Line Engineering Formula</div>
+      <p style="margin: 0 0 2pt;"><strong>Name:</strong> <code>cylVol</code> &nbsp; <strong>Params:</strong> <code>r, h</code></p>
+      <p style="margin: 0 0 3pt;"><strong>Body:</strong> <code>pi * r^2 * h</code></p>
+      <p style="margin: 0;">Push <code>3 ENTER 10</code> onto stack → tap <span class="key key-coral">Run (Stack)</span> ⇒ <strong>90π</strong> (<code>282.743</code>).</p>
+    </div>
+    <div class="example">
+      <div class="example-title">Example 2 — Multi-Line Loop Script</div>
+      <p style="margin: 0 0 2pt;"><strong>Name:</strong> <code>sumTo</code> &nbsp; <strong>Params:</strong> <code>n</code></p>
+      <p style="margin: 0;"><code>let s = 0; let i = 1;</code><br /><code>while (i &lt;= n) { s = s + i; i = i + 1; }</code><br /><code>return s</code> &nbsp;(with <code>X=10</code> ⇒ <strong>55</strong>)</p>
+    </div>
+  </div>
+
   <div class="page-break"></div>
-  <div class="chapter-tag">Chapter 11</div>
+  <h2>HP Keystroke Macros (Classic HP-41 / HP-42S Style)</h2>
+  <div class="split">
+    <div class="split-text">
+      <p>
+        Switch to the <strong>HP Keystroke</strong> tab inside <code>PROG</code> to record, generate, and execute numbered RPN keystroke programs directly on your live stack.
+      </p>
+      <ul>
+        <li><strong>Live Recording (<span class="key key-coral">Record Live</span>):</strong> Type a macro name and tap <strong>Record Live</strong>. The sheet dismisses automatically and a red <span class="key key-coral">● REC</span> badge appears on the LCD counting each keystroke as you perform the calculation on the main keypad. Tap <strong>Stop</strong> when finished to save the program.</li>
+        <li><strong>AI Macro Generator:</strong> Describe a workflow (e.g., <em>"Cylinder Volume"</em> or <em>"Fahrenheit to Celsius"</em>) and tap <strong>Generate with AI</strong> to synthesize the numbered RPN steps automatically.</li>
+        <li><strong>One-Tap Execution (<span class="key key-coral">XEQ</span>):</strong> Place your input value(s) in <code>X</code> (and <code>Y</code> if needed), open <code>PROG → HP Keystroke</code>, and tap <span class="key key-coral">XEQ</span> to replay every step immediately on your live stack.</li>
+      </ul>
+    </div>
+    <div class="split-img">
+      <img class="phone-shot" src="../Website/assets/screen-programs-macros.png" alt="HP Keystroke Macros Tab" />
+      <div class="img-caption">HP Keystroke tab showing Record Live, Generate with AI, and saved XEQ programs.</div>
+    </div>
+  </div>
+
+  <h2>Built-In &amp; Custom Keystroke Program Examples</h2>
+  <table class="ref">
+    <thead>
+      <tr><th style="width: 24%;">Program</th><th style="width: 44%;">Recorded HP Steps</th><th>How to Run (<code>XEQ</code>)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Circle Area</strong></td><td><code>01 LBL "AREA" · 02 x² · 03 π · 04 × · 05 RTN</code></td><td>Enter radius <code>5</code> in <code>X</code> → tap <span class="key key-coral">XEQ</span> ⇒ <code>25π</code> (<code>78.5398</code>).</td></tr>
+      <tr><td><strong>Celsius → Fahrenheit</strong></td><td><code>01 LBL "C2F" · 02 9 · 03 × · 04 5 · 05 ÷ · 06 32 · 07 + · 08 RTN</code></td><td>Enter <code>100</code> in <code>X</code> → tap <span class="key key-coral">XEQ</span> ⇒ <strong>212 °F</strong>.</td></tr>
+      <tr><td><strong>Parallel Resistors</strong></td><td><code>01 LBL "PAR" · 02 1/x · 03 x↔y · 04 1/x · 05 + · 06 1/x · 07 RTN</code></td><td>Enter <code>100 ENTER 100</code> → tap <span class="key key-coral">XEQ</span> ⇒ <strong>50 Ω</strong>.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== CHAPTER 12: CORAL AI & SCANNER ==================== -->
+  <div class="page-break"></div>
+  <div class="chapter-tag">Chapter 12</div>
   <h1>On-Device Coral AI &amp; Vision Equation Scanner</h1>
 
   <div class="split">
@@ -939,9 +1008,9 @@
     </div>
   </div>
 
-  <!-- ==================== CHAPTER 12: SETTINGS, TROUBLESHOOTING & PRIVACY ==================== -->
+  <!-- ==================== CHAPTER 13: SETTINGS, TROUBLESHOOTING & PRIVACY ==================== -->
   <div class="page-break"></div>
-  <div class="chapter-tag">Chapter 12</div>
+  <div class="chapter-tag">Chapter 13</div>
   <h1>Settings, Troubleshooting &amp; Privacy</h1>
 
   <h2>Complete Settings Reference</h2>

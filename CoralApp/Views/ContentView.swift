@@ -203,6 +203,8 @@ struct ContentView: View {
             vm.activeSheet = .matrix
         case "finance":
             vm.activeSheet = .finance
+        case "programs_formulas", "programs_macros":
+            vm.activeSheet = .programs
         default:
             return false
         }

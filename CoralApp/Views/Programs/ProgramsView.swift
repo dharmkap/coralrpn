@@ -44,6 +44,18 @@ struct ProgramsView: View {
                     Button("Done") { dismiss() }
                 }
             }
+            #if DEBUG
+            .onAppear {
+                let args = ProcessInfo.processInfo.arguments
+                if let idx = args.firstIndex(of: "-coralDemo"), idx + 1 < args.count {
+                    if args[idx + 1] == "programs_macros" {
+                        tab = 1
+                    } else if args[idx + 1] == "programs_formulas" {
+                        tab = 0
+                    }
+                }
+            }
+            #endif
         }
     }
 
