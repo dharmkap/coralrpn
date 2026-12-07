@@ -480,3 +480,36 @@ struct AIGeneratorValidationTests {
         #expect(!CoralAIService.isEvaluable(UserFormula(name: "undef", parameters: ["x"], body: "x + q")))
     }
 }
+
+@Suite("Formulas & programs backup")
+struct CoralBackupTests {
+    let formula = UserFormula(name: "hyp", parameters: ["a", "b"], body: "sqrt(a^2 + b^2)")
+    let program = KeystrokeProgram(name: "push", steps: [.action(.pushValue(CalcValue(BigDecimal("1e50")!))), .rtn])
+
+    @Test("Round-trips and re-importing the same file adds nothing")
+    func roundTripAndIdempotentMerge() throws {
+        let backup = CoralBackup(formulas: [formula], programs: [program])
+        let decoded = try CoralBackup.decode(backup.encoded())
+        #expect(decoded.formulas.map(\.id) == [formula.id])
+        #expect(decoded.programs == [program])
+
+        var formulas: [UserFormula] = [], programs: [KeystrokeProgram] = []
+        #expect(decoded.merged(into: &formulas, &programs) == (2, 0))
+        #expect(decoded.merged(into: &formulas, &programs) == (0, 2))
+        #expect(formulas.count == 1 && programs.count == 1)
+    }
+
+    @Test("Rejects huge exponents, newer versions, oversized and non-backup files")
+    func rejectsBadFiles() throws {
+        let text = String(decoding: try CoralBackup(formulas: [], programs: [program]).encoded(), as: UTF8.self)
+        #expect(text.contains("\"exponent\" : 50"))
+        let huge = Data(text.replacingOccurrences(of: "\"exponent\" : 50", with: "\"exponent\" : 99999999").utf8)
+        #expect(throws: CoralBackup.ImportError.self) { try CoralBackup.decode(huge) }
+
+        let newer = Data(#"{"version": 2, "formulas": [], "programs": [], "extra": true}"#.utf8)
+        #expect { try CoralBackup.decode(newer) } throws: { ($0 as? CoralBackup.ImportError).map { if case .newerVersion(2) = $0 { true } else { false } } ?? false }
+
+        #expect(throws: CoralBackup.ImportError.self) { try CoralBackup.decode(Data(count: CoralBackup.maxImportBytes + 1)) }
+        #expect(throws: CoralBackup.ImportError.self) { try CoralBackup.decode(Data(#"{"hello": 1}"#.utf8)) }
+    }
+}

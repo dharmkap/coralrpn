@@ -17,6 +17,8 @@ struct ProgramsView: View {
     @State private var aiPrompt = ""
     @State private var aiSummary = ""
     @State private var isGeneratingAI = false
+    @State private var showingImporter = false
+    @State private var importMessage: String?
 
     var body: some View {
         NavigationStack {
@@ -39,11 +41,35 @@ struct ProgramsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    WorkspaceHelpButton(topic: .programs)
+                    HStack(spacing: 12) {
+                        WorkspaceHelpButton(topic: .programs)
+                        Menu {
+                            ShareLink(item: CoralBackup(formulas: vm.engine.userFormulas, programs: vm.engine.keystrokePrograms),
+                                      preview: SharePreview("Coral Formulas & Programs")) {
+                                Label("Export Formulas & Programs", systemImage: "square.and.arrow.up")
+                            }
+                            Button {
+                                showingImporter = true
+                            } label: {
+                                Label("Import…", systemImage: "square.and.arrow.down")
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis.circle")
+                                .accessibilityLabel("Share or Import")
+                        }
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
+            }
+            .fileImporter(isPresented: $showingImporter, allowedContentTypes: [.json]) { result in
+                importMessage = importBackup(result)
+            }
+            .alert("Import", isPresented: Binding(get: { importMessage != nil }, set: { if !$0 { importMessage = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(importMessage ?? "")
             }
             #if DEBUG
             .onAppear {
@@ -205,6 +231,25 @@ struct ProgramsView: View {
                     CoralPersistenceController.shared.saveKeystrokePrograms(vm.engine.keystrokePrograms)
                 }
             }
+        }
+    }
+
+    private func importBackup(_ result: Result<URL, Error>) -> String {
+        do {
+            let url = try result.get()
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > CoralBackup.maxImportBytes {
+                throw CoralBackup.ImportError.tooLarge
+            }
+            let backup = try CoralBackup.decode(Data(contentsOf: url))
+            let (added, skipped) = backup.merged(into: &vm.engine.userFormulas, &vm.engine.keystrokePrograms)
+            CoralPersistenceController.shared.saveFormulas(vm.engine.userFormulas)
+            CoralPersistenceController.shared.saveKeystrokePrograms(vm.engine.keystrokePrograms)
+            return skipped == 0 ? "Imported \(added) item\(added == 1 ? "" : "s")."
+                : "Imported \(added), skipped \(skipped) already in Coral."
+        } catch {
+            return error.localizedDescription
         }
     }
 
