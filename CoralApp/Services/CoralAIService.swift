@@ -31,16 +31,6 @@ struct AIGeneratedProgram {
 final class CoralAIService {
     static let shared = CoralAIService()
 
-    var isAppleIntelligenceAvailable: Bool {
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, *) {
-            if case .available = SystemLanguageModel.default.availability {
-                return true
-            }
-        }
-        #endif
-        return false
-    }
 
     // MARK: - 1. Natural-Language Math Solver & RPN Coach
 
@@ -63,25 +53,10 @@ final class CoralAIService {
             return local
         }
 
-        // Apple Intelligence (on-device): the model plans the steps and calls CoralCore through the
-        // calculate tool for every number; Coral re-evaluates its final expression before showing it.
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, *), case .available = SystemLanguageModel.default.availability {
-            do {
-                let session = LanguageModelSession(tools: [CoralCalculateTool(engine: engine)], instructions: """
-                You are Coral, an expert scientific RPN calculator assistant.
-                Never do arithmetic yourself: use the calculate tool for every number, including intermediate steps.
-                Then write the whole calculation as one final expression using only numbers from the question,
-                check it with the calculate tool, and give its RPN keystrokes and a short explanation.
-                """)
-                let answer = try await session.respond(to: trimmed, generating: SolverAnswer.self).content
-                return modelResponse(prompt: trimmed, expression: answer.expression, rpnKeys: answer.rpnKeys,
-                                     explanation: answer.explanation, engine: engine)
-            } catch {
-                // Fall through to helpful fallback below
-            }
-        }
-        #endif
+        // Questions are answered only by Coral's own solver. Apple Intelligence was tried here (with
+        // CoralCore as a tool for arithmetic) and often chose the wrong method on multi-step questions,
+        // which a precision calculator can't present as an answer. It still writes History explanations
+        // and drafts formulas, both of which Coral checks.
 
         return AIQueryResponse(
             prompt: trimmed,
@@ -663,28 +638,6 @@ final class CoralAIService {
         return UnitCatalog.allUnits.first {
             $0.symbol.lowercased() == lower || $0.name.lowercased() == lower
         }
-    }
-
-    /// Builds the reply from the model's structured answer. The shown result is only ever Coral's own
-    /// evaluation of the expression; an expression Coral can't evaluate shows no number.
-    func modelResponse(prompt: String, expression: String, rpnKeys: [String], explanation: String,
-                       engine: CalculatorEngine) -> AIQueryResponse {
-        let expr = Self.normalizeModelMath(expression)
-        var verified: CalcValue? = nil
-        var formatted: String? = nil
-        if !expr.isEmpty, let val = evaluateExpr(expr, engine: engine), !isCalcError(val) {
-            verified = val
-            formatted = engine.format(val)
-        }
-        return AIQueryResponse(
-            prompt: prompt,
-            expression: expr.isEmpty ? nil : expr,
-            verifiedValue: verified,
-            formattedResult: formatted,
-            rpnSteps: rpnKeys.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty },
-            explanation: explanation,
-            usedAppleIntelligence: true
-        )
     }
 
     /// The model writes superscripts (r²) even when asked for ^; CoralCore parses ^ but not ².

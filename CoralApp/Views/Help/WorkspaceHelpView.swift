@@ -86,7 +86,7 @@ enum WorkspaceHelpTopic: String {
                 ("Natural-Language Math", "Ask expressions (\"3*pi/2 + 4/5\"), unit conversions (\"convert 100 km to mi\"), loans (\"monthly payment on 400000 at 6.5% for 30 years\"), or functions (\"GCD of 48 and 18\")."),
                 ("Verified Exact Results & RPN Steps", "Every numeric result is computed by CoralCore's deterministic math engine—never LLM guesswork—alongside the exact RPN keystrokes and a Push to X button."),
                 ("Camera & Photo Math Scanner", "Tap the camera viewfinder icon in the top-left toolbar to scan a printed or handwritten equation on-device with Apple Vision OCR, preview the exact result, and Push to X or Load in ALG."),
-                ("Private & On-Device", "Uses Apple Intelligence on-device (iOS 26+) with an offline smart engine fallback—zero cloud uploads, zero API keys.")
+                ("Private & On-Device", "Answers come from Coral's offline solver—zero cloud uploads, zero API keys. On iOS 26+, Apple Intelligence writes History explanations and drafts formulas, which Coral checks.")
             ]
         }
     }

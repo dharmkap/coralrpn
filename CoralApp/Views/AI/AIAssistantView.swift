@@ -28,9 +28,7 @@ struct AIAssistantView: View {
                     Image(systemName: "sparkles")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Color.accentColor)
-                    Text(CoralAIService.shared.isAppleIntelligenceAvailable
-                         ? "On-Device Apple Intelligence + Coral Exact Engine"
-                         : "On-Device Coral Smart Solver (100% Offline)")
+                    Text("On-Device Coral Smart Solver (100% Offline)")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -266,19 +264,6 @@ struct AIAssistantView: View {
                         .buttonStyle(.borderedProminent)
                         .controlSize(.small)
                     }
-                }
-            }
-
-            // Apple Intelligence chooses the method and can get it wrong; Coral only guarantees the arithmetic.
-            // Show the expression so the method can be checked.
-            if res.usedAppleIntelligence, let expr = res.expression, res.formattedResult != nil {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("METHOD (APPLE INTELLIGENCE) · CHECK IT")
-                        .font(.system(size: 9.5, weight: .bold, design: .monospaced))
-                        .foregroundStyle(.secondary)
-                    Text(expr)
-                        .font(.system(size: 12.5, design: .monospaced))
-                        .textSelection(.enabled)
                 }
             }
 
