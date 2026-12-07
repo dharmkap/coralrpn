@@ -77,7 +77,9 @@ enum WorkspaceHelpTopic: String {
             return [
                 ("Custom Formulas & AI Generator", "Describe a formula in plain English (e.g., \"cylinder volume\" or \"compound interest\") and tap AI to auto-fill Name, Parameters, and Body, or write your own expression manually."),
                 ("Live Keystroke Recording", "In RPN Keystroke, enter a macro name and tap Record Live to record keystrokes directly on the main keypad (with a red ● REC counter on the LCD), or tap Generate with AI to build a macro from a description."),
-                ("Running Macros", "Tap XEQ on any saved keystroke program to execute it directly against your live RPN stack.")
+                ("Running Macros", "Tap XEQ on any saved keystroke program to execute it directly against your live RPN stack."),
+                ("Share & Import", "Tap ⋯ to export all formulas and programs as a file, or import one. Items already in Coral are skipped."),
+                ("Shortcuts & Siri", "Say \"Run hyp in Coral\" to run a saved formula, or \"Calculate with Coral\" for any question. Both also appear in the Shortcuts app.")
             ]
         case .ai:
             return [

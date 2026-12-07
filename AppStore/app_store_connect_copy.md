@@ -51,6 +51,7 @@
 - **FIN:** 12C-style Time Value of Money (`N`, `I/Y`, `PV`, `PMT`, `FV`, `BGN/END`) and Quadratic/Cubic root solver (including complex roots).
 - **PROG:** Custom multi-parameter formulas, AI formula/macro generation, and a live keystroke macro recorder.
 - **AI & Math Scanner:** Ask natural-language math, unit, or loan questions 100% on-device (every number is computed by CoralCore's exact engine and shown with its expression and RPN keystroke steps), scan printed or handwritten equations with Apple Vision OCR, and tap ✨ in History for step-by-step explanations.
+- **Shortcuts, Widget & Sync:** Siri and Shortcuts actions ("Calculate with Coral", "Run a formula"), a Last Result Home Screen widget, formula & program export/import, and optional iCloud sync through your private iCloud account.
 
 ### Interactive Key Help & Customization
 - Tap `?` to enter **Help Mode**, then tap any key to slide up documentation, RPN/Algebraic syntax, and worked examples for both its primary and amber `2nd` functions.
