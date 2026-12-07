@@ -1,82 +1,10 @@
 import CoreTransferable
-import Foundation
 import UniformTypeIdentifiers
-import CoralMath
 import CoralEngine
 
-/// Formulas and keystroke programs as a shareable JSON file (export via ShareLink, import via fileImporter).
-struct CoralBackup: Codable, Equatable {
-    static let currentVersion = 1
-    /// Import files are user-supplied: anything bigger than this is not a Coral backup.
-    static let maxImportBytes = 1_000_000
-    /// 256 × 32-bit limbs ≈ 2,466 digits: far above exact results like F₁₀₀₀ (209 digits).
-    static let maxImportLimbs = 256
-
-    var version: Int = currentVersion
-    var formulas: [UserFormula]
-    var programs: [KeystrokeProgram]
-
-    enum ImportError: LocalizedError {
-        case tooLarge, unreadable, newerVersion(Int), numberOutOfRange
-        var errorDescription: String? {
-            switch self {
-            case .tooLarge: return "That file is too large to be a Coral backup."
-            case .unreadable: return "That file isn't a Coral formulas & programs backup."
-            case .newerVersion(let v): return "This backup was made by a newer version of Coral (format \(v)). Update Coral to import it."
-            case .numberOutOfRange: return "This backup contains a number too large for Coral to use safely."
-            }
-        }
-    }
-
-    func encoded() throws -> Data {
-        let enc = JSONEncoder()
-        enc.outputFormatting = [.prettyPrinted, .sortedKeys]
-        return try enc.encode(self)
-    }
-
-    static func decode(_ data: Data) throws -> CoralBackup {
-        guard data.count <= maxImportBytes else { throw ImportError.tooLarge }
-        guard let json = try? JSONSerialization.jsonObject(with: data) else { throw ImportError.unreadable }
-        // Programs can embed pushed values that skip text-entry limits: a decoded BigDecimal exponent
-        // (arithmetic on 1e99999999 materializes 10^exponent) or a huge BigInt in a rational both hang.
-        guard numbersInRange(json) else { throw ImportError.numberOutOfRange }
-        // Checked before decoding: a newer program may use keys this version can't decode at all.
-        let programs = ((json as? [String: Any])?["programs"] as? [[String: Any]]) ?? []
-        if let v = programs.compactMap({ $0["stepsVersion"] as? Int }).max(), v > KeystrokeProgram.currentStepsVersion {
-            throw ImportError.newerVersion(v)
-        }
-        guard let backup = try? JSONDecoder().decode(CoralBackup.self, from: data) else {
-            if let v = (json as? [String: Any])?["version"] as? Int, v > currentVersion { throw ImportError.newerVersion(v) }
-            throw ImportError.unreadable
-        }
-        guard backup.version <= currentVersion else { throw ImportError.newerVersion(backup.version) }
-        return backup
-    }
-
-    private static func numbersInRange(_ node: Any) -> Bool {
-        if let dict = node as? [String: Any] {
-            if let e = dict["exponent"] as? Int, abs(e) > BigDecimal.maxEntryExponent { return false }
-            if let limbs = dict["limbs"] as? [Any], limbs.count > maxImportLimbs { return false }
-            return dict.values.allSatisfy(numbersInRange)
-        }
-        if let arr = node as? [Any] { return arr.allSatisfy(numbersInRange) }
-        return true
-    }
-
-    /// Appends items whose id isn't already present; re-importing the same file adds nothing.
-    func merged(into formulas: inout [UserFormula], _ programs: inout [KeystrokeProgram]) -> (added: Int, skipped: Int) {
-        let fIDs = Set(formulas.map(\.id)), pIDs = Set(programs.map(\.id))
-        let newF = self.formulas.filter { !fIDs.contains($0.id) }
-        let newP = self.programs.filter { !pIDs.contains($0.id) }
-        formulas += newF
-        programs += newP
-        let added = newF.count + newP.count
-        return (added, self.formulas.count + self.programs.count - added)
-    }
-}
-
-extension CoralBackup: Transferable {
-    static var transferRepresentation: some TransferRepresentation {
+// The backup format and its import rules live in CoralEngine (shared with Android); sharing is Apple-only.
+extension CoralBackup: @retroactive Transferable {
+    public static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .json) { try $0.encoded() }
             .suggestedFileName("Coral Formulas & Programs.json")
     }
