@@ -277,18 +277,34 @@ final class CoralAIService {
                         pmt = principal * (r * factor) / (factor - 1.0)
                     }
                     if pmt.isFinite {
-                        let val = CalcValue.real(ExactReal(BigDecimal(pmt)))
-                        let fmt = String(format: "%.2f", pmt)
                         let pStr = cleanNum(principal)
                         let nStr = cleanNum(n)
                         let yStr = cleanNum(years)
+                        let rStr = cleanNum(ratePct)
+                        let money = { (v: Double) in "$" + String(format: "%.2f", v) }
+                        let pmtSteps = ["FIN", "PV: \(pStr)", "I/Y: \(rStr)", "N: \(nStr)", "Solve PMT"]
+                        let intro = "For a \(money(principal)) loan at \(rStr)% APR over \(yStr) years (\(nStr) monthly payments), the monthly payment is \(money(pmt))"
+                        let totalPaid = pmt * n
+                        let answer: (value: Double, result: String, expr: String, steps: [String], explain: String)
+                        switch Self.loanQuestion(query) {
+                        case .totalInterest:
+                            answer = (totalPaid - principal, "\(money(totalPaid - principal)) total interest",
+                                      "PMT × \(nStr) − \(pStr)", pmtSteps + ["× \(nStr)", "− \(pStr)"],
+                                      intro + ", so you pay \(money(totalPaid)) in total, of which \(money(totalPaid - principal)) is interest.")
+                        case .totalPaid:
+                            answer = (totalPaid, "\(money(totalPaid)) total paid", "PMT × \(nStr)", pmtSteps + ["× \(nStr)"],
+                                      intro + ", so you pay \(money(totalPaid)) in total (\(money(totalPaid - principal)) of it interest).")
+                        case .monthlyPayment:
+                            answer = (pmt, "\(money(pmt)) / mo", "TVM PMT(PV=\(pStr), I/Y=\(rStr)%, N=\(nStr))", pmtSteps,
+                                      intro + ".")
+                        }
                         return AIQueryResponse(
                             prompt: query,
-                            expression: "TVM PMT(PV=\(pStr), I/Y=\(cleanNum(ratePct))%, N=\(nStr))",
-                            verifiedValue: val,
-                            formattedResult: "$\(fmt) / mo",
-                            rpnSteps: ["FIN", "PV: \(pStr)", "I/Y: \(cleanNum(ratePct))", "N: \(nStr)", "Solve PMT"],
-                            explanation: "Monthly payment for a $\(pStr) loan at \(cleanNum(ratePct))% APR over \(yStr) years (\(nStr) monthly periods) is $\(fmt).",
+                            expression: answer.expr,
+                            verifiedValue: .real(ExactReal(BigDecimal(answer.value))),
+                            formattedResult: answer.result,
+                            rpnSteps: answer.steps,
+                            explanation: answer.explain,
                             usedAppleIntelligence: false
                         )
                     }
@@ -660,6 +676,21 @@ final class CoralAIService {
 
     private func stripThousandsSeparators(_ s: String) -> String {
         s.replacingOccurrences(of: #"(?<=\d),(?=\d{3}\b)"#, with: "", options: .regularExpression)
+    }
+
+    enum LoanQuestion { case monthlyPayment, totalInterest, totalPaid }
+
+    /// What a loan question asks for. "Interest" usually just names the rate ("at 7% interest",
+    /// "interest rate of 7%"), so rate phrases are removed first; any "interest" left is the question.
+    nonisolated static func loanQuestion(_ query: String) -> LoanQuestion {
+        var q = query.lowercased()
+        for pattern in [#"\d+(?:\.\d+)?\s*%(?:\s*(?:apr|annual|yearly|fixed|interest|rate)\b)*"#, #"interest\s+rate"#, #"\bapr\b"#] {
+            q = q.replacingOccurrences(of: pattern, with: " ", options: .regularExpression)
+        }
+        if q.range(of: #"\binterest\b"#, options: .regularExpression) != nil { return .totalInterest }
+        if q.range(of: #"\btotal\s+(?:paid|payments?|cost|amount|repaid)\b|\b(?:pay|repay)\b.*\bin total\b|\bsum of (?:all )?(?:the )?payments\b"#,
+                   options: .regularExpression) != nil { return .totalPaid }
+        return .monthlyPayment
     }
 
     private func parseLoanQuery(_ query: String) -> (principal: Double, ratePct: Double, years: Double)? {

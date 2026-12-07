@@ -225,6 +225,22 @@ struct CoralAIServiceTests {
         let usdLoan = await ai.solveNaturalLanguage("loan of 400000USD at 6% for 30 years", engine: engine)
         #expect(usdLoan.formattedResult?.hasSuffix("/ mo") != true)
 
+        // Answer what was asked: interest or total paid, not always the monthly payment (user-reported bug)
+        let interest = await ai.solveNaturalLanguage("What are the interest payments on a 30 year loan of $550000 at 7%", engine: engine)
+        #expect(interest.formattedResult == "$767298.94 total interest")
+        #expect(interest.explanation.contains("$3659.16"))
+        let howMuch = await ai.solveNaturalLanguage("How much interest will I pay on a 400000 loan at 6% for 30 years?", engine: engine)
+        #expect(howMuch.formattedResult == "$463352.76 total interest")
+        let total = await ai.solveNaturalLanguage("total paid on a 400000 loan at 6% for 30 years", engine: engine)
+        #expect(total.formattedResult == "$863352.76 total paid")
+        // "interest" naming the rate is still a payment question
+        let rateWord = await ai.solveNaturalLanguage("payment on 400000 at 6% interest for 30 years", engine: engine)
+        #expect(rateWord.formattedResult == "$2398.20 / mo")
+        let rateWord2 = await ai.solveNaturalLanguage("monthly payment on a 400000 loan with an interest rate of 6% for 30 years", engine: engine)
+        #expect(rateWord2.formattedResult == "$2398.20 / mo")
+        let rateWord3 = await ai.solveNaturalLanguage("30-year mortgage of 400000 at 6% annual interest", engine: engine)
+        #expect(rateWord3.formattedResult == "$2398.20 / mo")
+
         // "c to f" inside words must not trigger temperature templates
         let film = await ai.generateFormulaOrMacro(from: "make a music to film formula")
         #expect(film.name != "c2f" && film.name != "f2c")
