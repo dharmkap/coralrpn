@@ -17,7 +17,7 @@
 
 ## Category
 - **Primary:** Utilities
-- **Secondary:** Productivity (or Education)
+- **Secondary:** Education
 
 ## Age Rating
 - **4+** (No objectionable content, no ads, no tracking)
@@ -25,6 +25,7 @@
 ---
 
 ## Description
+Paste-ready plain text (no Markdown) is in `AppStore/app_store_description.txt`; regenerate it if you edit this section.
 
 **Coral** is a precision scientific and engineering calculator designed for engineers, scientists, students, and classic RPN enthusiasts. Built with an authentic tactile hardware aesthetic and a crisp reflective LCD, Coral pairs effortless RPN and Algebraic workflows with exact symbolic arithmetic.
 
@@ -58,7 +59,7 @@
 - Customize Light/Dark themes, **Warm Ivory** or **Sage Green** reflective LCD tint, independent `X` and stack register font sizes, landscape layout, and full hardware keyboard support.
 
 ### Private by Design
-- Zero ads, zero tracking, zero analytics. All calculations, variables, formulas, and macros stay privately on your device.
+- Zero ads, zero tracking, zero analytics. All calculations run on your device, and your history, variables, formulas, and macros stay there too unless you turn on optional iCloud Sync through your private iCloud account.
 
 ---
 
