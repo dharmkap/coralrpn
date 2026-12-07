@@ -471,4 +471,18 @@ struct ExtendedDomainsTests {
         let chi2 = StatisticsEngine.chiSquarePDF(x: 2.0, df: 2.0)
         #expect(abs(chi2 - (0.5 * exp(-1.0))) < 1e-8)
     }
+
+    @Test("nextPrime guards huge inputs without trapping and starts negative inputs at 2")
+    func nextPrimeOverflowGuard() {
+        let huge = CalcValue(BigDecimal("1e30")!)
+        if case .error = MathOperations.nextPrime(huge) {
+            // expected domain error, not a fatal Int overflow trap
+        } else {
+            Issue.record("Expected error for nextPrime(1e30)")
+        }
+
+        let negHuge = CalcValue(BigDecimal("-1e30")!)
+        #expect(MathOperations.nextPrime(negHuge) == CalcValue(2))
+        #expect(MathOperations.nextPrime(CalcValue(10)) == CalcValue(11))
+    }
 }

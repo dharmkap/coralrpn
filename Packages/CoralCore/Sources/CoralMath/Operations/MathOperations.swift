@@ -262,10 +262,13 @@ public enum MathOperations {
         guard let dec = x.decimalValue else {
             return .error(.domainError("NEXTP requires a real number"))
         }
-        let start = max(2, Int(Foundation.ceil(dec.doubleValue)))
-        if start > 10_000_000 {
+        if dec.isNegative {
+            return .real(.rational(Rational(BigInt(2), .one)))
+        }
+        guard let ceiled = dec.ceilValue().intValue, ceiled <= 10_000_000 else {
             return .error(.domainError("NEXTP input too large"))
         }
+        let start = max(2, ceiled)
         var candidate = start
         while !isPrimeInt(candidate) {
             candidate += 1

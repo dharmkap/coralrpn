@@ -351,8 +351,8 @@ final class CoralAIService {
 
         // 4. Named functions in natural language
         let nums = extractNumbers(from: query)
-        if (lower.contains("gcd") || lower.contains("gcm") || lower.contains("greatest common")), nums.count >= 2 {
-            let a = Int(nums[0]), b = Int(nums[1])
+        if (lower.contains("gcd") || lower.contains("gcm") || lower.contains("greatest common")),
+           nums.count >= 2, let a = safeInt(nums[0]), let b = safeInt(nums[1]) {
             let val = MathOperations.gcd(CalcValue(a), CalcValue(b))
             return AIQueryResponse(
                 prompt: query,
@@ -364,8 +364,8 @@ final class CoralAIService {
                 usedAppleIntelligence: false
             )
         }
-        if (lower.contains("lcm") || lower.contains("lcd") || lower.contains("least common")), nums.count >= 2 {
-            let a = Int(nums[0]), b = Int(nums[1])
+        if (lower.contains("lcm") || lower.contains("lcd") || lower.contains("least common")),
+           nums.count >= 2, let a = safeInt(nums[0]), let b = safeInt(nums[1]) {
             let val = MathOperations.lcm(CalcValue(a), CalcValue(b))
             return AIQueryResponse(
                 prompt: query,
@@ -389,32 +389,32 @@ final class CoralAIService {
                 usedAppleIntelligence: false
             )
         }
-        if lower.contains("factorial"), let n = nums.first {
-            let val = MathOperations.factorial(CalcValue(Int(n)))
+        if lower.contains("factorial"), let raw = nums.first, let n = safeInt(raw) {
+            let val = MathOperations.factorial(CalcValue(n))
             return AIQueryResponse(
                 prompt: query,
-                expression: "\(Int(n))!",
+                expression: "\(n)!",
                 verifiedValue: val,
                 formattedResult: engine.format(val),
-                rpnSteps: ["\(Int(n))", "2nd → 1/x (x!)"],
-                explanation: "\(Int(n))! = \(engine.format(val)).",
+                rpnSteps: ["\(n)", "2nd → 1/x (x!)"],
+                explanation: "\(n)! = \(engine.format(val)).",
                 usedAppleIntelligence: false
             )
         }
-        if lower.contains("fib"), let n = nums.first {
-            let val = MathOperations.fibonacci(CalcValue(Int(n)))
+        if lower.contains("fib"), let raw = nums.first, let n = safeInt(raw) {
+            let val = MathOperations.fibonacci(CalcValue(n))
             return AIQueryResponse(
                 prompt: query,
-                expression: "fib(\(Int(n)))",
+                expression: "fib(\(n))",
                 verifiedValue: val,
                 formattedResult: engine.format(val),
-                rpnSteps: ["\(Int(n))", "FIB"],
-                explanation: "The \(Int(n))-th Fibonacci number is \(engine.format(val)).",
+                rpnSteps: ["\(n)", "FIB"],
+                explanation: "The \(n)-th Fibonacci number is \(engine.format(val)).",
                 usedAppleIntelligence: false
             )
         }
-        if lower.contains("choose") || lower.contains("combination"), nums.count >= 2 {
-            let n = Int(nums[0]), k = Int(nums[1])
+        if (lower.contains("choose") || lower.contains("combination")),
+           nums.count >= 2, let n = safeInt(nums[0]), let k = safeInt(nums[1]) {
             let val = MathOperations.combinations(CalcValue(n), CalcValue(k))
             return AIQueryResponse(
                 prompt: query,
@@ -704,7 +704,15 @@ final class CoralAIService {
         return nil
     }
 
+    private func safeInt(_ d: Double) -> Int? {
+        guard d.isFinite && abs(d) < 1e15 else { return nil }
+        return Int(d)
+    }
+
     private func cleanNum(_ d: Double) -> String {
-        d.truncatingRemainder(dividingBy: 1) == 0 ? String(Int(d)) : String(d)
+        if d.truncatingRemainder(dividingBy: 1) == 0, let i = safeInt(d) {
+            return String(i)
+        }
+        return String(d)
     }
 }
