@@ -53,7 +53,7 @@ struct GraphView: View {
             .navigationBarTitleDisplayMode(.inline)
             #if DEBUG
             .onAppear {
-                if ProcessInfo.processInfo.arguments.contains("graph"),
+                if DebugDemo.name == "graph",
                    functions.count == 1,
                    functions[0].expression.isEmpty {
                     functions = [

@@ -177,11 +177,7 @@ struct ContentView: View {
 
     #if DEBUG
     private func applyDebugDemoIfRequested() -> Bool {
-        let args = ProcessInfo.processInfo.arguments
-        guard let idx = args.firstIndex(of: "-coralDemo"), idx + 1 < args.count else {
-            return false
-        }
-        let demo = args[idx + 1]
+        guard let demo = DebugDemo.name else { return false }
         vm.activeSheet = nil
         vm.perform(.clearAll)
         switch demo {
@@ -243,3 +239,11 @@ struct ContentView: View {
 #Preview {
     ContentView()
 }
+
+#if DEBUG
+/// Screenshot demo selected with the launch argument `-coralDemo <name>`.
+/// Foundation parses `-key value` launch arguments into UserDefaults' argument domain (not persisted).
+enum DebugDemo {
+    static var name: String? { UserDefaults.standard.string(forKey: "coralDemo") }
+}
+#endif

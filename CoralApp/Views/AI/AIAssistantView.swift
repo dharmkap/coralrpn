@@ -201,8 +201,7 @@ struct AIAssistantView: View {
             }
             #if DEBUG
             .onAppear {
-                let args = ProcessInfo.processInfo.arguments
-                if let idx = args.firstIndex(of: "-coralDemo"), idx + 1 < args.count, args[idx + 1] == "scanner" {
+                if DebugDemo.name == "scanner" {
                     showingScanner = true
                 }
             }

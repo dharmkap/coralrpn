@@ -162,8 +162,7 @@ struct MathScannerView: View {
             }
             #if DEBUG
             .onAppear {
-                let args = ProcessInfo.processInfo.arguments
-                if let idx = args.firstIndex(of: "-coralDemo"), idx + 1 < args.count, args[idx + 1] == "scanner" {
+                if DebugDemo.name == "scanner" {
                     let renderer = UIGraphicsImageRenderer(size: CGSize(width: 900, height: 320))
                     scannedImage = renderer.image { ctx in
                         UIColor(red: 0.98, green: 0.97, blue: 0.94, alpha: 1).setFill()

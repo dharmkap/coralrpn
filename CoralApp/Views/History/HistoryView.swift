@@ -108,8 +108,7 @@ struct HistoryView: View {
             }
             #if DEBUG
             .onAppear {
-                let args = ProcessInfo.processInfo.arguments
-                if let idx = args.firstIndex(of: "-coralDemo"), idx + 1 < args.count, args[idx + 1] == "history_explain" {
+                if DebugDemo.name == "history_explain" {
                     explainedRecord = vm.engine.recentHistory.first
                 }
             }
