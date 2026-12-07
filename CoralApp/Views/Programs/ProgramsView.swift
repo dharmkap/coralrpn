@@ -107,8 +107,9 @@ struct ProgramsView: View {
                     .padding(.vertical, 2)
                 }
                 .onDelete {
+                    let ids = Set($0.map { vm.engine.userFormulas[$0].id })
                     vm.engine.userFormulas.remove(atOffsets: $0)
-                    CoralPersistenceController.shared.saveFormulas(vm.engine.userFormulas)
+                    CoralPersistenceController.shared.deleteFormulas(ids: ids)
                 }
             }
 
@@ -227,8 +228,9 @@ struct ProgramsView: View {
                     .padding(.vertical, 2)
                 }
                 .onDelete { offsets in
+                    let ids = Set(offsets.map { vm.engine.keystrokePrograms[$0].id })
                     vm.engine.keystrokePrograms.remove(atOffsets: offsets)
-                    CoralPersistenceController.shared.saveKeystrokePrograms(vm.engine.keystrokePrograms)
+                    CoralPersistenceController.shared.deletePrograms(ids: ids)
                 }
             }
         }

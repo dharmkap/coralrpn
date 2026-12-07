@@ -484,7 +484,7 @@ struct AIGeneratorValidationTests {
 @Suite("Formulas & programs backup")
 struct CoralBackupTests {
     let formula = UserFormula(name: "hyp", parameters: ["a", "b"], body: "sqrt(a^2 + b^2)")
-    let program = KeystrokeProgram(name: "push", steps: [.action(.pushValue(CalcValue(BigDecimal("1e50")!))), .rtn])
+    let program = KeystrokeProgram(name: "push", steps: [.action(.pushValue(CalcValue(BigDecimal("0.5")!))), .rtn])
 
     @Test("Round-trips and re-importing the same file adds nothing")
     func roundTripAndIdempotentMerge() throws {
@@ -502,9 +502,13 @@ struct CoralBackupTests {
     @Test("Rejects huge exponents, newer versions, oversized and non-backup files")
     func rejectsBadFiles() throws {
         let text = String(decoding: try CoralBackup(formulas: [], programs: [program]).encoded(), as: UTF8.self)
-        #expect(text.contains("\"exponent\" : 50"))
-        let huge = Data(text.replacingOccurrences(of: "\"exponent\" : 50", with: "\"exponent\" : 99999999").utf8)
-        #expect(throws: CoralBackup.ImportError.self) { try CoralBackup.decode(huge) }
+        let hugeText = text.replacingOccurrences(of: "\"exponent\" : -1", with: "\"exponent\" : -99999999")
+        #expect(hugeText != text) // 0.5 must stay a decimal (significand 5, exponent -1) for this check to mean anything
+        #expect(throws: CoralBackup.ImportError.self) { try CoralBackup.decode(Data(hugeText.utf8)) }
+
+        let bigInt = CalcValue.real(.rational(Rational(BigInt(limbs: Array(repeating: 1, count: CoralBackup.maxImportLimbs + 1), isNegative: false), .one)))
+        let bigProgram = KeystrokeProgram(name: "big", steps: [.action(.pushValue(bigInt))])
+        #expect(throws: CoralBackup.ImportError.self) { try CoralBackup.decode(CoralBackup(formulas: [], programs: [bigProgram]).encoded()) }
 
         let newer = Data(#"{"version": 2, "formulas": [], "programs": [], "extra": true}"#.utf8)
         #expect { try CoralBackup.decode(newer) } throws: { ($0 as? CoralBackup.ImportError).map { if case .newerVersion(2) = $0 { true } else { false } } ?? false }
@@ -517,40 +521,50 @@ struct CoralBackupTests {
 @Suite("Sync-safe formula and program saves")
 @MainActor
 struct UpsertTests {
-    @Test("Upserts update rows in place, delete removed items, and collapse duplicate ids")
+    @Test("Saving updates every row with an id, never deletes, and loading keeps the newest copy")
     func upsertFormulasAndPrograms() throws {
         let schema = Schema([PersistedFormula.self, PersistedKeystrokeProgram.self])
         let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
         let ctx = container.mainContext
 
-        let a = UserFormula(name: "a", parameters: ["x"], body: "x+1")
-        let b = UserFormula(name: "b", parameters: ["x"], body: "x+2")
+        let a = UserFormula(name: "a", parameters: ["x"], body: "x+1", updatedAt: Date(timeIntervalSince1970: 100))
+        let b = UserFormula(name: "b", parameters: ["x"], body: "x+2", updatedAt: Date(timeIntervalSince1970: 100))
         CoralPersistenceController.upsertFormulas([a, b], in: ctx)
+        ctx.insert(PersistedFormula(formula: a)) // duplicate row, as if a second device inserted it too
         try ctx.save()
-        let rowA = try #require(try ctx.fetch(FetchDescriptor<PersistedFormula>()).first { $0.formulaId == a.id })
 
-        ctx.insert(PersistedFormula(formula: a)) // duplicate row, as if inserted by a second device
+        // A save from a device whose list lacks b (added elsewhere mid-session) must not delete b.
         var editedA = a
         editedA.body = "x+10"
+        editedA.updatedAt = Date(timeIntervalSince1970: 200)
         CoralPersistenceController.upsertFormulas([editedA], in: ctx)
         try ctx.save()
 
         let rows = try ctx.fetch(FetchDescriptor<PersistedFormula>())
-        #expect(rows.count == 1)
-        #expect(rows.first?.formulaId == a.id && rows.first?.body == "x+10")
-        #expect(rows.first?.persistentModelID == rowA.persistentModelID) // same row, not delete + reinsert
+        #expect(rows.count == 3)
+        #expect(rows.filter { $0.formulaId == a.id }.allSatisfy { $0.body == "x+10" })
+        #expect(rows.contains { $0.formulaId == b.id })
+
+        let loaded = CoralPersistenceController.newestPerID(rows.map { $0.toFormula() }, id: \.id, date: \.updatedAt)
+        #expect(loaded.count == 2)
+        #expect(loaded.first { $0.id == a.id }?.body == "x+10")
 
         let p = KeystrokeProgram(name: "p", steps: [.rtn])
         CoralPersistenceController.upsertPrograms([p], in: ctx)
         var renamed = p
         renamed.name = "q"
         CoralPersistenceController.upsertPrograms([renamed], in: ctx)
-        try ctx.save()
-        let progs = try ctx.fetch(FetchDescriptor<PersistedKeystrokeProgram>())
-        #expect(progs.map(\.name) == ["q"])
         CoralPersistenceController.upsertPrograms([], in: ctx)
         try ctx.save()
-        #expect(try ctx.fetchCount(FetchDescriptor<PersistedKeystrokeProgram>()) == 0)
+        #expect(try ctx.fetch(FetchDescriptor<PersistedKeystrokeProgram>()).map(\.name) == ["q"])
+    }
+
+    @Test("Built-in formulas and programs have the same ids on every device")
+    func builtInsHaveFixedIDs() {
+        let one = CalculatorEngine(), two = CalculatorEngine()
+        #expect(one.userFormulas.map(\.id) == two.userFormulas.map(\.id))
+        #expect(one.keystrokePrograms.map(\.id) == two.keystrokePrograms.map(\.id))
+        #expect(one.userFormulas == two.userFormulas)
     }
 }
 

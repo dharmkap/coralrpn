@@ -167,7 +167,7 @@ final class CoralPersistenceController {
         // Variables
         if let varRows = try? ctx.fetch(FetchDescriptor<PersistedVariable>()) {
             var dict: [String: CalcValue] = [:]
-            for row in varRows {
+            for row in varRows.sorted(by: { $0.updatedAt < $1.updatedAt }) { // newest duplicate wins
                 if let val = row.decodedValue { dict[row.name] = val }
             }
             if !dict.isEmpty { engine.variables = dict }
@@ -175,12 +175,12 @@ final class CoralPersistenceController {
 
         // Formulas
         if let formulaRows = try? ctx.fetch(FetchDescriptor<PersistedFormula>()), !formulaRows.isEmpty {
-            engine.userFormulas = formulaRows.map { $0.toFormula() }
+            engine.userFormulas = Self.newestPerID(formulaRows.map { $0.toFormula() }, id: \.id, date: \.updatedAt)
         }
 
         // Keystroke Programs
         if let progRows = try? ctx.fetch(FetchDescriptor<PersistedKeystrokeProgram>()), !progRows.isEmpty {
-            engine.keystrokePrograms = progRows.compactMap { $0.toProgram() }
+            engine.keystrokePrograms = Self.newestPerID(progRows.compactMap { $0.toProgram() }, id: \.id, date: \.updatedAt)
         }
     }
 
@@ -202,12 +202,16 @@ final class CoralPersistenceController {
 
     func saveVariable(name: String, value: CalcValue?) {
         let ctx = container.mainContext
-        if let existing = try? ctx.fetch(FetchDescriptor<PersistedVariable>()).first(where: { $0.name == name }) {
-            if let value {
-                existing.valueJSON = (try? JSONEncoder().encode(value)) ?? Data()
-                existing.updatedAt = Date()
-            } else {
-                ctx.delete(existing)
+        // Every row with this name (sync can leave duplicates); touching only one would let a cleared variable come back.
+        let matches = ((try? ctx.fetch(FetchDescriptor<PersistedVariable>())) ?? []).filter { $0.name == name }
+        if !matches.isEmpty {
+            for row in matches {
+                if let value {
+                    row.valueJSON = (try? JSONEncoder().encode(value)) ?? Data()
+                    row.updatedAt = Date()
+                } else {
+                    ctx.delete(row)
+                }
             }
         } else if let value {
             ctx.insert(PersistedVariable(name: name, value: value))
@@ -228,45 +232,66 @@ final class CoralPersistenceController {
         save(ctx, "keystroke programs")
     }
 
-    // Update rows in place by id instead of delete-all + reinsert: with iCloud sync, wholesale
-    // replacement on two devices duplicates or wipes data. Extra rows with the same id (two devices
-    // inserted the same item) are deleted.
+    // Sync-safe saves. Rows are updated in place by id, never delete-all + reinsert, and saving never
+    // deletes: this device's in-memory list may be missing items another device added since launch.
+    // Deletes are explicit (deleteFormulas / deletePrograms). Duplicate rows with one id (two devices
+    // inserted the same item) are all updated and collapsed on load, not deleted here: two devices
+    // each deleting "the other" copy would remove both.
 
     static func upsertFormulas(_ formulas: [UserFormula], in ctx: ModelContext) {
-        var existing: [UUID: PersistedFormula] = [:]
-        for row in (try? ctx.fetch(FetchDescriptor<PersistedFormula>())) ?? [] {
-            if existing[row.formulaId] == nil { existing[row.formulaId] = row } else { ctx.delete(row) }
-        }
+        let rows = Dictionary(grouping: (try? ctx.fetch(FetchDescriptor<PersistedFormula>())) ?? [], by: \.formulaId)
         for f in formulas {
-            if let row = existing.removeValue(forKey: f.id) {
-                let params = f.parameters.joined(separator: ",")
+            guard let matches = rows[f.id] else { ctx.insert(PersistedFormula(formula: f)); continue }
+            let params = f.parameters.joined(separator: ",")
+            for row in matches {
                 if row.name != f.name { row.name = f.name }
                 if row.parametersCSV != params { row.parametersCSV = params }
                 if row.body != f.body { row.body = f.body }
                 if row.updatedAt != f.updatedAt { row.updatedAt = f.updatedAt }
-            } else {
-                ctx.insert(PersistedFormula(formula: f))
             }
         }
-        for row in existing.values { ctx.delete(row) }
     }
 
     static func upsertPrograms(_ programs: [KeystrokeProgram], in ctx: ModelContext) {
-        var existing: [UUID: PersistedKeystrokeProgram] = [:]
-        for row in (try? ctx.fetch(FetchDescriptor<PersistedKeystrokeProgram>())) ?? [] {
-            if existing[row.programId] == nil { existing[row.programId] = row } else { ctx.delete(row) }
-        }
+        let rows = Dictionary(grouping: (try? ctx.fetch(FetchDescriptor<PersistedKeystrokeProgram>())) ?? [], by: \.programId)
         for p in programs {
-            if let row = existing.removeValue(forKey: p.id) {
-                let steps = (try? JSONEncoder().encode(p.steps)) ?? Data()
+            guard let matches = rows[p.id] else { ctx.insert(PersistedKeystrokeProgram(program: p)); continue }
+            let steps = (try? JSONEncoder().encode(p.steps)) ?? Data()
+            for row in matches {
                 if row.name != p.name { row.name = p.name }
                 if row.stepsJSON != steps { row.stepsJSON = steps }
                 if row.updatedAt != p.updatedAt { row.updatedAt = p.updatedAt }
-            } else {
-                ctx.insert(PersistedKeystrokeProgram(program: p))
             }
         }
-        for row in existing.values { ctx.delete(row) }
+    }
+
+    func deleteFormulas(ids: Set<UUID>) {
+        let ctx = container.mainContext
+        for row in (try? ctx.fetch(FetchDescriptor<PersistedFormula>())) ?? [] where ids.contains(row.formulaId) { ctx.delete(row) }
+        save(ctx, "formula delete")
+        CoralShortcuts.updateAppShortcutParameters()
+    }
+
+    func deletePrograms(ids: Set<UUID>) {
+        let ctx = container.mainContext
+        for row in (try? ctx.fetch(FetchDescriptor<PersistedKeystrokeProgram>())) ?? [] where ids.contains(row.programId) { ctx.delete(row) }
+        save(ctx, "keystroke program delete")
+    }
+
+    /// One item per id, newest `updatedAt` wins (collapses duplicate rows created by sync).
+    static func newestPerID<T, ID: Hashable>(_ items: [T], id: (T) -> ID, date: (T) -> Date) -> [T] {
+        var best: [ID: T] = [:]
+        var order: [ID] = []
+        for item in items {
+            let key = id(item)
+            if let cur = best[key] {
+                if date(item) > date(cur) { best[key] = item }
+            } else {
+                best[key] = item
+                order.append(key)
+            }
+        }
+        return order.compactMap { best[$0] }
     }
 
     func clearHistory() {

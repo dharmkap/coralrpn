@@ -115,19 +115,23 @@ public struct CalculatorEngine: Sendable {
         set { rpn.isSignedBaseN = newValue }
     }
     public var variables: [String: CalcValue] = [:]
+    // Built-ins use fixed ids and dates so devices syncing through iCloud agree they're the same items.
+    private static let builtInDate = Date(timeIntervalSince1970: 0)
     public var userFormulas: [UserFormula] = [
-        UserFormula(name: "hyp", parameters: ["a", "b"], body: "sqrt(a^2 + b^2)"),
-        UserFormula(name: "quad", parameters: ["a", "b", "c"], body: "(-b + sqrt(b^2 - 4*a*c)) / (2*a)")
+        UserFormula(id: UUID(uuidString: "C0A1A000-0000-4000-8000-000000000001")!, name: "hyp", parameters: ["a", "b"],
+                    body: "sqrt(a^2 + b^2)", updatedAt: Self.builtInDate),
+        UserFormula(id: UUID(uuidString: "C0A1A000-0000-4000-8000-000000000002")!, name: "quad", parameters: ["a", "b", "c"],
+                    body: "(-b + sqrt(b^2 - 4*a*c)) / (2*a)", updatedAt: Self.builtInDate)
     ]
     public var keystrokePrograms: [KeystrokeProgram] = [
-        KeystrokeProgram(name: "Circle Area", steps: [
+        KeystrokeProgram(id: UUID(uuidString: "C0A1A000-0000-4000-8000-000000000011")!, name: "Circle Area", steps: [
             .label("AREA"), .action(.square), .action(.constant("π")), .action(.multiply), .rtn
-        ]),
-        KeystrokeProgram(name: "Celsius → Fahrenheit", steps: [
+        ], updatedAt: Self.builtInDate),
+        KeystrokeProgram(id: UUID(uuidString: "C0A1A000-0000-4000-8000-000000000012")!, name: "Celsius → Fahrenheit", steps: [
             .label("C2F"), .action(.pushValue(CalcValue(9))), .action(.multiply),
             .action(.pushValue(CalcValue(5))), .action(.divide),
             .action(.pushValue(CalcValue(32))), .action(.add), .rtn
-        ])
+        ], updatedAt: Self.builtInDate)
     ]
     public var recentHistory: [CalcHistoryRecord] = []
     public var lastErrorMessage: String? = nil

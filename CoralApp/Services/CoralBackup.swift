@@ -9,6 +9,8 @@ struct CoralBackup: Codable, Equatable {
     static let currentVersion = 1
     /// Import files are user-supplied: anything bigger than this is not a Coral backup.
     static let maxImportBytes = 1_000_000
+    /// 256 × 32-bit limbs ≈ 2,466 digits: far above exact results like F₁₀₀₀ (209 digits).
+    static let maxImportLimbs = 256
 
     var version: Int = currentVersion
     var formulas: [UserFormula]
@@ -29,19 +31,16 @@ struct CoralBackup: Codable, Equatable {
     func encoded() throws -> Data {
         let enc = JSONEncoder()
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
-        enc.dateEncodingStrategy = .iso8601
         return try enc.encode(self)
     }
 
     static func decode(_ data: Data) throws -> CoralBackup {
         guard data.count <= maxImportBytes else { throw ImportError.tooLarge }
         guard let json = try? JSONSerialization.jsonObject(with: data) else { throw ImportError.unreadable }
-        // Programs can embed pushed values; a decoded BigDecimal skips the text-entry exponent cap,
-        // and arithmetic on 1e99999999 materializes 10^exponent and hangs.
-        guard exponentsInRange(json) else { throw ImportError.numberOutOfRange }
-        let dec = JSONDecoder()
-        dec.dateDecodingStrategy = .iso8601
-        guard let backup = try? dec.decode(CoralBackup.self, from: data) else {
+        // Programs can embed pushed values that skip text-entry limits: a decoded BigDecimal exponent
+        // (arithmetic on 1e99999999 materializes 10^exponent) or a huge BigInt in a rational both hang.
+        guard numbersInRange(json) else { throw ImportError.numberOutOfRange }
+        guard let backup = try? JSONDecoder().decode(CoralBackup.self, from: data) else {
             if let v = (json as? [String: Any])?["version"] as? Int, v > currentVersion { throw ImportError.newerVersion(v) }
             throw ImportError.unreadable
         }
@@ -49,12 +48,13 @@ struct CoralBackup: Codable, Equatable {
         return backup
     }
 
-    private static func exponentsInRange(_ node: Any) -> Bool {
+    private static func numbersInRange(_ node: Any) -> Bool {
         if let dict = node as? [String: Any] {
             if let e = dict["exponent"] as? Int, abs(e) > BigDecimal.maxEntryExponent { return false }
-            return dict.values.allSatisfy(exponentsInRange)
+            if let limbs = dict["limbs"] as? [Any], limbs.count > maxImportLimbs { return false }
+            return dict.values.allSatisfy(numbersInRange)
         }
-        if let arr = node as? [Any] { return arr.allSatisfy(exponentsInRange) }
+        if let arr = node as? [Any] { return arr.allSatisfy(numbersInRange) }
         return true
     }
 
