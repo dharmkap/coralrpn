@@ -230,7 +230,7 @@ private struct AboutCoralView: View {
 
                 Section("Precision Engine") {
                     LabeledContent("Arithmetic", value: "38-Digit Decimal + Exact Symbolic")
-                    LabeledContent("Input Modes", value: "HP 4-Level / Unlimited RPN & Algebraic")
+                    LabeledContent("Input Modes", value: "4-Level / Unlimited RPN & Algebraic")
                     LabeledContent("Capabilities", value: "Complex, Base-N, Units, Matrix, Stats, Graph, TVM, Macros")
                     LabeledContent("AI Assistant", value: "On-Device Solver & Camera Scanner")
                 }

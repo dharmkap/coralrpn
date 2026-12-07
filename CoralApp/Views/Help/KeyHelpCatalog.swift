@@ -296,7 +296,7 @@ enum KeyHelpCatalog {
         "FP": FunctionHelpDetail(
             label: "FP",
             title: "Fractional Part",
-            summary: "Extracts the fractional portion of x after the decimal point (classic HP FP function).",
+            summary: "Extracts the fractional portion of x after the decimal point (classic RPN FP function).",
             rpnUsage: "X → fractional part of X",
             algUsage: "fp(x)",
             example: "RPN: 3.14159 → FP = 0.14159"
@@ -304,7 +304,7 @@ enum KeyHelpCatalog {
         "IP": FunctionHelpDetail(
             label: "IP",
             title: "Integer Part",
-            summary: "Truncates x toward zero, returning only the integer portion (classic HP IP function).",
+            summary: "Truncates x toward zero, returning only the integer portion (classic RPN IP function).",
             rpnUsage: "X → integer part of X",
             algUsage: "ip(x)",
             example: "RPN: −3.89 → 2nd → FP = −3"
@@ -910,7 +910,7 @@ enum KeyHelpCatalog {
         "PROG": FunctionHelpDetail(
             label: "PROG",
             title: "Programs & Custom Formulas",
-            summary: "Define reusable multi-parameter formulas (like hyp(a, b)) or run classic HP-style RPN keystroke programs directly on your stack.",
+            summary: "Define reusable multi-parameter formulas (like hyp(a, b)) or run classic RPN keystroke programs directly on your stack.",
             rpnUsage: "Run keystroke programs directly against the live RPN stack",
             algUsage: "Call custom formulas by name inside expressions",
             example: "Tap PROG to run built-in Circle Area or C→F programs"
@@ -928,7 +928,7 @@ enum KeyHelpCatalog {
         "RPN": FunctionHelpDetail(
             label: "RPN",
             title: "Reverse Polish Notation Mode",
-            summary: "Classic HP stack-based entry: enter operands first, then tap the operator. Eliminates parentheses and lets you chain complex calculations naturally.",
+            summary: "Classic stack-based entry: enter operands first, then tap the operator. Eliminates parentheses and lets you chain complex calculations naturally.",
             rpnUsage: "Tap RPN/ALG in the top bar to switch input modes",
             algUsage: "Current stack X transfers cleanly to ANS when switching",
             example: "3 → ENTER → 4 → + = 7"

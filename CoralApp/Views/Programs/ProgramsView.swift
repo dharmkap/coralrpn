@@ -23,7 +23,7 @@ struct ProgramsView: View {
             VStack(spacing: 0) {
                 Picker("Kind", selection: $tab) {
                     Text("Formulas & Scripts").tag(0)
-                    Text("HP Keystroke").tag(1)
+                    Text("RPN Keystroke").tag(1)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal)
@@ -183,7 +183,7 @@ struct ProgramsView: View {
                 }
             }
 
-            Section("Saved HP Keystroke Programs") {
+            Section("Saved Keystroke Programs") {
                 ForEach(vm.engine.keystrokePrograms) { prog in
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {

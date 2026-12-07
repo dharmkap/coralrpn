@@ -37,7 +37,7 @@ struct WelcomeSplashView: View {
                         featureRow(
                             icon: "square.stack.3d.up.fill",
                             color: .orange,
-                            title: "Authentic HP RPN & Algebraic",
+                            title: "Classic RPN & Algebraic",
                             detail: "Switch seamlessly between 4-level / unlimited RPN and Algebraic modes with live X ↔ ANS carry-over."
                         )
                         featureRow(

@@ -125,7 +125,7 @@ struct CoralAIServiceTests {
         #expect(fibRes.formattedResult == "55")
     }
 
-    @Test("Generates reusable formulas and HP RPN keystroke macros from descriptions")
+    @Test("Generates reusable formulas and RPN keystroke macros from descriptions")
     func formulaAndMacroGenerator() async {
         let ai = CoralAIService.shared
 
@@ -286,7 +286,7 @@ struct CalculatorViewModelTests {
         #expect(vm.engine.rpn.x == CalcValue(99))
     }
 
-    @Test("Live HP keystroke macro recording saves and replays correctly")
+    @Test("Live keystroke macro recording saves and replays correctly")
     func liveMacroRecordingAndPlayback() {
         let vm = CalculatorViewModel()
         let initialCount = vm.engine.keystrokePrograms.count

@@ -308,7 +308,7 @@
 
       <div class="cover-title">Coral RPN</div>
       <p class="cover-subtitle">
-        Complete reference guide for Coral RPN — the classic HP-inspired RPN &amp; Algebraic scientific calculator with a 38-digit exact symbolic math engine, Complex &amp; Base-N softkeys, 2D graphing, linear algebra, TVM finance, HP macros, and on-device AI.
+        Complete reference guide for Coral RPN — the classic RPN &amp; Algebraic scientific calculator with a 38-digit exact symbolic math engine, Complex &amp; Base-N softkeys, 2D graphing, linear algebra, TVM finance, keystroke macros, and on-device AI.
       </p>
 
       <div class="cover-toc">
@@ -327,7 +327,7 @@
             <div class="toc-item"><span class="toc-num">08</span> Linear Algebra &amp; Matrices (MAT)</div>
             <div class="toc-item"><span class="toc-num">09</span> Statistics, Distributions &amp; Units</div>
             <div class="toc-item"><span class="toc-num">10</span> Finance (TVM) &amp; Polynomial Solver</div>
-            <div class="toc-item"><span class="toc-num">11</span> Programs, Formulas &amp; HP Macros</div>
+            <div class="toc-item"><span class="toc-num">11</span> Programs, Formulas &amp; Keystroke Macros</div>
             <div class="toc-item"><span class="toc-num">12</span> Coral AI, Math Scanner &amp; Explanations</div>
             <div class="toc-item"><span class="toc-num">13</span> Settings, Troubleshooting &amp; Privacy</div>
           </div>
@@ -349,7 +349,7 @@
   <div class="split">
     <div class="split-text">
       <p>
-        Coral RPN is designed as a modern digital instrument inspired by classic HP calculators. Its layout never shifts unexpectedly: the LCD occupies the top third, the soft-menu palette strip and permanent 6-softkey row sit in the middle, and the two-tone hardware keypad fills the lower deck.
+        Coral RPN is designed as a modern digital instrument inspired by classic RPN calculators. Its layout never shifts unexpectedly: the LCD occupies the top third, the soft-menu palette strip and permanent 6-softkey row sit in the middle, and the two-tone hardware keypad fills the lower deck.
       </p>
 
       <h2>Top Navigation Bar</h2>
@@ -367,12 +367,12 @@
         <li><span class="key">NORM</span> / <span class="key">FIX</span> / <span class="key">SCI</span> / <span class="key">ENG</span> — Numeric display notation.</li>
         <li><span class="key">EXACT</span> / <span class="key">FLT</span> — Exact symbolic fractions/radicals vs. floating decimal.</li>
         <li><span class="key">DEC</span> / <span class="key">HEX</span> / <span class="key">OCT</span> / <span class="key">BIN</span> — Active Programmer Base-N radix.</li>
-        <li><strong>Dynamic Badges:</strong> <span class="key key-amber">2ND</span> lights when shift is armed; <span class="key key-coral">● REC</span> counts steps while recording an HP keystroke macro.</li>
+        <li><strong>Dynamic Badges:</strong> <span class="key key-amber">2ND</span> lights when shift is armed; <span class="key key-coral">● REC</span> counts steps while recording a keystroke macro.</li>
       </ul>
     </div>
     <div class="split-img">
       <img class="phone-shot" src="../Website/assets/screen-rpn-dark.png" alt="Coral RPN Main Interface" />
-      <div class="img-caption">Coral RPN in Dark Mode showing the 4-level stack, annunciators, soft-menu strip, and HP keypad.</div>
+      <div class="img-caption">Coral RPN in Dark Mode showing the 4-level stack, annunciators, soft-menu strip, and keypad.</div>
     </div>
   </div>
 
@@ -403,12 +403,12 @@
   <div class="chapter-tag">Chapter 02</div>
   <h1>Mastering the RPN Stack &amp; Memory Registers</h1>
 
-  <h2>Classic HP 4-Level Stack vs. Unlimited Stack</h2>
+  <h2>Classic 4-Level Stack vs. Unlimited Stack</h2>
   <p>
     In Reverse Polish Notation (RPN), you enter operands first and apply the operator immediately — eliminating parentheses and showing every intermediate value live on the stack.
   </p>
   <ul>
-    <li><strong>Classic 4-Level Stack (Default):</strong> Uses four registers — <code>X</code> (bottom / active), <code>Y</code>, <code>Z</code>, and <code>T</code> (top). When a binary operation consumes <code>Y</code> and <code>X</code>, the stack drops and <code>T</code> <em>replicates</em> downward into <code>Z</code> (identical to the HP-15C, HP-41, and HP-42S). This makes running constants effortless: fill <code>T</code> with a constant and it never runs out!</li>
+    <li><strong>Classic 4-Level Stack (Default):</strong> Uses four registers — <code>X</code> (bottom / active), <code>Y</code>, <code>Z</code>, and <code>T</code> (top). When a binary operation consumes <code>Y</code> and <code>X</code>, the stack drops and <code>T</code> <em>replicates</em> downward into <code>Z</code> (as on classic RPN calculators). This makes running constants effortless: fill <code>T</code> with a constant and it never runs out!</li>
     <li><strong>Unlimited Stack (<code>L1…Ln</code>):</strong> Switch under <strong>Settings → RPN Stack Model</strong> for an unbounded, scrollable stack where nothing is ever pushed off the top.</li>
   </ul>
 
@@ -884,16 +884,16 @@
     </tbody>
   </table>
 
-  <!-- ==================== CHAPTER 11: PROGRAMS, FORMULAS & HP MACROS (2 PAGES) ==================== -->
+  <!-- ==================== CHAPTER 11: PROGRAMS, FORMULAS & KEYSTROKE MACROS (2 PAGES) ==================== -->
   <div class="page-break"></div>
   <div class="chapter-tag">Chapter 11</div>
-  <h1>Programs, Formulas &amp; HP Keystroke Macros</h1>
+  <h1>Programs, Formulas &amp; Keystroke Macros</h1>
 
   <div class="split">
     <div class="split-text">
       <h2>Custom Formulas &amp; Multi-Line Scripts (<span class="key">PROG</span>)</h2>
       <p>
-        Open <span class="key">PROG</span> from the soft-menu bar to build reusable engineering formulas, multi-line scripts, and classic HP keystroke macros — all saved persistently on your device.
+        Open <span class="key">PROG</span> from the soft-menu bar to build reusable engineering formulas, multi-line scripts, and classic RPN keystroke macros — all saved persistently on your device.
       </p>
       <ul>
         <li><strong>Stack-Bound Execution (<span class="key key-coral">Run (Stack)</span>):</strong> Arguments are pulled directly from your live RPN stack in order (for <code>hyp(a, b)</code>: <code>Y → a</code>, <code>X → b</code>; for <code>quad(a, b, c)</code>: <code>Z → a</code>, <code>Y → b</code>, <code>X → c</code>) and the result is pushed straight back to <code>X</code>.</li>
@@ -927,28 +927,28 @@
   </div>
 
   <div class="page-break"></div>
-  <h2>HP Keystroke Macros (Classic HP-41 / HP-42S Style)</h2>
+  <h2>RPN Keystroke Macros</h2>
   <div class="split">
     <div class="split-text">
       <p>
-        Switch to the <strong>HP Keystroke</strong> tab inside <code>PROG</code> to record, generate, and execute numbered RPN keystroke programs directly on your live stack.
+        Switch to the <strong>RPN Keystroke</strong> tab inside <code>PROG</code> to record, generate, and execute numbered RPN keystroke programs directly on your live stack.
       </p>
       <ul>
         <li><strong>Live Recording (<span class="key key-coral">Record Live</span>):</strong> Type a macro name and tap <strong>Record Live</strong>. The sheet dismisses automatically and a red <span class="key key-coral">● REC</span> badge appears on the LCD counting each keystroke as you perform the calculation on the main keypad. Tap <strong>Stop</strong> when finished to save the program.</li>
         <li><strong>AI Macro Generator:</strong> Describe a workflow (e.g., <em>"Cylinder Volume"</em> or <em>"Fahrenheit to Celsius"</em>) and tap <strong>Generate with AI</strong> to synthesize the numbered RPN steps automatically.</li>
-        <li><strong>One-Tap Execution (<span class="key key-coral">XEQ</span>):</strong> Place your input value(s) in <code>X</code> (and <code>Y</code> if needed), open <code>PROG → HP Keystroke</code>, and tap <span class="key key-coral">XEQ</span> to replay every step immediately on your live stack.</li>
+        <li><strong>One-Tap Execution (<span class="key key-coral">XEQ</span>):</strong> Place your input value(s) in <code>X</code> (and <code>Y</code> if needed), open <code>PROG → RPN Keystroke</code>, and tap <span class="key key-coral">XEQ</span> to replay every step immediately on your live stack.</li>
       </ul>
     </div>
     <div class="split-img">
-      <img class="phone-shot" src="../Website/assets/screen-programs-macros.png" alt="HP Keystroke Macros Tab" />
-      <div class="img-caption">HP Keystroke tab showing Record Live, Generate with AI, and saved XEQ programs.</div>
+      <img class="phone-shot" src="../Website/assets/screen-programs-macros.png" alt="RPN Keystroke Macros Tab" />
+      <div class="img-caption">RPN Keystroke tab showing Record Live, Generate with AI, and saved XEQ programs.</div>
     </div>
   </div>
 
   <h2>Built-In &amp; Custom Keystroke Program Examples</h2>
   <table class="ref">
     <thead>
-      <tr><th style="width: 24%;">Program</th><th style="width: 44%;">Recorded HP Steps</th><th>How to Run (<code>XEQ</code>)</th></tr>
+      <tr><th style="width: 24%;">Program</th><th style="width: 44%;">Recorded Steps</th><th>How to Run (<code>XEQ</code>)</th></tr>
     </thead>
     <tbody>
       <tr><td><strong>Circle Area</strong></td><td><code>01 LBL "AREA" · 02 x² · 03 π · 04 × · 05 RTN</code></td><td>Enter radius <code>5</code> in <code>X</code> → tap <span class="key key-coral">XEQ</span> ⇒ <code>25π</code> (<code>78.5398</code>).</td></tr>
@@ -1067,7 +1067,7 @@
       <tr><th style="width: 28%;">Setting</th><th>Options &amp; Effect (All Persisted Automatically)</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>Theme &amp; LCD Tint</strong></td><td>System / Light / Dark theme; classic warm HP LCD or clean neutral LCD tint.</td></tr>
+      <tr><td><strong>Theme &amp; LCD Tint</strong></td><td>System / Light / Dark theme; classic warm LCD or clean neutral LCD tint.</td></tr>
       <tr><td><strong>Register Font Size</strong></td><td>Adjust stack register font size from <code>16 pt</code> to <code>28 pt</code> (default <code>24 pt</code>).</td></tr>
       <tr><td><strong>Default Startup Mode</strong></td><td>Open directly in <strong>RPN</strong> or <strong>Algebraic (ALG)</strong> on launch.</td></tr>
       <tr><td><strong>RPN Stack Model</strong></td><td><strong>Classic 4-Level</strong> (<code>X, Y, Z, T</code> with T-replication) or <strong>Unlimited</strong> (<code>L1…Ln</code>).</td></tr>

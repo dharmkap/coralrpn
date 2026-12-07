@@ -34,7 +34,7 @@ enum WorkspaceHelpTopic: String {
         case .finance:
             return "Solve 12C-style Time Value of Money (TVM) loans and investments, or find all real and complex roots of Quadratic and Cubic polynomials."
         case .programs:
-            return "Create reusable multi-parameter Algebraic formulas or run classic HP-style RPN keystroke programs directly on your live stack."
+            return "Create reusable multi-parameter Algebraic formulas or run classic RPN keystroke programs directly on your live stack."
         case .ai:
             return "Ask math, unit conversion, or loan questions in plain English—100% on-device. Coral verifies every numeric answer with its exact math engine and shows the RPN keystrokes."
         }
@@ -76,8 +76,8 @@ enum WorkspaceHelpTopic: String {
         case .programs:
             return [
                 ("Custom Formulas & AI Generator", "Describe a formula in plain English (e.g., \"cylinder volume\" or \"compound interest\") and tap AI to auto-fill Name, Parameters, and Body, or write your own expression manually."),
-                ("Live HP Keystroke Recording", "In HP Keystroke, enter a macro name and tap Record Live to record keystrokes directly on the main keypad (with a red ● REC counter on the LCD), or tap Generate with AI to build a macro from a description."),
-                ("Running Macros", "Tap XEQ on any saved HP keystroke program to execute it directly against your live RPN stack.")
+                ("Live Keystroke Recording", "In RPN Keystroke, enter a macro name and tap Record Live to record keystrokes directly on the main keypad (with a red ● REC counter on the LCD), or tap Generate with AI to build a macro from a description."),
+                ("Running Macros", "Tap XEQ on any saved keystroke program to execute it directly against your live RPN stack.")
             ]
         case .ai:
             return [
