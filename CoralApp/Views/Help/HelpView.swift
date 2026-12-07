@@ -120,6 +120,40 @@ struct HelpView: View {
                             .foregroundStyle(Color.accentColor)
                     }
                 }
+
+                Section("Shortcuts, Widget, Sync & Sharing") {
+                    Label {
+                        Text("Say **\"Calculate with Coral\"** or **\"Run hyp in Coral\"** to Siri, or find both actions in the **Shortcuts** app.")
+                            .font(.subheadline)
+                    } icon: {
+                        Image(systemName: "mic")
+                            .foregroundStyle(Color.accentColor)
+                    }
+
+                    Label {
+                        Text("Add the **Last Result** widget to your Home Screen to see your latest answer at a glance.")
+                            .font(.subheadline)
+                    } icon: {
+                        Image(systemName: "rectangle.on.rectangle")
+                            .foregroundStyle(Color.accentColor)
+                    }
+
+                    Label {
+                        Text("Turn on **Settings → Sync → iCloud Sync** to share history, variables, formulas, and programs across your devices.")
+                            .font(.subheadline)
+                    } icon: {
+                        Image(systemName: "icloud")
+                            .foregroundStyle(Color.accentColor)
+                    }
+
+                    Label {
+                        Text("In **Programs & Formulas**, tap **⋯** to export or import formulas and programs as a file.")
+                            .font(.subheadline)
+                    } icon: {
+                        Image(systemName: "square.and.arrow.up")
+                            .foregroundStyle(Color.accentColor)
+                    }
+                }
             }
             .navigationTitle("Quick Guide")
             .navigationBarTitleDisplayMode(.inline)
