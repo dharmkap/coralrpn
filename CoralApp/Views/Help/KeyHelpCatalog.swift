@@ -902,7 +902,7 @@ enum KeyHelpCatalog {
         "FIN": FunctionHelpDetail(
             label: "FIN",
             title: "Financial (TVM) & Polynomial Solver",
-            summary: "HP-12C Time Value of Money solver (N, I/Y, PV, PMT, FV with BGN/END compounding) plus a Quadratic & Cubic polynomial root finder supporting both real and complex roots.",
+            summary: "12C-style Time Value of Money solver (N, I/Y, PV, PMT, FV with BGN/END compounding) plus a Quadratic & Cubic polynomial root finder supporting both real and complex roots.",
             rpnUsage: "Push any solved TVM value or polynomial root straight to X",
             algUsage: "Push any solved value or root to ANS",
             example: "Tap FIN to solve mortgage payments or cubic roots"
@@ -918,7 +918,7 @@ enum KeyHelpCatalog {
         "AI": FunctionHelpDetail(
             label: "AI",
             title: "Coral AI Assistant & RPN Coach",
-            summary: "Ask math, unit conversion, loan/finance, or RPN questions in plain English. Powered on-device (100% private) and verified by CoralCore's exact math engine.",
+            summary: "Ask math, unit conversion, loan/finance, or RPN questions in plain English. Runs on-device (100% private); every number is computed by CoralCore's exact math engine.",
             rpnUsage: "Shows exact RPN keystroke steps and lets you Push results to X",
             algUsage: "Evaluates natural-language math and pushes verified results to ANS",
             example: "Tap AI and ask \"Convert 100 km to mi\" or \"GCD of 48 and 18\""

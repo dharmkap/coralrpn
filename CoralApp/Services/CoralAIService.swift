@@ -56,7 +56,7 @@ final class CoralAIService {
             )
         }
 
-        // First try deterministic exact parsing (fast, 100% verifiable via CoralCore)
+        // First try deterministic exact parsing (fast, computed by CoralCore)
         if let local = solveDeterministically(trimmed, engine: engine) {
             return local
         }

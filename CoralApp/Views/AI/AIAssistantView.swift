@@ -45,7 +45,7 @@ struct AIAssistantView: View {
                             VStack(alignment: .leading, spacing: 10) {
                                 Text("Ask in Plain English")
                                     .font(.headline)
-                                Text("Coral translates your question into exact math verified by the deterministic CoralCore engine—never LLM guesswork—and shows the RPN keystrokes.")
+                                Text("Coral translates your question into an expression, computes it with the exact CoralCore engine—never LLM guesswork—and shows the expression and RPN keystrokes so you can check it.")
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
 

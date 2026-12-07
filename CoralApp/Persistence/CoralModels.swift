@@ -3,7 +3,7 @@ import SwiftData
 import CoralMath
 import CoralEngine
 
-/// CloudKit-compatible SwiftData models (all properties have defaults, no unique constraints).
+/// SwiftData models (all properties have defaults, no unique constraints, so CloudKit stays possible later).
 
 @Model
 final class PersistedHistoryEntry {
@@ -96,13 +96,12 @@ final class PersistedKeystrokeProgram {
     }
 }
 
-/// Manages SwiftData + CloudKit private database with graceful offline/Simulator fallback.
+/// Manages the on-device SwiftData store. No CloudKit: the privacy policy promises data never leaves the device.
 @MainActor
 final class CoralPersistenceController {
     static let shared = CoralPersistenceController()
 
     let container: ModelContainer
-    let isCloudKitActive: Bool
 
     private init() {
         let schema = Schema([
@@ -112,20 +111,12 @@ final class CoralPersistenceController {
             PersistedKeystrokeProgram.self
         ])
 
-        // Try CloudKit-backed private DB first; gracefully fall back to local SwiftData when unsigned/offline
-        let cloudConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false, cloudKitDatabase: .automatic)
-        if let cloudContainer = try? ModelContainer(for: schema, configurations: [cloudConfig]) {
-            self.container = cloudContainer
-            self.isCloudKitActive = true
-        } else {
-            let localConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false, cloudKitDatabase: .none)
-            do {
-                self.container = try ModelContainer(for: schema, configurations: [localConfig])
-            } catch {
-                let memConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-                self.container = try! ModelContainer(for: schema, configurations: [memConfig])
-            }
-            self.isCloudKitActive = false
+        let localConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false, cloudKitDatabase: .none)
+        do {
+            self.container = try ModelContainer(for: schema, configurations: [localConfig])
+        } catch {
+            let memConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+            self.container = try! ModelContainer(for: schema, configurations: [memConfig])
         }
     }
 

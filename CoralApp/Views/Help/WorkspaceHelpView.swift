@@ -32,7 +32,7 @@ enum WorkspaceHelpTopic: String {
         case .graph:
             return "Plot multiple y = f(x) curves simultaneously with interactive pan and trace, or switch to Numerical Solver for root-finding, derivatives, and definite integrals."
         case .finance:
-            return "Solve HP-12C Time Value of Money (TVM) loans and investments, or find all real and complex roots of Quadratic and Cubic polynomials."
+            return "Solve 12C-style Time Value of Money (TVM) loans and investments, or find all real and complex roots of Quadratic and Cubic polynomials."
         case .programs:
             return "Create reusable multi-parameter Algebraic formulas or run classic HP-style RPN keystroke programs directly on your live stack."
         case .ai:

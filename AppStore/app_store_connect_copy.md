@@ -7,10 +7,13 @@
 `Exact Math, Graph, Units & AI` *(29 chars)*
 
 ## Promotional Text (max 170 chars)
-`Precision RPN and Algebraic scientific calculator with exact symbolic fractions, reflective LCD, matrices, 2D graphing, TVM finance, HP macros, and on-device AI.` *(161 chars)*
+`Precision RPN and Algebraic scientific calculator with exact symbolic fractions, reflective LCD, matrices, 2D graphing, TVM finance, keystroke macros, and on-device AI.` *(168 chars)*
 
 ## Keywords (max 100 chars, comma-separated)
-`rpn,calculator,scientific,hp,graphing,matrix,engineering,tvm,finance,exact,fractions,units,stats` *(96 chars)*
+`rpn,calculator,scientific,stack,graphing,matrix,engineering,tvm,finance,exact,fractions,units,stats` *(99 chars)*
+
+## Privacy Policy URL
+`https://coralrpn.com/privacy` (source: `Website/privacy.html`)
 
 ## Category
 - **Primary:** Utilities
@@ -23,10 +26,10 @@
 
 ## Description
 
-**Coral** is a precision scientific and engineering calculator designed for engineers, scientists, students, and classic HP RPN enthusiasts. Built with an authentic tactile hardware aesthetic and a crisp reflective LCD, Coral pairs effortless RPN and Algebraic workflows with exact symbolic arithmetic.
+**Coral** is a precision scientific and engineering calculator designed for engineers, scientists, students, and classic RPN enthusiasts. Built with an authentic tactile hardware aesthetic and a crisp reflective LCD, Coral pairs effortless RPN and Algebraic workflows with exact symbolic arithmetic.
 
 ### Dual Input Modes — RPN & Algebraic
-- **Authentic HP RPN:** Classic 4-level stack (`X`, `Y`, `Z`, `T` with T-replication) or Unlimited scrollable stack (`L1…Ln`), wide middle-left `ENTER`, `LASTx`, `x↔y`, `R↓`, `R↑`, and `DROP`.
+- **Classic RPN:** Classic 4-level stack (`X`, `Y`, `Z`, `T` with T-replication) or Unlimited scrollable stack (`L1…Ln`), wide middle-left `ENTER`, `LASTx`, `x↔y`, `R↓`, `R↑`, and `DROP`.
 - **Algebraic Mode:** Full expression editing with cursor navigation, parentheses, and live evaluated preview.
 - **Direct LCD Gestures & Undo:** Tap any upper stack register to pull a copy to `X`, swipe left to backspace, swipe right to swap `x↔y`, long-press to copy, and use 30-step Undo anytime.
 
@@ -45,9 +48,9 @@
 - **UNIT:** Live quick unit converter and CODATA physical constants (`c`, `h`, `G`, `k_B`, `N_A`).
 - **STAT:** Descriptive statistics, Linear/Log/Exp/Power regression with R², and Normal, Binomial, & Poisson distributions.
 - **GRAPH:** Multi-function 2D graphing with pan/zoom/trace plus numerical root-finder, derivatives, and definite integrals.
-- **FIN:** Classic HP-12C Time Value of Money (`N`, `I/Y`, `PV`, `PMT`, `FV`, `BGN/END`) and Quadratic/Cubic root solver (including complex roots).
-- **PROG:** Custom multi-parameter formulas, AI formula/macro generation, and a live HP keystroke macro recorder.
-- **AI & Math Scanner:** Ask natural-language math, unit, or loan questions 100% on-device (verified by CoralCore's exact engine, with RPN keystroke steps), scan printed or handwritten equations with Apple Vision OCR, and tap ✨ in History for step-by-step explanations.
+- **FIN:** 12C-style Time Value of Money (`N`, `I/Y`, `PV`, `PMT`, `FV`, `BGN/END`) and Quadratic/Cubic root solver (including complex roots).
+- **PROG:** Custom multi-parameter formulas, AI formula/macro generation, and a live keystroke macro recorder.
+- **AI & Math Scanner:** Ask natural-language math, unit, or loan questions 100% on-device (every number is computed by CoralCore's exact engine and shown with its expression and RPN keystroke steps), scan printed or handwritten equations with Apple Vision OCR, and tap ✨ in History for step-by-step explanations.
 
 ### Interactive Key Help & Customization
 - Tap `?` to enter **Help Mode**, then tap any key to slide up documentation, RPN/Algebraic syntax, and worked examples for both its primary and amber `2nd` functions.
@@ -59,7 +62,7 @@
 ---
 
 ## Suggested App Store Screenshot Captions (6.9" iPhone)
-1. **Precision RPN & Exact Math** — *Exact stacked fractions, π multiples, and authentic HP stack control.*
+1. **Precision RPN & Exact Math** — *Exact stacked fractions, π multiples, and classic 4-level stack control.*
 2. **Every Function Within Reach** — *Tap `2nd` or press-and-hold any key for amber secondary functions.*
 3. **Interactive Per-Key Help** — *Tap `?` then any key for instant RPN & Algebraic examples.*
 4. **Matrices, Graphing & Finance** — *Built-in linear algebra, 2D plotting, numerical solver, and TVM.*
