@@ -98,9 +98,9 @@ struct MatrixView: View {
         let rowsBinding = editingTarget == 0 ? $rowsA : $rowsB
         let colsBinding = editingTarget == 0 ? $colsA : $colsB
         return HStack {
-            Stepper("Rows: \(rowsBinding.wrappedValue)", value: rowsBinding, in: 1...5)
+            Stepper("Rows: \(rowsBinding.wrappedValue)", value: rowsBinding, in: 1...6)
                 .onChange(of: rowsBinding.wrappedValue) { resizeActiveGrid() }
-            Stepper("Cols: \(colsBinding.wrappedValue)", value: colsBinding, in: 1...5)
+            Stepper("Cols: \(colsBinding.wrappedValue)", value: colsBinding, in: 1...6)
                 .onChange(of: colsBinding.wrappedValue) { resizeActiveGrid() }
         }
         .font(.caption)
@@ -116,7 +116,8 @@ struct MatrixView: View {
                         TextField("0", text: cellBinding(r: r, c: c))
                             .keyboardType(.numbersAndPunctuation)
                             .multilineTextAlignment(.center)
-                            .font(.system(.body, design: .monospaced))
+                            // 6 columns on a 375pt-wide iPhone leaves ~48pt per cell: drop to a smaller font.
+                            .font(.system(cCount >= 6 ? .footnote : .body, design: .monospaced))
                             .padding(.vertical, 8)
                             .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 8))
                     }
