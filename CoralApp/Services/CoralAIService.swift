@@ -102,8 +102,16 @@ final class CoralAIService {
                 name: "compound",
                 parameters: ["P", "r", "n"],
                 formulaBody: "P * (1 + r)^n",
-                rpnSteps: [.action(.constant("1")), .action(.add), .action(.power), .action(.multiply), .rtn],
-                summary: "Computes compound growth A = P·(1 + r)^n from principal P, rate per period r, and periods n.",
+                rpnSteps: [
+                    .action(.swapXY),
+                    .action(.pushValue(CalcValue(1))),
+                    .action(.add),
+                    .action(.swapXY),
+                    .action(.power),
+                    .action(.multiply),
+                    .rtn
+                ],
+                summary: "Computes compound growth A = P·(1 + r)^n. In RPN: enter P, ENTER, r, ENTER, n, then XEQ.",
                 usedAppleIntelligence: false
             )
         }
@@ -127,7 +135,30 @@ final class CoralAIService {
                 usedAppleIntelligence: false
             )
         }
-        if lower.contains("fahrenheit") || lower.contains("f to c") || lower.contains("celsius") {
+        if lower.contains("to fahrenheit")
+            || lower.contains("c to f")
+            || lower.contains("c→f")
+            || lower.contains("c->f")
+            || lower.range(of: #"\bto\s+f\b"#, options: .regularExpression) != nil
+            || (lower.contains("celsius") && !lower.contains("to celsius") && !lower.contains("f to c") && !lower.contains("f→c") && !lower.contains("f->c") && lower.range(of: #"\bto\s+c\b"#, options: .regularExpression) == nil) {
+            return AIGeneratedProgram(
+                name: "c2f",
+                parameters: ["C"],
+                formulaBody: "C * 9 / 5 + 32",
+                rpnSteps: [
+                    .action(.pushValue(CalcValue(9))),
+                    .action(.multiply),
+                    .action(.pushValue(CalcValue(5))),
+                    .action(.divide),
+                    .action(.pushValue(CalcValue(32))),
+                    .action(.add),
+                    .rtn
+                ],
+                summary: "Converts Celsius to Fahrenheit: F = C × 9/5 + 32. In RPN: enter °C, then XEQ.",
+                usedAppleIntelligence: false
+            )
+        }
+        if lower.contains("fahrenheit") || lower.contains("f to c") || lower.contains("f→c") || lower.contains("f->c") || lower.contains("celsius") {
             return AIGeneratedProgram(
                 name: "f2c",
                 parameters: ["F"],
@@ -147,7 +178,7 @@ final class CoralAIService {
                 usedAppleIntelligence: false
             )
         }
-        if lower.contains("kinetic") || lower.contains("ke") {
+        if lower.contains("kinetic") || lower.range(of: #"\bke\b"#, options: .regularExpression) != nil {
             return AIGeneratedProgram(
                 name: "kineticE",
                 parameters: ["m", "v"],
@@ -191,7 +222,7 @@ final class CoralAIService {
                     name: name.isEmpty ? "customFn" : name,
                     parameters: params.isEmpty ? ["x"] : params,
                     formulaBody: body,
-                    rpnSteps: [.action(.square), .rtn],
+                    rpnSteps: [],
                     summary: summary,
                     usedAppleIntelligence: true
                 )
@@ -254,30 +285,37 @@ final class CoralAIService {
         let lower = query.lowercased()
 
         // 1. Mortgage / Loan monthly payment
-        if (lower.contains("payment") || lower.contains("mortgage") || lower.contains("loan")) {
-            let nums = extractNumbers(from: query)
-            if nums.count >= 3 {
-                // Heuristic: largest is principal, smallest/middle is rate, remaining is years
-                var principal = nums[0]
-                if lower.contains("k") && principal < 10000 { principal *= 1000 }
-                let ratePct = nums[1]
-                let years = nums[2]
+        if lower.contains("payment") || lower.contains("mortgage") || lower.contains("loan") {
+            if let parsed = parseLoanQuery(query) {
+                let principal = parsed.principal
+                let ratePct = parsed.ratePct
+                let years = parsed.years
                 let n = years * 12.0
                 let r = (ratePct / 100.0) / 12.0
-                if n > 0 && r > 0 {
-                    let factor = pow(1.0 + r, n)
-                    let pmt = principal * (r * factor) / (factor - 1.0)
-                    let val = CalcValue.real(ExactReal(BigDecimal(pmt)))
-                    let fmt = String(format: "%.2f", pmt)
-                    return AIQueryResponse(
-                        prompt: query,
-                        expression: "TVM PMT(PV=\(Int(principal)), I/Y=\(ratePct)%, N=\(Int(n)))",
-                        verifiedValue: val,
-                        formattedResult: "$\(fmt) / mo",
-                        rpnSteps: ["FIN", "PV: \(Int(principal))", "I/Y: \(ratePct)", "N: \(Int(n))", "Solve PMT"],
-                        explanation: "Monthly payment for a $\(Int(principal)) loan at \(ratePct)% APR over \(Int(years)) years (\(Int(n)) monthly periods) is $\(fmt).",
-                        usedAppleIntelligence: false
-                    )
+                if n > 0 && principal > 0 && ratePct >= 0 {
+                    let pmt: Double
+                    if r == 0 {
+                        pmt = principal / n
+                    } else {
+                        let factor = pow(1.0 + r, n)
+                        pmt = principal * (r * factor) / (factor - 1.0)
+                    }
+                    if pmt.isFinite {
+                        let val = CalcValue.real(ExactReal(BigDecimal(pmt)))
+                        let fmt = String(format: "%.2f", pmt)
+                        let pStr = cleanNum(principal)
+                        let nStr = cleanNum(n)
+                        let yStr = cleanNum(years)
+                        return AIQueryResponse(
+                            prompt: query,
+                            expression: "TVM PMT(PV=\(pStr), I/Y=\(cleanNum(ratePct))%, N=\(nStr))",
+                            verifiedValue: val,
+                            formattedResult: "$\(fmt) / mo",
+                            rpnSteps: ["FIN", "PV: \(pStr)", "I/Y: \(cleanNum(ratePct))", "N: \(nStr)", "Solve PMT"],
+                            explanation: "Monthly payment for a $\(pStr) loan at \(cleanNum(ratePct))% APR over \(yStr) years (\(nStr) monthly periods) is $\(fmt).",
+                            usedAppleIntelligence: false
+                        )
+                    }
                 }
             }
         }
@@ -675,8 +713,67 @@ final class CoralAIService {
         )
     }
 
+    private func stripThousandsSeparators(_ s: String) -> String {
+        s.replacingOccurrences(of: #"(?<=\d),(?=\d{3}\b)"#, with: "", options: .regularExpression)
+    }
+
+    private func parseLoanQuery(_ query: String) -> (principal: Double, ratePct: Double, years: Double)? {
+        let cleaned = stripThousandsSeparators(query)
+        let nsRange = NSRange(cleaned.startIndex..., in: cleaned)
+
+        func firstMatchValue(_ pattern: String) -> (Double, NSRange)? {
+            guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
+                  let match = regex.firstMatch(in: cleaned, range: nsRange),
+                  match.numberOfRanges >= 2,
+                  let numRange = Range(match.range(at: 1), in: cleaned),
+                  let val = Double(cleaned[numRange]) else {
+                return nil
+            }
+            return (val, match.range)
+        }
+
+        var usedRanges: [NSRange] = []
+
+        // Rate: number followed by %, percent, or APR
+        let rateMatch = firstMatchValue(#"(\d+(?:\.\d+)?)\s*(?:%|percent\b|apr\b)"#)
+        if let rm = rateMatch { usedRanges.append(rm.1) }
+
+        // Term: number followed by year(s)/yr(s), or month(s)/mo(s)
+        var yearsVal: Double? = nil
+        if let ym = firstMatchValue(#"(\d+(?:\.\d+)?)\s*(?:years?|yrs?)\b"#) {
+            yearsVal = ym.0
+            usedRanges.append(ym.1)
+        } else if let mm = firstMatchValue(#"(\d+(?:\.\d+)?)\s*(?:months?|mos?)\b"#) {
+            yearsVal = mm.0 / 12.0
+            usedRanges.append(mm.1)
+        }
+
+        // Remaining numbers (supporting suffix `k` ONLY directly attached to the number, e.g. 400k or $400k)
+        guard let numRegex = try? NSRegularExpression(pattern: #"(\d+(?:\.\d+)?)(k)?(?![a-zA-Z])"#, options: [.caseInsensitive]) else {
+            return nil
+        }
+        var remaining: [Double] = []
+        for m in numRegex.matches(in: cleaned, range: nsRange) {
+            let overlaps = usedRanges.contains { NSIntersectionRange($0, m.range).length > 0 }
+            if overlaps { continue }
+            guard let nr = Range(m.range(at: 1), in: cleaned), var v = Double(cleaned[nr]) else { continue }
+            if m.range(at: 2).location != NSNotFound {
+                v *= 1000.0
+            }
+            remaining.append(v)
+        }
+
+        guard let ratePct = rateMatch?.0,
+              let years = yearsVal,
+              let principal = remaining.max(),
+              principal > 0, years > 0, ratePct >= 0 else {
+            return nil
+        }
+        return (principal, ratePct, years)
+    }
+
     private func extractNumbers(from s: String) -> [Double] {
-        let cleaned = s.replacingOccurrences(of: ",", with: "")
+        let cleaned = stripThousandsSeparators(s)
         guard let regex = try? NSRegularExpression(pattern: #"-?\d+(?:\.\d+)?"#) else { return [] }
         return regex.matches(in: cleaned, range: NSRange(cleaned.startIndex..., in: cleaned)).compactMap {
             Range($0.range, in: cleaned).flatMap { Double(cleaned[$0]) }

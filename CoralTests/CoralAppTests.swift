@@ -144,6 +144,77 @@ struct CoralAIServiceTests {
         #expect(CalcFormatter().format(vol) == "20π")
     }
 
+    @Test("Every deterministic AI template macro matches its FormulaScriptEngine output")
+    func templateMacroMatchesFormulaParity() async {
+        let ai = CoralAIService.shared
+        let cases: [(prompt: String, expectedName: String, args: [CalcValue])] = [
+            ("compound interest", "compound", [CalcValue(1000), CalcValue(BigDecimal("0.05")!), CalcValue(10)]),
+            ("cylinder volume", "cylVol", [CalcValue(2), CalcValue(5)]),
+            ("sphere volume", "sphereVol", [CalcValue(3)]),
+            ("celsius to fahrenheit", "c2f", [CalcValue(100)]),
+            ("fahrenheit to celsius", "f2c", [CalcValue(212)]),
+            ("bmi", "bmi", [CalcValue(70), CalcValue(BigDecimal("1.75")!)]),
+            ("kinetic energy", "kineticE", [CalcValue(10), CalcValue(4)])
+        ]
+
+        for tc in cases {
+            let gen = await ai.generateFormulaOrMacro(from: tc.prompt)
+            #expect(gen.name == tc.expectedName)
+            #expect(!gen.rpnSteps.isEmpty)
+
+            let formula = UserFormula(name: gen.name, parameters: gen.parameters, body: gen.formulaBody)
+            let formulaRes = FormulaScriptEngine.evaluate(formula: formula, arguments: tc.args, angleMode: .rad)
+
+            var engine = CalculatorEngine()
+            engine.inputMode = .rpn
+            for arg in tc.args {
+                engine.perform(.pushValue(arg))
+            }
+            let prog = KeystrokeProgram(name: gen.name, steps: gen.rpnSteps)
+            engine.runKeystrokeProgram(prog)
+            let macroRes = engine.rpn.x
+
+            let fDec = formulaRes.decimalValue!
+            let mDec = macroRes.decimalValue!
+            #expect((fDec - mDec).magnitude < BigDecimal("1e-9")!, "Mismatch for \(tc.expectedName): formula=\(fDec) vs macro=\(mDec)")
+        }
+
+        // Verify compound(1000, 0.05, 10) ≈ 1628.89
+        let compound = await ai.generateFormulaOrMacro(from: "compound interest")
+        var eng = CalculatorEngine()
+        eng.inputMode = .rpn
+        eng.perform(.pushValue(CalcValue(1000)))
+        eng.perform(.pushValue(CalcValue(BigDecimal("0.05")!)))
+        eng.perform(.pushValue(CalcValue(10)))
+        eng.runKeystrokeProgram(KeystrokeProgram(name: compound.name, steps: compound.rpnSteps))
+        #expect(abs(eng.rpn.x.decimalValue!.doubleValue - 1628.8946267774414) < 0.01)
+    }
+
+    @Test("AI regression guards: kinetic false-positive, comma-separated GCD, reordered/0% loan, 20-digit factorial")
+    func aiRegressionGuards() async {
+        let ai = CoralAIService.shared
+        let engine = CalculatorEngine()
+
+        // Finding #5: "make a torque formula" must not match kinetic energy
+        let torque = await ai.generateFormulaOrMacro(from: "make a torque formula")
+        #expect(torque.name != "kineticE")
+
+        // Finding #9: comma without space in "gcd of 48,18" stays two numbers
+        let gcdComma = await ai.solveNaturalLanguage("gcd of 48,18", engine: engine)
+        #expect(gcdComma.formattedResult == "6")
+
+        // Finding #8: reordered loan with $400k suffix and 0% bank loan
+        let reorderedLoan = await ai.solveNaturalLanguage("30 year loan at 6.5% for $400k", engine: engine)
+        #expect(reorderedLoan.formattedResult == "$2528.27 / mo")
+
+        let zeroLoan = await ai.solveNaturalLanguage("bank loan 24000 at 0% for 4 years", engine: engine)
+        #expect(zeroLoan.formattedResult == "$500.00 / mo")
+
+        // Finding #2: 20-digit factorial does not crash
+        let hugeFact = await ai.solveNaturalLanguage("factorial of 99999999999999999999", engine: engine)
+        #expect(hugeFact.prompt.contains("99999999999999999999"))
+    }
+
     @Test("Explains calculations clearly")
     func explainsCalculation() async {
         let record = CalcHistoryRecord(

@@ -13,6 +13,7 @@ struct ProgramsView: View {
     @State private var testArgs = "3, 4"
     @State private var runResult = ""
     @State private var newMacroName = ""
+    @State private var macroStatusMessage = ""
     @State private var aiPrompt = ""
     @State private var aiSummary = ""
     @State private var isGeneratingAI = false
@@ -175,6 +176,11 @@ struct ProgramsView: View {
                     .controlSize(.small)
                     .disabled(isGeneratingAI || newMacroName.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
+                if !macroStatusMessage.isEmpty {
+                    Text(macroStatusMessage)
+                        .font(.caption)
+                        .foregroundStyle(Color.accentColor)
+                }
             }
 
             Section("Saved HP Keystroke Programs") {
@@ -225,12 +231,21 @@ struct ProgramsView: View {
         let prompt = newMacroName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !prompt.isEmpty else { return }
         isGeneratingAI = true
+        macroStatusMessage = ""
         Task {
             let gen = await CoralAIService.shared.generateFormulaOrMacro(from: prompt)
             await MainActor.run {
-                let prog = KeystrokeProgram(name: gen.name, steps: gen.rpnSteps)
-                vm.engine.keystrokePrograms.append(prog)
-                CoralPersistenceController.shared.saveKeystrokePrograms(vm.engine.keystrokePrograms)
+                if gen.rpnSteps.isEmpty {
+                    let formula = UserFormula(name: gen.name, parameters: gen.parameters, body: gen.formulaBody)
+                    vm.engine.userFormulas.append(formula)
+                    CoralPersistenceController.shared.saveFormulas(vm.engine.userFormulas)
+                    macroStatusMessage = "Saved \"\(gen.name)\" in Formulas & Scripts. Custom keystroke macros must be recorded with Record Live."
+                } else {
+                    let prog = KeystrokeProgram(name: gen.name, steps: gen.rpnSteps)
+                    vm.engine.keystrokePrograms.append(prog)
+                    CoralPersistenceController.shared.saveKeystrokePrograms(vm.engine.keystrokePrograms)
+                    macroStatusMessage = gen.summary
+                }
                 newMacroName = ""
                 isGeneratingAI = false
             }
