@@ -203,21 +203,56 @@ final class CoralPersistenceController {
 
     func saveFormulas(_ formulas: [UserFormula]) {
         let ctx = container.mainContext
-        if let old = try? ctx.fetch(FetchDescriptor<PersistedFormula>()) {
-            for item in old { ctx.delete(item) }
-        }
-        for f in formulas { ctx.insert(PersistedFormula(formula: f)) }
+        Self.upsertFormulas(formulas, in: ctx)
         save(ctx, "formulas")
         CoralShortcuts.updateAppShortcutParameters() // refresh the formula names Siri offers
     }
 
     func saveKeystrokePrograms(_ programs: [KeystrokeProgram]) {
         let ctx = container.mainContext
-        if let old = try? ctx.fetch(FetchDescriptor<PersistedKeystrokeProgram>()) {
-            for item in old { ctx.delete(item) }
-        }
-        for p in programs { ctx.insert(PersistedKeystrokeProgram(program: p)) }
+        Self.upsertPrograms(programs, in: ctx)
         save(ctx, "keystroke programs")
+    }
+
+    // Update rows in place by id instead of delete-all + reinsert: with iCloud sync, wholesale
+    // replacement on two devices duplicates or wipes data. Extra rows with the same id (two devices
+    // inserted the same item) are deleted.
+
+    static func upsertFormulas(_ formulas: [UserFormula], in ctx: ModelContext) {
+        var existing: [UUID: PersistedFormula] = [:]
+        for row in (try? ctx.fetch(FetchDescriptor<PersistedFormula>())) ?? [] {
+            if existing[row.formulaId] == nil { existing[row.formulaId] = row } else { ctx.delete(row) }
+        }
+        for f in formulas {
+            if let row = existing.removeValue(forKey: f.id) {
+                let params = f.parameters.joined(separator: ",")
+                if row.name != f.name { row.name = f.name }
+                if row.parametersCSV != params { row.parametersCSV = params }
+                if row.body != f.body { row.body = f.body }
+                if row.updatedAt != f.updatedAt { row.updatedAt = f.updatedAt }
+            } else {
+                ctx.insert(PersistedFormula(formula: f))
+            }
+        }
+        for row in existing.values { ctx.delete(row) }
+    }
+
+    static func upsertPrograms(_ programs: [KeystrokeProgram], in ctx: ModelContext) {
+        var existing: [UUID: PersistedKeystrokeProgram] = [:]
+        for row in (try? ctx.fetch(FetchDescriptor<PersistedKeystrokeProgram>())) ?? [] {
+            if existing[row.programId] == nil { existing[row.programId] = row } else { ctx.delete(row) }
+        }
+        for p in programs {
+            if let row = existing.removeValue(forKey: p.id) {
+                let steps = (try? JSONEncoder().encode(p.steps)) ?? Data()
+                if row.name != p.name { row.name = p.name }
+                if row.stepsJSON != steps { row.stepsJSON = steps }
+                if row.updatedAt != p.updatedAt { row.updatedAt = p.updatedAt }
+            } else {
+                ctx.insert(PersistedKeystrokeProgram(program: p))
+            }
+        }
+        for row in existing.values { ctx.delete(row) }
     }
 
     func clearHistory() {

@@ -513,3 +513,43 @@ struct CoralBackupTests {
         #expect(throws: CoralBackup.ImportError.self) { try CoralBackup.decode(Data(#"{"hello": 1}"#.utf8)) }
     }
 }
+
+@Suite("Sync-safe formula and program saves")
+@MainActor
+struct UpsertTests {
+    @Test("Upserts update rows in place, delete removed items, and collapse duplicate ids")
+    func upsertFormulasAndPrograms() throws {
+        let schema = Schema([PersistedFormula.self, PersistedKeystrokeProgram.self])
+        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+        let ctx = container.mainContext
+
+        let a = UserFormula(name: "a", parameters: ["x"], body: "x+1")
+        let b = UserFormula(name: "b", parameters: ["x"], body: "x+2")
+        CoralPersistenceController.upsertFormulas([a, b], in: ctx)
+        try ctx.save()
+        let rowA = try #require(try ctx.fetch(FetchDescriptor<PersistedFormula>()).first { $0.formulaId == a.id })
+
+        ctx.insert(PersistedFormula(formula: a)) // duplicate row, as if inserted by a second device
+        var editedA = a
+        editedA.body = "x+10"
+        CoralPersistenceController.upsertFormulas([editedA], in: ctx)
+        try ctx.save()
+
+        let rows = try ctx.fetch(FetchDescriptor<PersistedFormula>())
+        #expect(rows.count == 1)
+        #expect(rows.first?.formulaId == a.id && rows.first?.body == "x+10")
+        #expect(rows.first?.persistentModelID == rowA.persistentModelID) // same row, not delete + reinsert
+
+        let p = KeystrokeProgram(name: "p", steps: [.rtn])
+        CoralPersistenceController.upsertPrograms([p], in: ctx)
+        var renamed = p
+        renamed.name = "q"
+        CoralPersistenceController.upsertPrograms([renamed], in: ctx)
+        try ctx.save()
+        let progs = try ctx.fetch(FetchDescriptor<PersistedKeystrokeProgram>())
+        #expect(progs.map(\.name) == ["q"])
+        CoralPersistenceController.upsertPrograms([], in: ctx)
+        try ctx.save()
+        #expect(try ctx.fetchCount(FetchDescriptor<PersistedKeystrokeProgram>()) == 0)
+    }
+}
