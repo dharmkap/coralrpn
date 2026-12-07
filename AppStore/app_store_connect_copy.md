@@ -44,7 +44,7 @@
 
 ### Built-In Pro Workspaces
 - **CPLX & BASE:** Inline complex arithmetic (`i`, `conj`, `Re`, `Im`, `arg`, `R↔P`) and programmer Base-N (`HEX`, `DEC`, `OCT`, `BIN`, `AND`, `OR`, `XOR`, `NOT`, `<<`, `>>`).
-- **MAT:** Up to 6×6 matrix editor with `det(A)`, `A⁻¹`, `RREF`, `Aᵀ`, matrix arithmetic, and linear system solver `A·x = b`.
+- **MAT:** Up to 4×4 matrix editor with `det(A)`, `A⁻¹`, `RREF`, `Aᵀ`, matrix arithmetic, and linear system solver `A·x = b`.
 - **UNIT:** Live quick unit converter and CODATA physical constants (`c`, `h`, `G`, `k_B`, `N_A`).
 - **STAT:** Descriptive statistics, Linear/Log/Exp/Power regression with R², and Normal, Binomial, & Poisson distributions.
 - **GRAPH:** Multi-function 2D graphing with pan/zoom/trace plus numerical root-finder, derivatives, and definite integrals.

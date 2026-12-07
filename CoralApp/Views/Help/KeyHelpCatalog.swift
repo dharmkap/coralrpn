@@ -862,7 +862,7 @@ enum KeyHelpCatalog {
         "MAT": FunctionHelpDetail(
             label: "MAT",
             title: "Matrix & Linear Algebra Workspace",
-            summary: "Opens the full Matrix editor for 2×2 to 6×6 matrices: determinant, inverse, RREF, transpose, A+B, A−B, A×B, and solving A·x = b.",
+            summary: "Opens the full Matrix editor for 1×1 to 4×4 matrices: determinant, inverse, RREF, transpose, A+B, A−B, A×B, and solving A·x = b.",
             rpnUsage: "Push any matrix or scalar result back to the RPN stack",
             algUsage: "Push any result back to ANS",
             example: "Tap MAT (or 2nd → 0) to open Matrix Workspace"

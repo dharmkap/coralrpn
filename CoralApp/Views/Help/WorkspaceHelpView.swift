@@ -24,7 +24,7 @@ enum WorkspaceHelpTopic: String {
     var overview: String {
         switch self {
         case .matrix:
-            return "Edit 2D matrices A and B (up to 6×6), run exact/high-precision linear algebra operations, and push any scalar or matrix result back to your calculator stack."
+            return "Edit 2D matrices A and B (up to 4×4), run exact/high-precision linear algebra operations, and push any scalar or matrix result back to your calculator stack."
         case .units:
             return "Attach physical units to the active X/ANS value for automatic dimensional conversion, or push exact CODATA physical constants straight onto your stack."
         case .stats:
