@@ -97,7 +97,8 @@ final class PersistedKeystrokeProgram {
     }
 }
 
-/// Manages the on-device SwiftData store. No CloudKit: the privacy policy promises data never leaves the device.
+/// Manages the SwiftData store: on-device only, unless the user turns on iCloud Sync in Settings
+/// (their private CloudKit database; the developer can't read it).
 @MainActor
 final class CoralPersistenceController {
     static let shared = CoralPersistenceController()
@@ -105,6 +106,12 @@ final class CoralPersistenceController {
     let container: ModelContainer
     /// True when the on-disk store failed to open and nothing will survive a relaunch.
     let isInMemoryOnly: Bool
+    /// True when this launch opened the store with iCloud sync.
+    let isCloudSyncActive: Bool
+
+    /// UserDefaults key for the Settings toggle. Read once at launch: a container's sync mode is fixed when it opens.
+    static let iCloudSyncKey = "coral.iCloudSync"
+    static let cloudKitContainerID = "iCloud.com.coralrpn.calculator"
 
     static let historyLoadLimit = 200
     static let historyStoreLimit = 500
@@ -119,16 +126,23 @@ final class CoralPersistenceController {
             PersistedKeystrokeProgram.self
         ])
 
-        let localConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false, cloudKitDatabase: .none)
-        do {
-            self.container = try ModelContainer(for: schema, configurations: [localConfig])
-            self.isInMemoryOnly = false
-        } catch {
-            Logger(subsystem: "com.coralrpn.calculator", category: "persistence")
-                .error("On-disk store failed to open, falling back to memory: \(error.localizedDescription, privacy: .public)")
-            let memConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-            self.container = try! ModelContainer(for: schema, configurations: [memConfig])
-            self.isInMemoryOnly = true
+        let log = Logger(subsystem: "com.coralrpn.calculator", category: "persistence")
+        func open(_ db: ModelConfiguration.CloudKitDatabase, memory: Bool = false) -> ModelContainer? {
+            do {
+                return try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: memory, cloudKitDatabase: db)])
+            } catch {
+                log.error("Store failed to open (memory: \(memory), sync: \(String(describing: db), privacy: .public)): \(error.localizedDescription, privacy: .public)")
+                return nil
+            }
+        }
+
+        // Fallback order: iCloud (if enabled) → local → memory, so a sync problem never costs local data.
+        if UserDefaults.standard.bool(forKey: Self.iCloudSyncKey), let synced = open(.private(Self.cloudKitContainerID)) {
+            (container, isCloudSyncActive, isInMemoryOnly) = (synced, true, false)
+        } else if let local = open(.none) {
+            (container, isCloudSyncActive, isInMemoryOnly) = (local, false, false)
+        } else {
+            (container, isCloudSyncActive, isInMemoryOnly) = (open(.none, memory: true)!, false, true)
         }
     }
 

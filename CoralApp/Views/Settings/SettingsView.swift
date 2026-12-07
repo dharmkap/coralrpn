@@ -5,6 +5,14 @@ import CoralEngine
 struct SettingsView: View {
     @Bindable var vm: CalculatorViewModel
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(CoralPersistenceController.iCloudSyncKey) private var iCloudSync = false
+
+    private var iCloudSyncFooter: String {
+        let active = CoralPersistenceController.shared.isCloudSyncActive
+        let base = "Syncs history, variables, formulas, and programs through your private iCloud account. Only you can read it; calculations still run on this device."
+        if iCloudSync == active { return base + (active ? " Sync is on." : "") }
+        return base + " Takes effect the next time Coral opens."
+    }
     @State private var showingResetConfirmation = false
     @State private var showingAbout = false
     @AppStorage("coral.hideWelcomeSplash") private var hideWelcomeSplash: Bool = false
@@ -115,6 +123,14 @@ struct SettingsView: View {
                 Section("Feedback") {
                     Toggle("Haptic Feedback", isOn: $vm.hapticsEnabled)
                     Toggle("Key-Click Sound", isOn: $vm.soundEnabled)
+                }
+
+                Section {
+                    Toggle("iCloud Sync", isOn: $iCloudSync)
+                } header: {
+                    Text("Sync")
+                } footer: {
+                    Text(iCloudSyncFooter)
                 }
 
                 Section("About") {
