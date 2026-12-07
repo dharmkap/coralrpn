@@ -64,7 +64,7 @@ struct KeypadView: View {
             let baseSoftKeyWidth = max(44, (deckGeo.size.width - 12 - colSpacing * 5) / 6.32)
             let topBottomPadding: CGFloat = isCompactHeight ? 8 : 12
             let dividerAllowance: CGFloat = 2.75 // 0.75 line + 2 vertical padding
-            let totalRows = 9 // 1 permanent HP softkey row + 4 sci/mode rows + 4 numeric rows
+            let totalRows = 9 // 1 permanent softkey row + 4 sci/mode rows + 4 numeric rows
             let totalRowSpacing = CGFloat(totalRows - 1) * rowSpacing
             let usableHeight = max(
                 isCompactHeight ? 210 : 260,
@@ -127,7 +127,7 @@ struct KeypadView: View {
         }
     }
 
-    // MARK: - Permanent HP-Style 6-Softkey Row
+    // MARK: - Permanent 6-Softkey Row
 
     private var blankSoftRow: some View {
         let isLight = (colorScheme == .light)
@@ -323,7 +323,7 @@ struct KeypadView: View {
         }
     }
 
-    // MARK: - Stack / Memory / Mode Row (HP-Style Wide Middle-Left ENTER in RPN Mode)
+    // MARK: - Stack / Memory / Mode Row (Wide Middle-Left ENTER in RPN Mode)
 
     private var modeAdaptiveRow: some View {
         GeometryReader { geo in

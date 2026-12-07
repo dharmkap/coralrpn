@@ -1,7 +1,7 @@
 import Foundation
 import CoralMath
 
-/// Classic HP-style keystroke program step.
+/// Classic RPN keystroke program step.
 public enum KeystrokeStep: Sendable, Hashable, Codable, CustomStringConvertible {
     case label(String)           // LBL "NAME"
     case goto(String)            // GTO "NAME"
@@ -64,7 +64,7 @@ public struct KeystrokeProgram: Sendable, Hashable, Codable, Identifiable {
     }
 }
 
-/// Runs classic HP keystroke programs (full run or single-step `SST`) against a `CalculatorEngine`.
+/// Runs classic RPN keystroke programs (full run or single-step `SST`) against a `CalculatorEngine`.
 public struct KeystrokeRunner: Sendable {
     public private(set) var pc: Int = 0
     public private(set) var callStack: [Int] = []
@@ -116,7 +116,7 @@ public struct KeystrokeRunner: Sendable {
             }
         case .skipIfXZero:
             let cond = (engine.rpn.x.decimalValue ?? .one).isZero
-            pc += cond ? 1 : 2 // HP rule: DO if true, SKIP next step if false
+            pc += cond ? 1 : 2 // Classic RPN rule: DO if true, SKIP next step if false
         case .skipIfXGreaterThanY:
             let x = engine.rpn.x.decimalValue ?? .zero
             let y = engine.rpn.y.decimalValue ?? .zero

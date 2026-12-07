@@ -219,9 +219,11 @@ struct CoralAIServiceTests {
         let hyphenLoan = await ai.solveNaturalLanguage("30-year mortgage of 400000 at 6.5%", engine: engine)
         #expect(hyphenLoan.formattedResult == "$2528.27 / mo")
 
-        // Numbers glued to unknown suffixes are ignored, never truncated ("1.5m" must not become 1)
+        // "m" suffix means million; unknown suffixes are ignored, never truncated ("400000USD" must not become 40000)
         let millionLoan = await ai.solveNaturalLanguage("loan of 1.5m at 6% for 30 years", engine: engine)
-        #expect(millionLoan.formattedResult?.hasSuffix("/ mo") != true)
+        #expect(millionLoan.formattedResult == "$8993.26 / mo")
+        let usdLoan = await ai.solveNaturalLanguage("loan of 400000USD at 6% for 30 years", engine: engine)
+        #expect(usdLoan.formattedResult?.hasSuffix("/ mo") != true)
 
         // "c to f" inside words must not trigger temperature templates
         let film = await ai.generateFormulaOrMacro(from: "make a music to film formula")
@@ -453,5 +455,28 @@ struct HistoryPruningTests {
 
         CoralPersistenceController.pruneHistory(ctx, limit: 10) // already at limit: no-op
         #expect(try ctx.fetchCount(FetchDescriptor<PersistedHistoryEntry>()) == 10)
+    }
+}
+
+@Suite("AI generator fallbacks and validation")
+@MainActor
+struct AIGeneratorValidationTests {
+    @Test("Unmatched prompts without Apple Intelligence return a starter template with no macro steps")
+    func starterTemplateHasNoMacro() async {
+        let gen = await CoralAIService.shared.generateFormulaOrMacro(from: "torque on a wrench")
+        if !gen.usedAppleIntelligence {
+            #expect(gen.isStarterTemplate)
+            #expect(gen.rpnSteps.isEmpty)
+        }
+        let known = await CoralAIService.shared.generateFormulaOrMacro(from: "cylinder volume")
+        #expect(!known.isStarterTemplate)
+    }
+
+    @Test("isEvaluable accepts valid formulas (even with a domain gap) and rejects broken ones")
+    func formulaValidation() {
+        #expect(CoralAIService.isEvaluable(UserFormula(name: "hyp", parameters: ["a", "b"], body: "sqrt(a^2 + b^2)")))
+        #expect(CoralAIService.isEvaluable(UserFormula(name: "gap", parameters: ["x"], body: "1/(x-3)"))) // fails at 3, fine at 0.5
+        #expect(!CoralAIService.isEvaluable(UserFormula(name: "bad", parameters: ["x"], body: "x + (")))
+        #expect(!CoralAIService.isEvaluable(UserFormula(name: "undef", parameters: ["x"], body: "x + q")))
     }
 }

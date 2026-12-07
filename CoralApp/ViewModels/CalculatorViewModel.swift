@@ -91,7 +91,7 @@ final class CalculatorViewModel {
         didSet { UserDefaults.standard.set(recentAIPrompts, forKey: "coral.recentAIPrompts") }
     }
 
-    // Live HP Keystroke Macro Recorder
+    // Live Keystroke Macro Recorder
     var isRecordingMacro: Bool = false
     var recordingMacroName: String = ""
     var recordedSteps: [KeystrokeStep] = []

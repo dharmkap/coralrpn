@@ -340,7 +340,7 @@ struct ComprehensiveAlgebraicTests {
         #expect(userRes == CalcValue(13))
     }
 
-    @Test("Default HP keystroke programs (Circle Area & Celsius → Fahrenheit)")
+    @Test("Default keystroke programs (Circle Area & Celsius → Fahrenheit)")
     func defaultKeystrokePrograms() {
         var calc = CalculatorEngine(inputMode: .rpn)
         let c2f = calc.keystrokePrograms.first { $0.name.contains("Celsius") }!

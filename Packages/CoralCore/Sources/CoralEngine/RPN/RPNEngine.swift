@@ -3,11 +3,11 @@ import CoralMath
 
 /// Stack capacity/behavior mode for RPN.
 public enum RPNStackMode: String, Sendable, Hashable, Codable, CaseIterable {
-    case classic4 = "Classic 4-Level (HP)"
+    case classic4 = "Classic 4-Level"
     case unlimited = "Unlimited Stack"
 }
 
-/// Authentic HP-style RPN stack engine supporting both 4-level (X, Y, Z, T with T-replication)
+/// Classic RPN stack engine supporting both 4-level (X, Y, Z, T with T-replication)
 /// and unlimited scrollable stack modes.
 public struct RPNEngine: Sendable {
     public var mode: RPNStackMode {
@@ -28,7 +28,7 @@ public struct RPNEngine: Sendable {
     public var wordSize: WordSize = .bits64
     public var isSignedBaseN: Bool = true
 
-    /// Authentic HP stack-lift flag. When true, starting a new number or constant lifts the stack first.
+    /// Classic RPN stack-lift flag. When true, starting a new number or constant lifts the stack first.
     public private(set) var stackLiftEnabled: Bool = true
 
     public init(mode: RPNStackMode = .classic4) {
@@ -274,7 +274,7 @@ public struct RPNEngine: Sendable {
 
     // MARK: - Stack Manipulation
 
-    /// Authentic HP ENTER: duplicates X into Y (pushing stack up) and disables stack lift for next entry.
+    /// Classic RPN ENTER: duplicates X into Y (pushing stack up) and disables stack lift for next entry.
     public mutating func enter() {
         commitEntryIfNeeded()
         let currentX = x
@@ -373,7 +373,7 @@ public struct RPNEngine: Sendable {
         return result
     }
 
-    /// Applies binary operation `op(Y, X)` (HP order: Y op X).
+    /// Applies binary operation `op(Y, X)` (RPN order: Y op X).
     @discardableResult
     public mutating func applyBinary(_ op: (CalcValue, CalcValue) -> CalcValue) -> CalcValue {
         commitEntryIfNeeded()
@@ -396,7 +396,7 @@ public struct RPNEngine: Sendable {
             let topT = levels[3]
             levels.removeFirst()
             levels[0] = result
-            levels.append(topT) // Authentic HP T-replication!
+            levels.append(topT) // Classic T-replication
         case .unlimited:
             levels.removeFirst()
             levels[0] = result

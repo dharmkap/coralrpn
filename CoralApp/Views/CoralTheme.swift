@@ -186,12 +186,12 @@ enum CoralTheme {
         dark: UIColor(red: 0.29, green: 0.135, blue: 0.148, alpha: 1.0)
     )
 
-    /// 6. Classic HP yellow-orange `2nd` shift key.
+    /// 6. Classic yellow-orange `2nd` shift key.
     static let shiftCapTop = Color(red: 1.00, green: 0.78, blue: 0.20)
     static let shiftCapMid = Color(red: 0.96, green: 0.64, blue: 0.08)
     static let shiftCapBottom = Color(red: 0.83, green: 0.49, blue: 0.03)
 
-    /// 7. Classic HP matte black `ENTER ↑` / `=` key.
+    /// 7. Classic matte black `ENTER ↑` / `=` key.
     static let accentCapTop = Color(red: 0.21, green: 0.22, blue: 0.24)
     static let accentCapMid = Color(red: 0.12, green: 0.13, blue: 0.145)
     static let accentCapBottom = Color(red: 0.055, green: 0.06, blue: 0.07)

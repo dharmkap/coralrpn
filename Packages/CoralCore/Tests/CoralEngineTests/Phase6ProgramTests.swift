@@ -2,7 +2,7 @@ import Testing
 import CoralMath
 @testable import CoralEngine
 
-@Suite("Phase 6: Formulas, Scripts & HP Keystroke Programs")
+@Suite("Phase 6: Formulas, Scripts & Keystroke Programs")
 struct Phase6ProgramTests {
     @Test("Single-line user formula hyp(a, b) = sqrt(a^2 + b^2)")
     func singleLineFormula() {
@@ -30,7 +30,7 @@ struct Phase6ProgramTests {
         #expect(res == CalcValue(720))
     }
 
-    @Test("Classic HP keystroke program: circle area & conditional loop")
+    @Test("Classic RPN keystroke program: circle area & conditional loop")
     func keystrokePrograms() {
         // Circle area: LBL "AREA", x^2, pi, *, RTN
         let areaProg = KeystrokeProgram(name: "Circle Area", steps: [

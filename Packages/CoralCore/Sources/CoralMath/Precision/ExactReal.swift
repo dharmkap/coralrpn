@@ -97,9 +97,6 @@ public enum ExactReal: Sendable, Hashable, Codable, CustomStringConvertible {
         // ponytail: integers above 1e100 stay decimal; converting materializes 10^exponent (hangs near 1e100000).
         if decimal.isInteger, decimal.exponent <= 100, let bi = decimal.bigIntValue {
             self = .rational(Rational(bi, .one))
-        } else if decimal.exponent < 0 && decimal.exponent >= -12 {
-            // Keep clean terminating decimals exact as decimals unless user entered fraction
-            self = .decimal(decimal)
         } else {
             self = .decimal(decimal)
         }

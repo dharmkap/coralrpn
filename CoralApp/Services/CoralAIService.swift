@@ -23,6 +23,8 @@ struct AIGeneratedProgram {
     let rpnSteps: [KeystrokeStep]
     let summary: String
     let usedAppleIntelligence: Bool
+    /// True for the generic fallback (nothing matched, no usable AI result): not a real answer to the prompt.
+    var isStarterTemplate: Bool = false
 }
 
 @MainActor
@@ -91,7 +93,7 @@ final class CoralAIService {
         )
     }
 
-    // MARK: - 2. Natural-Language Formula & HP Macro Generator
+    // MARK: - 2. Natural-Language Formula & Keystroke Macro Generator
 
     func generateFormulaOrMacro(from description: String) async -> AIGeneratedProgram {
         let lower = description.lowercased()
@@ -186,6 +188,8 @@ final class CoralAIService {
             )
         }
 
+        var rejectedAIBody: String? = nil
+
         // On-device Apple Intelligence generation when available
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *), case .available = SystemLanguageModel.default.availability {
@@ -215,28 +219,46 @@ final class CoralAIService {
                         summary = String(t.dropFirst(8)).trimmingCharacters(in: .whitespaces)
                     }
                 }
-                return AIGeneratedProgram(
-                    name: name.isEmpty ? "customFn" : name,
-                    parameters: params.isEmpty ? ["x"] : params,
-                    formulaBody: body,
-                    rpnSteps: [],
-                    summary: summary,
-                    usedAppleIntelligence: true
-                )
+                let generated = UserFormula(name: name.isEmpty ? "customFn" : name,
+                                            parameters: params.isEmpty ? ["x"] : params,
+                                            body: body)
+                if Self.isEvaluable(generated) {
+                    return AIGeneratedProgram(
+                        name: generated.name,
+                        parameters: generated.parameters,
+                        formulaBody: generated.body,
+                        rpnSteps: [],
+                        summary: summary,
+                        usedAppleIntelligence: true
+                    )
+                }
+                rejectedAIBody = body
             } catch {
                 // Fall through to default template
             }
         }
         #endif
 
+        let rejectedNote = rejectedAIBody.map { " (Apple Intelligence suggested `\($0)`, which Coral couldn't evaluate.)" } ?? ""
         return AIGeneratedProgram(
             name: "myFormula",
             parameters: ["x", "y"],
             formulaBody: "sqrt(x^2 + y^2)",
-            rpnSteps: [.action(.hypot), .rtn],
-            summary: "Starter formula template for \"\(description)\". You can edit the parameters and expression before saving.",
-            usedAppleIntelligence: false
+            rpnSteps: [],
+            summary: "Starter formula template for \"\(description)\". You can edit the parameters and expression before saving.\(rejectedNote)",
+            usedAppleIntelligence: false,
+            isStarterTemplate: true
         )
+    }
+
+    /// True if the formula evaluates without error for at least one of a few sample argument sets.
+    /// Several sets so a legitimate domain gap (e.g. 1/(x-2) at x = 2) doesn't reject a valid formula.
+    nonisolated static func isEvaluable(_ formula: UserFormula) -> Bool {
+        let samples: [CalcValue] = [CalcValue(3), CalcValue(BigDecimal("0.5")!), CalcValue(7)]
+        return samples.contains { sample in
+            let args = Array(repeating: sample, count: formula.parameters.count)
+            return !FormulaScriptEngine.evaluate(formula: formula, arguments: args, angleMode: .rad).isError
+        }
     }
 
     // MARK: - 4. Step-by-Step Result Explainer (History)
@@ -683,9 +705,7 @@ final class CoralAIService {
 
         var verified: CalcValue? = nil
         var formatted: String? = nil
-        if let expr, let val = evaluateExpr(expr, engine: engine), case .error = val {
-            verified = nil
-        } else if let expr, let val = evaluateExpr(expr, engine: engine) {
+        if let expr, let val = evaluateExpr(expr, engine: engine), !isCalcError(val) {
             verified = val
             formatted = engine.format(val)
         }
@@ -745,8 +765,8 @@ final class CoralAIService {
             usedRanges.append(mm.1)
         }
 
-        // Remaining numbers (supporting suffix `k` ONLY directly attached to the number, e.g. 400k or $400k)
-        guard let numRegex = try? NSRegularExpression(pattern: #"(?<![\d.])(\d++(?:\.\d++)?+)(k)?+(?![a-zA-Z\d])"#, options: [.caseInsensitive]) else {
+        // Remaining numbers; suffix `k` (thousand) or `m` (million) only when attached: 400k, $1.5m
+        guard let numRegex = try? NSRegularExpression(pattern: #"(?<![\d.])(\d++(?:\.\d++)?+)([km])?+(?![a-zA-Z\d])"#, options: [.caseInsensitive]) else {
             return nil
         }
         var remaining: [Double] = []
@@ -754,8 +774,8 @@ final class CoralAIService {
             let overlaps = usedRanges.contains { NSIntersectionRange($0, m.range).length > 0 }
             if overlaps { continue }
             guard let nr = Range(m.range(at: 1), in: cleaned), var v = Double(cleaned[nr]) else { continue }
-            if m.range(at: 2).location != NSNotFound {
-                v *= 1000.0
+            if let sr = Range(m.range(at: 2), in: cleaned) {
+                v *= cleaned[sr].lowercased() == "m" ? 1_000_000.0 : 1000.0
             }
             remaining.append(v)
         }

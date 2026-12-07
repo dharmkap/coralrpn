@@ -232,7 +232,9 @@ struct ProgramsView: View {
         Task {
             let gen = await CoralAIService.shared.generateFormulaOrMacro(from: prompt)
             await MainActor.run {
-                if gen.rpnSteps.isEmpty {
+                if gen.isStarterTemplate {
+                    macroStatusMessage = "No macro template matches \"\(prompt)\". Try compound interest, cylinder or sphere volume, Celsius ↔ Fahrenheit, BMI, or kinetic energy, or use Record Live."
+                } else if gen.rpnSteps.isEmpty {
                     let formula = UserFormula(name: gen.name, parameters: gen.parameters, body: gen.formulaBody)
                     vm.engine.userFormulas.append(formula)
                     CoralPersistenceController.shared.saveFormulas(vm.engine.userFormulas)

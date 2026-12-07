@@ -4,7 +4,7 @@ import CoralMath
 
 @Suite("RPN Engine Tests")
 struct RPNEngineTests {
-    @Test("Authentic 4-level HP stack lift and T-replication")
+    @Test("Classic 4-level stack lift and T-replication")
     func classic4StackLiftAndTReplication() {
         var rpn = RPNEngine(mode: .classic4)
         // Enter 1, 2, 3, 4 onto X, Y, Z, T
@@ -33,7 +33,7 @@ struct RPNEngineTests {
         #expect(rpn.t == CalcValue(1))
     }
 
-    @Test("HP ENTER disables stack lift so next digit overwrites X")
+    @Test("ENTER disables stack lift so next digit overwrites X")
     func enterDisablesStackLift() {
         var rpn = RPNEngine(mode: .classic4)
         rpn.inputDigit("1"); rpn.inputDigit("2")
