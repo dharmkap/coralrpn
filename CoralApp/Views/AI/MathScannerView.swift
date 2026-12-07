@@ -160,6 +160,27 @@ struct MathScannerView: View {
                     runVisionOCR(on: image)
                 }
             }
+            #if DEBUG
+            .onAppear {
+                let args = ProcessInfo.processInfo.arguments
+                if let idx = args.firstIndex(of: "-coralDemo"), idx + 1 < args.count, args[idx + 1] == "scanner" {
+                    let renderer = UIGraphicsImageRenderer(size: CGSize(width: 900, height: 320))
+                    scannedImage = renderer.image { ctx in
+                        UIColor(red: 0.98, green: 0.97, blue: 0.94, alpha: 1).setFill()
+                        ctx.fill(CGRect(x: 0, y: 0, width: 900, height: 320))
+                        let para = NSMutableParagraphStyle()
+                        para.alignment = .center
+                        let attrs: [NSAttributedString.Key: Any] = [
+                            .font: UIFont.systemFont(ofSize: 78, weight: .medium),
+                            .foregroundColor: UIColor(white: 0.12, alpha: 1),
+                            .paragraphStyle: para
+                        ]
+                        ("(3π / 2) + 4/5" as NSString).draw(in: CGRect(x: 20, y: 112, width: 860, height: 110), withAttributes: attrs)
+                    }
+                    recognizedText = "(3*pi/2) + 4/5"
+                }
+            }
+            #endif
         }
     }
 

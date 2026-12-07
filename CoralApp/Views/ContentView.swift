@@ -205,6 +205,18 @@ struct ContentView: View {
             vm.activeSheet = .finance
         case "programs_formulas", "programs_macros":
             vm.activeSheet = .programs
+        case "scanner":
+            vm.activeSheet = .ai
+        case "history_explain":
+            let v1 = AlgebraicEvaluator.evaluateString("3*pi/2 + 4/5")
+            let v2 = AlgebraicEvaluator.evaluateString("sin(45)", angleMode: .deg)
+            let v3 = AlgebraicEvaluator.evaluateString("5!")
+            vm.engine.recentHistory = [
+                CalcHistoryRecord(mode: .algebraic, expression: "3*pi/2 + 4/5", result: v1, formattedResult: vm.engine.format(v1)),
+                CalcHistoryRecord(mode: .rpn, expression: "45 sin", result: v2, formattedResult: vm.engine.format(v2)),
+                CalcHistoryRecord(mode: .rpn, expression: "5 x!", result: v3, formattedResult: vm.engine.format(v3))
+            ]
+            vm.activeSheet = .history
         default:
             return false
         }

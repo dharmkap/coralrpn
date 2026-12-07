@@ -199,6 +199,14 @@ struct AIAssistantView: View {
             .sheet(isPresented: $showingScanner) {
                 MathScannerView(vm: vm)
             }
+            #if DEBUG
+            .onAppear {
+                let args = ProcessInfo.processInfo.arguments
+                if let idx = args.firstIndex(of: "-coralDemo"), idx + 1 < args.count, args[idx + 1] == "scanner" {
+                    showingScanner = true
+                }
+            }
+            #endif
         }
     }
 

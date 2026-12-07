@@ -328,7 +328,7 @@
             <div class="toc-item"><span class="toc-num">09</span> Statistics, Distributions &amp; Units</div>
             <div class="toc-item"><span class="toc-num">10</span> Finance (TVM) &amp; Polynomial Solver</div>
             <div class="toc-item"><span class="toc-num">11</span> Programs, Formulas &amp; HP Macros</div>
-            <div class="toc-item"><span class="toc-num">12</span> On-Device Coral AI &amp; Vision Scanner</div>
+            <div class="toc-item"><span class="toc-num">12</span> Coral AI, Math Scanner &amp; Explanations</div>
             <div class="toc-item"><span class="toc-num">13</span> Settings, Troubleshooting &amp; Privacy</div>
           </div>
         </div>
@@ -957,10 +957,10 @@
     </tbody>
   </table>
 
-  <!-- ==================== CHAPTER 12: CORAL AI & SCANNER ==================== -->
+  <!-- ==================== CHAPTER 12: CORAL AI, SCANNER & EXPLANATIONS (3 PAGES) ==================== -->
   <div class="page-break"></div>
   <div class="chapter-tag">Chapter 12</div>
-  <h1>On-Device Coral AI &amp; Vision Equation Scanner</h1>
+  <h1>Coral AI, Math Scanner &amp; Explanations</h1>
 
   <div class="split">
     <div class="split-text">
@@ -993,18 +993,66 @@
     </tbody>
   </table>
 
-  <div class="two-col">
-    <div>
-      <h2>Camera &amp; Photo Equation Scanner</h2>
+  <div class="page-break"></div>
+  <h2>Camera &amp; Photo Equation Scanner</h2>
+  <div class="split">
+    <div class="split-text">
       <p>
-        Tap the <strong>camera viewfinder</strong> button at the top-left of <code>AI</code> to scan printed or neat handwritten equations with on-device <strong>Apple Vision OCR</strong>. For best accuracy, frame the equation horizontally in good light; you can edit any recognized character before tapping <strong>Push to X</strong> or <strong>Load in ALG</strong>.
+        Tap the <strong>camera viewfinder</strong> icon at the top-left of the <code>AI</code> screen to open <strong>Math Scanner</strong>. Coral uses on-device <strong>Apple Vision OCR</strong> (accurate recognition level) to read printed or neat handwritten equations with zero internet connection.
       </p>
+      <h3>Step-by-Step Scanning Workflow</h3>
+      <ol>
+        <li><strong>Capture or Pick an Image:</strong> Tap <span class="key key-coral">Camera</span> to photograph a textbook, whiteboard, or worksheet, or tap <span class="key">Choose Photo</span> to select an existing photo or screenshot from your library.</li>
+        <li><strong>Inspect &amp; Edit:</strong> The recognized math appears in the editable <strong>Recognized Expression</strong> field (e.g., <code>(3*pi/2) + 4/5</code>). Tap the text box anytime to tweak a symbol or add parentheses.</li>
+        <li><strong>Live Exact Preview:</strong> As soon as the expression is valid, Coral displays the live exact symbolic answer formatted with stacked fractions/radicals (e.g., <code>(15π + 8)/10</code>).</li>
+        <li><strong>Send to Calculator:</strong> Tap <span class="key key-coral">Push Result to X</span> to place the evaluated result straight into your RPN stack, or tap <span class="key">Load in ALG</span> to switch to Algebraic mode with the full expression pre-loaded for further editing.</li>
+      </ol>
     </div>
-    <div>
-      <h2>Step-by-Step History Explanations</h2>
+    <div class="split-img">
+      <img class="phone-shot" src="../Website/assets/screen-scanner.png" alt="Camera and Photo Math Scanner" />
+      <div class="img-caption">Math Scanner showing captured equation, editable OCR text, live exact preview, and Push/Load actions.</div>
+    </div>
+  </div>
+
+  <h2>Scanning Tips for Best OCR Accuracy</h2>
+  <table class="ref">
+    <thead>
+      <tr><th style="width: 28%;">Tip</th><th>Why It Helps</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Even, bright lighting</strong></td><td>Avoids shadows across fractions, minus signs, and exponents.</td></tr>
+      <tr><td><strong>Level horizontal framing</strong></td><td>Keeps inline expressions (<code>(3π/2) + 4/5</code>) aligned on a single text baseline.</td></tr>
+      <tr><td><strong>Quick manual touch-up</strong></td><td>If a handwritten <code>×</code> or <code>π</code> is read as <code>x</code> or <code>n</code>, edit it directly in the text field — the live preview updates instantly.</td></tr>
+      <tr><td><strong>100% Private Camera Use</strong></td><td>Images are processed exclusively in memory by Apple Vision on your iPhone and are never uploaded or saved.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+  <h2>History Tape &amp; Step-by-Step Explanations</h2>
+  <div class="split">
+    <div class="split-text">
       <p>
-        Open <strong>History</strong> from the top toolbar and tap the <span class="key key-amber">Explain</span> button next to any past entry to view a clear, step-by-step on-device breakdown of how the result was calculated.
+        Tap the <strong>History</strong> (clock) button in the top toolbar to open your persistent <strong>History Tape</strong> — a searchable log of every completed RPN and Algebraic calculation.
       </p>
+      <h3>History Tape Features</h3>
+      <ul>
+        <li><strong>Mode Badges:</strong> Each entry is tagged <span class="key">RPN</span> or <span class="key">ALG</span> alongside the original input and exact formatted result.</li>
+        <li><strong>Instant Reuse:</strong> Tap any row on the History Tape to push its exact value straight back into <code>X</code>.</li>
+        <li><strong>Search &amp; Export:</strong> Pull down to search by expression or result, tap the <strong>Share</strong> icon to export the full tape as plain text (Notes, Mail, Messages), or tap <strong>Clear</strong> (with confirmation dialog) to wipe the tape.</li>
+      </ul>
+
+      <h3>Step-by-Step Explanations (<span class="key key-coral">Explain</span>)</h3>
+      <p>
+        Tap the coral <strong>sparkle</strong> button on the right side of any History entry to open the <strong>Explain Result</strong> sheet:
+      </p>
+      <ul>
+        <li>Shows the expression and pretty-printed exact result at the top.</li>
+        <li>Generates an on-device <strong>Step-by-Step Breakdown</strong> (powered by Apple Intelligence when available, with a deterministic mathematical breakdown offline) explaining operator precedence, RPN stack steps, and exact symbolic forms.</li>
+      </ul>
+    </div>
+    <div class="split-img">
+      <img class="phone-shot" src="../Website/assets/screen-history-explain.png" alt="History Tape and Explain Result Sheet" />
+      <div class="img-caption">History Tape (with RPN/ALG tags &amp; sparkle Explain buttons) and the live Explain Result breakdown sheet.</div>
     </div>
   </div>
 
