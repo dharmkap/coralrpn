@@ -57,7 +57,7 @@ struct FinanceSolverView: View {
         }
     }
 
-    // MARK: - TVM Financial Solver (12C Style)
+    // MARK: - TVM Financial Solver
 
     private var tvmTab: some View {
         Form {

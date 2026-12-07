@@ -902,7 +902,7 @@ enum KeyHelpCatalog {
         "FIN": FunctionHelpDetail(
             label: "FIN",
             title: "Financial (TVM) & Polynomial Solver",
-            summary: "12C-style Time Value of Money solver (N, I/Y, PV, PMT, FV with BGN/END compounding) plus a Quadratic & Cubic polynomial root finder supporting both real and complex roots.",
+            summary: "Time Value of Money solver (N, I/Y, PV, PMT, FV with BGN/END compounding) plus a Quadratic & Cubic polynomial root finder supporting both real and complex roots.",
             rpnUsage: "Push any solved TVM value or polynomial root straight to X",
             algUsage: "Push any solved value or root to ANS",
             example: "Tap FIN to solve mortgage payments or cubic roots"
