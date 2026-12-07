@@ -10,7 +10,9 @@
 `Precision RPN and Algebraic scientific calculator with exact symbolic fractions, reflective LCD, matrices, 2D graphing, TVM finance, keystroke macros, and on-device AI.` *(168 chars)*
 
 ## Keywords (max 100 chars, comma-separated)
-`rpn,calculator,scientific,stack,graphing,matrix,engineering,tvm,finance,exact,fractions,units,stats` *(99 chars)*
+`calculator,scientific,stack,matrix,engineering,tvm,finance,fraction,stats,algebra,complex,loan,trig` *(99 chars)*
+
+Words already in the app name or subtitle (rpn, exact, math, graph, units, ai) are searched anyway, so they're left out. If the name becomes "Coral RPN — Scientific Calc", drop `scientific` and use the space for `,hex,physics`. No other brands or trademarks (HP, 12C).
 
 ## Privacy Policy URL
 `https://coralrpn.com/privacy` (source: `Website/privacy.html`)
