@@ -6,35 +6,35 @@
   <style>
     @page {
       size: letter;
-      margin: 0.64in 0.72in 0.70in 0.72in;
+      margin: 0.62in 0.70in 0.68in 0.70in;
       @top-left {
-        content: "Coral RPN 1.0 — User Manual";
+        content: "Coral RPN 1.0 — Official User Manual";
         font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-        font-size: 8.5pt;
+        font-size: 8.2pt;
         color: #6b7280;
         border-bottom: 0.5pt solid #e5e7eb;
-        padding-bottom: 5pt;
-        margin-bottom: 10pt;
+        padding-bottom: 4pt;
+        margin-bottom: 8pt;
       }
       @top-right {
         content: "coralrpn.com";
         font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-        font-size: 8.5pt;
+        font-size: 8.2pt;
         color: #e8603c;
         border-bottom: 0.5pt solid #e5e7eb;
-        padding-bottom: 5pt;
-        margin-bottom: 10pt;
+        padding-bottom: 4pt;
+        margin-bottom: 8pt;
       }
       @bottom-left {
         content: "© 2026 Coral RPN · 100% On-Device Scientific Calculator";
         font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-        font-size: 8pt;
+        font-size: 7.8pt;
         color: #9ca3af;
       }
       @bottom-right {
         content: "Page " counter(page) " of " counter(pages);
         font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-        font-size: 8pt;
+        font-size: 7.8pt;
         font-weight: 600;
         color: #4b5563;
       }
@@ -53,8 +53,8 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-      font-size: 9.6pt;
-      line-height: 1.5;
+      font-size: 9.2pt;
+      line-height: 1.46;
       color: #1f2937;
     }
 
@@ -64,7 +64,7 @@
       height: 11in;
       background: linear-gradient(155deg, #111827 0%, #1e293b 58%, #0f172a 100%);
       color: #f9fafb;
-      padding: 0.85in 0.85in 0.75in;
+      padding: 0.82in 0.82in 0.72in;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -86,7 +86,7 @@
       display: flex;
       align-items: center;
       gap: 16pt;
-      margin-top: 12pt;
+      margin-top: 10pt;
     }
 
     .cover-icon {
@@ -120,83 +120,60 @@
     }
 
     .cover-subtitle {
-      font-size: 14pt;
+      font-size: 13.5pt;
       font-weight: 400;
       color: #cbd5e1;
       line-height: 1.45;
-      max-width: 5.8in;
-      margin: 0 0 22pt;
+      max-width: 5.9in;
+      margin: 0 0 20pt;
     }
 
     .cover-toc {
       background: rgba(255, 255, 255, 0.06);
       border: 0.75pt solid rgba(255, 255, 255, 0.12);
       border-radius: 12pt;
-      padding: 16pt 20pt;
-      margin-top: 8pt;
+      padding: 15pt 18pt;
+      margin-top: 6pt;
     }
 
     .cover-toc h2 {
-      font-size: 9pt;
+      font-size: 8.8pt;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: #f59e0b;
-      margin: 0 0 10pt;
+      margin: 0 0 9pt;
       border: none;
       padding: 0;
     }
 
-    .toc-grid {
-      display: table;
-      width: 100%;
-    }
-
-    .toc-col {
-      display: table-cell;
-      width: 50%;
-      vertical-align: top;
-      padding-right: 12pt;
-    }
-
-    .toc-item {
-      font-size: 9.2pt;
-      color: #e2e8f0;
-      margin-bottom: 5.5pt;
-    }
-
-    .toc-num {
-      display: inline-block;
-      width: 18pt;
-      font-weight: 700;
-      color: #fb923c;
-    }
+    .toc-grid { display: table; width: 100%; }
+    .toc-col { display: table-cell; width: 50%; vertical-align: top; padding-right: 10pt; }
+    .toc-item { font-size: 9pt; color: #e2e8f0; margin-bottom: 5pt; }
+    .toc-num { display: inline-block; width: 18pt; font-weight: 700; color: #fb923c; }
 
     .cover-footer {
       border-top: 0.75pt solid rgba(255, 255, 255, 0.14);
       padding-top: 12pt;
       display: flex;
       justify-content: space-between;
-      font-size: 8.8pt;
+      font-size: 8.6pt;
       color: #94a3b8;
     }
-
-    .cover-footer strong {
-      color: #f8fafc;
-    }
+    .cover-footer strong { color: #f8fafc; }
 
     /* Content Typography */
     h1 {
-      font-size: 18pt;
+      font-size: 17pt;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: #111827;
-      margin: 0 0 8pt;
-      padding-bottom: 5pt;
+      margin: 0 0 7pt;
+      padding-bottom: 4pt;
       border-bottom: 2pt solid #e8603c;
     }
 
     .chapter-tag {
-      font-size: 8pt;
+      font-size: 7.8pt;
       font-weight: 700;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -205,73 +182,47 @@
     }
 
     h2 {
-      font-size: 11.4pt;
+      font-size: 11pt;
       font-weight: 700;
       color: #111827;
-      margin: 10pt 0 4pt;
+      margin: 9pt 0 3.5pt;
     }
 
     h3 {
-      font-size: 9.8pt;
+      font-size: 9.4pt;
       font-weight: 700;
       color: #374151;
-      margin: 8pt 0 3pt;
+      margin: 7pt 0 2.5pt;
     }
 
-    p {
-      margin: 0 0 5.5pt;
-    }
-
-    ul, ol {
-      margin: 0 0 6pt;
-      padding-left: 15pt;
-    }
-
-    li {
-      margin-bottom: 2.5pt;
-    }
-
-    .page-break {
-      page-break-before: always;
-    }
+    p { margin: 0 0 5pt; }
+    ul, ol { margin: 0 0 5.5pt; padding-left: 14pt; }
+    li { margin-bottom: 2.2pt; }
+    .page-break { page-break-before: always; }
 
     /* Keycaps & Badges */
     .key {
       display: inline-block;
       font-family: "SF Mono", Menlo, Consolas, monospace;
-      font-size: 8.2pt;
+      font-size: 7.9pt;
       font-weight: 700;
-      padding: 1pt 4.5pt;
-      border-radius: 3.5pt;
+      padding: 0.8pt 4pt;
+      border-radius: 3pt;
       background: #f3f4f6;
       border: 0.6pt solid #d1d5db;
       color: #111827;
       white-space: nowrap;
     }
 
-    .key-amber {
-      background: #fef3c7;
-      border-color: #f59e0b;
-      color: #b45309;
-    }
-
-    .key-dark {
-      background: #1f2937;
-      border-color: #111827;
-      color: #ffffff;
-    }
-
-    .key-coral {
-      background: #fff1ed;
-      border-color: #e8603c;
-      color: #c2410c;
-    }
+    .key-amber { background: #fef3c7; border-color: #f59e0b; color: #b45309; }
+    .key-dark { background: #1f2937; border-color: #111827; color: #ffffff; }
+    .key-coral { background: #fff1ed; border-color: #e8603c; color: #c2410c; }
 
     code {
       font-family: "SF Mono", Menlo, Consolas, monospace;
-      font-size: 8.6pt;
+      font-size: 8.3pt;
       background: #f3f4f6;
-      padding: 0.5pt 3.5pt;
+      padding: 0.5pt 3pt;
       border-radius: 3pt;
       color: #111827;
     }
@@ -281,122 +232,64 @@
       background: #f8fafc;
       border-left: 3pt solid #e8603c;
       border-radius: 0 6pt 6pt 0;
-      padding: 8pt 11pt;
-      margin: 8pt 0 10pt;
+      padding: 7pt 10pt;
+      margin: 6pt 0 8pt;
       page-break-inside: avoid;
     }
-
-    .callout-amber {
-      background: #fffbeb;
-      border-left-color: #f59e0b;
-    }
-
-    .callout-title {
-      font-weight: 700;
-      font-size: 9.2pt;
-      color: #111827;
-      margin-bottom: 3pt;
-    }
+    .callout-amber { background: #fffbeb; border-left-color: #f59e0b; }
+    .callout-title { font-weight: 700; font-size: 8.9pt; color: #111827; margin-bottom: 2.5pt; }
 
     /* Split Layout with Screenshot */
-    .split {
-      display: table;
-      width: 100%;
-      margin: 8pt 0 10pt;
-      page-break-inside: avoid;
-    }
-
-    .split-text {
-      display: table-cell;
-      vertical-align: top;
-      padding-right: 14pt;
-    }
-
-    .split-img {
-      display: table-cell;
-      width: 1.98in;
-      vertical-align: top;
-      text-align: center;
-    }
+    .split { display: table; width: 100%; margin: 6pt 0 8pt; page-break-inside: avoid; }
+    .split-text { display: table-cell; vertical-align: top; padding-right: 13pt; }
+    .split-img { display: table-cell; width: 1.94in; vertical-align: top; text-align: center; }
 
     .phone-shot {
-      width: 1.86in;
+      width: 1.82in;
       border-radius: 13pt;
       border: 1pt solid #cbd5e1;
       box-shadow: 0 6pt 16pt rgba(15, 23, 42, 0.16);
     }
 
-    .img-caption {
-      font-size: 7.8pt;
-      color: #6b7280;
-      margin-top: 4pt;
-    }
+    .img-caption { font-size: 7.6pt; color: #6b7280; margin-top: 3.5pt; line-height: 1.3; }
 
     /* Tables */
     table.ref {
       width: 100%;
       border-collapse: collapse;
-      margin: 5pt 0 8pt;
-      font-size: 8.4pt;
+      margin: 4.5pt 0 7.5pt;
+      font-size: 8.2pt;
     }
-
     table.ref th {
       background: #1f2937;
       color: #ffffff;
       text-align: left;
-      padding: 4pt 6pt;
+      padding: 3.6pt 5.5pt;
       font-weight: 700;
-      font-size: 8.1pt;
+      font-size: 7.9pt;
     }
-
     table.ref td {
-      padding: 3.4pt 6pt;
+      padding: 3pt 5.5pt;
       border-bottom: 0.5pt solid #e5e7eb;
       vertical-align: top;
     }
-
-    table.ref tr:nth-child(even) td {
-      background: #f9fafb;
-    }
-
-    table.ref tr {
-      page-break-inside: avoid;
-    }
+    table.ref tr:nth-child(even) td { background: #f9fafb; }
+    table.ref tr { page-break-inside: avoid; }
 
     /* Worked Example Card */
     .example {
       border: 0.75pt solid #e5e7eb;
       border-radius: 6pt;
-      padding: 8pt 10pt;
-      margin: 7pt 0 9pt;
+      padding: 6.5pt 9pt;
+      margin: 5.5pt 0 7.5pt;
       background: #ffffff;
       page-break-inside: avoid;
     }
+    .example-title { font-weight: 700; font-size: 8.7pt; color: #e8603c; margin-bottom: 3pt; }
 
-    .example-title {
-      font-weight: 700;
-      font-size: 9pt;
-      color: #e8603c;
-      margin-bottom: 4pt;
-    }
-
-    .two-col {
-      display: table;
-      width: 100%;
-      margin-top: 4pt;
-    }
-
-    .two-col > div {
-      display: table-cell;
-      width: 50%;
-      vertical-align: top;
-      padding-right: 10pt;
-    }
-
-    .two-col > div:last-child {
-      padding-right: 0;
-      padding-left: 10pt;
-    }
+    .two-col { display: table; width: 100%; margin-top: 3pt; }
+    .two-col > div { display: table-cell; width: 50%; vertical-align: top; padding-right: 9pt; }
+    .two-col > div:last-child { padding-right: 0; padding-left: 9pt; }
   </style>
 </head>
 <body>
@@ -404,37 +297,38 @@
   <!-- ==================== COVER PAGE ==================== -->
   <section class="cover">
     <div class="cover-accent-bar"></div>
-
     <div>
       <div class="cover-top">
         <img class="cover-icon" src="../Website/assets/app-icon.png" alt="Coral RPN Icon" />
         <div>
           <div class="cover-badge">Official User Manual · Version 1.0</div>
-          <div style="font-size: 10.5pt; color: #cbd5e1;">iPhone (iOS 17+) · Free · 100% On-Device</div>
+          <div style="font-size: 10pt; color: #cbd5e1;">iPhone (iOS 17+) · Free · 100% On-Device · Zero Ads</div>
         </div>
       </div>
 
       <div class="cover-title">Coral RPN</div>
       <p class="cover-subtitle">
-        Classic HP-inspired RPN &amp; Algebraic scientific calculator with a 38-digit exact symbolic math engine, 2D graphing, linear algebra, programmer Base-N, TVM finance, and on-device AI.
+        Complete reference guide for Coral RPN — the classic HP-inspired RPN &amp; Algebraic scientific calculator with a 38-digit exact symbolic math engine, Complex &amp; Base-N softkeys, 2D graphing, linear algebra, TVM finance, HP macros, and on-device AI.
       </p>
 
       <div class="cover-toc">
-        <h2>Contents</h2>
+        <h2>Table of Contents</h2>
         <div class="toc-grid">
           <div class="toc-col">
-            <div class="toc-item"><span class="toc-num">01</span> Interface Overview &amp; Gestures</div>
-            <div class="toc-item"><span class="toc-num">02</span> RPN Stack &amp; Algebraic Modes</div>
-            <div class="toc-item"><span class="toc-num">03</span> Exact Symbolic Engine (S↔D)</div>
-            <div class="toc-item"><span class="toc-num">04</span> Complete Keypad Reference</div>
-            <div class="toc-item"><span class="toc-num">05</span> Programmer Base-N &amp; Complex</div>
+            <div class="toc-item"><span class="toc-num">01</span> Interface, Annunciators &amp; Gestures</div>
+            <div class="toc-item"><span class="toc-num">02</span> Mastering the RPN Stack &amp; Memory</div>
+            <div class="toc-item"><span class="toc-num">03</span> Algebraic Mode &amp; 38-Digit Exact Math</div>
+            <div class="toc-item"><span class="toc-num">04</span> Complete Keypad &amp; Operand Reference</div>
+            <div class="toc-item"><span class="toc-num">05</span> Complex Numbers (CPLX)</div>
+            <div class="toc-item"><span class="toc-num">06</span> Programmer Base-N (BASE)</div>
           </div>
           <div class="toc-col">
-            <div class="toc-item"><span class="toc-num">06</span> 2D Graphing &amp; Calculus Solver</div>
-            <div class="toc-item"><span class="toc-num">07</span> Matrices, Statistics &amp; Units</div>
-            <div class="toc-item"><span class="toc-num">08</span> Finance (TVM), Polynomials &amp; Programs</div>
-            <div class="toc-item"><span class="toc-num">09</span> Coral AI &amp; Camera Math Scanner</div>
-            <div class="toc-item"><span class="toc-num">10</span> Settings, Privacy &amp; Support</div>
+            <div class="toc-item"><span class="toc-num">07</span> 2D Graphing &amp; Numerical Calculus</div>
+            <div class="toc-item"><span class="toc-num">08</span> Linear Algebra &amp; Matrices (MAT)</div>
+            <div class="toc-item"><span class="toc-num">09</span> Statistics, Distributions &amp; Units</div>
+            <div class="toc-item"><span class="toc-num">10</span> Finance (TVM), Polynomials &amp; Macros</div>
+            <div class="toc-item"><span class="toc-num">11</span> On-Device Coral AI &amp; Vision Scanner</div>
+            <div class="toc-item"><span class="toc-num">12</span> Settings, Troubleshooting &amp; Privacy</div>
           </div>
         </div>
       </div>
@@ -449,113 +343,176 @@
 
   <!-- ==================== CHAPTER 1: INTERFACE ==================== -->
   <div class="chapter-tag">Chapter 01</div>
-  <h1>Interface Overview &amp; Gestures</h1>
+  <h1>Interface, Annunciators &amp; Gestures</h1>
 
   <div class="split">
     <div class="split-text">
       <p>
-        Coral RPN is organized like a flagship HP scientific instrument: a high-contrast LCD display at the top, a horizontal soft-menu palette strip in the middle, a permanent 6-softkey row, and a tactile two-tone hardware keypad below.
+        Coral RPN is designed as a modern digital instrument inspired by classic HP calculators. Its layout never shifts unexpectedly: the LCD occupies the top third, the soft-menu palette strip and permanent 6-softkey row sit in the middle, and the two-tone hardware keypad fills the lower deck.
       </p>
 
       <h2>Top Navigation Bar</h2>
       <ul>
-        <li><strong>Mode Switch (<span class="key">RPN</span> | <span class="key">ALG</span>):</strong> Instantly toggle between Reverse Polish Notation and Algebraic entry. Your active <code>X</code> / <code>ANS</code> value carries over automatically.</li>
-        <li><strong>Undo (<span class="key">Undo</span>):</strong> Reverts up to 30 calculator operations, stack edits, or clears.</li>
-        <li><strong>History, Variables &amp; Key Help (<span class="key">?</span>):</strong> Open calculation history, inspect named variables (<code>A–Z</code>, <code>M</code>), or enter <em>Interactive Key Help</em> mode to tap any key or LCD indicator for instant documentation.</li>
-        <li><strong>Settings:</strong> Tap the gear icon in the top-right to configure startup mode, stack model, LCD tint, font size, number format, and feedback.</li>
+        <li><strong>Mode Switch (<span class="key">RPN</span> | <span class="key">ALG</span>):</strong> Switch entry paradigms anytime. Your current <code>X</code> register carries into <code>ANS</code> (and vice versa).</li>
+        <li><strong>Undo (<span class="key">Undo</span>):</strong> Step backward up to 30 operations, including accidental clears.</li>
+        <li><strong>History, Variables &amp; Key Help (<span class="key">?</span>):</strong> View calculation history (with AI <em>Explain</em>), inspect named variables (<code>A–Z</code>, <code>M</code>), or activate <em>Interactive Key Help</em> to tap any key or LCD indicator for live usage notes.</li>
+        <li><strong>Settings:</strong> Tap the gear icon for appearance, startup mode, stack model, formatting, and haptics.</li>
       </ul>
 
-      <h2>LCD Annunciator Strip</h2>
-      <p>Tap any indicator chip along the top of the LCD to cycle it directly:</p>
+      <h2>LCD Annunciators &amp; Status Chips</h2>
+      <p>Tap any chip along the top of the LCD to cycle it directly:</p>
       <ul>
-        <li><span class="key">DEG</span> / <span class="key">RAD</span> / <span class="key">GRAD</span> — Trigonometric angle unit.</li>
-        <li><span class="key">NORM</span> / <span class="key">FIX</span> / <span class="key">SCI</span> / <span class="key">ENG</span> — Number display format.</li>
-        <li><span class="key">EXACT</span> / <span class="key">FLT</span> — Toggle exact symbolic fractions/radicals vs. floating decimal.</li>
-        <li><span class="key">DEC</span> / <span class="key">HEX</span> / <span class="key">OCT</span> / <span class="key">BIN</span> — Active integer base for Base-N operations.</li>
+        <li><span class="key">DEG</span> / <span class="key">RAD</span> / <span class="key">GRAD</span> — Angle unit for trig &amp; polar complex angles.</li>
+        <li><span class="key">NORM</span> / <span class="key">FIX</span> / <span class="key">SCI</span> / <span class="key">ENG</span> — Numeric display notation.</li>
+        <li><span class="key">EXACT</span> / <span class="key">FLT</span> — Exact symbolic fractions/radicals vs. floating decimal.</li>
+        <li><span class="key">DEC</span> / <span class="key">HEX</span> / <span class="key">OCT</span> / <span class="key">BIN</span> — Active Programmer Base-N radix.</li>
+        <li><strong>Dynamic Badges:</strong> <span class="key key-amber">2ND</span> lights when shift is armed; <span class="key key-coral">● REC</span> counts steps while recording an HP keystroke macro.</li>
       </ul>
     </div>
     <div class="split-img">
       <img class="phone-shot" src="../Website/assets/screen-rpn-dark.png" alt="Coral RPN Main Interface" />
-      <div class="img-caption">Coral RPN in Dark Mode showing the 4-level stack, annunciators, soft-menu bar, and HP keypad.</div>
+      <div class="img-caption">Coral RPN in Dark Mode showing the 4-level stack, annunciators, soft-menu strip, and HP keypad.</div>
     </div>
   </div>
 
-  <h2>Secondary Functions (Amber Legends)</h2>
   <div class="callout callout-amber">
-    <div class="callout-title">Two Ways to Trigger Any Amber Function</div>
+    <div class="callout-title">Two Ways to Trigger Any Amber Secondary Function</div>
     <p style="margin: 0;">
-      Every amber label above a key (such as <span class="key key-amber">√x</span>, <span class="key key-amber">x!</span>, <span class="key key-amber">sin⁻¹</span>, <span class="key key-amber">LASTx</span>, or <span class="key key-amber">AI</span>) can be invoked either by:
-      <strong>(1)</strong> tapping the yellow-orange <span class="key key-amber">2nd</span> key first (all amber labels light up), or
-      <strong>(2)</strong> <strong>pressing and holding</strong> the key directly without tapping <span class="key key-amber">2nd</span>.
+      Every amber legend above a key (like <span class="key key-amber">√x</span>, <span class="key key-amber">x!</span>, <span class="key key-amber">sin⁻¹</span>, <span class="key key-amber">LASTx</span>, or <span class="key key-amber">AI</span>) works two ways:
+      <strong>(1)</strong> tap <span class="key key-amber">2nd</span> then tap the key, or
+      <strong>(2)</strong> <strong>press and hold</strong> the key directly for instant access without tapping <span class="key key-amber">2nd</span>.
     </p>
   </div>
 
-  <h2>LCD Gestures &amp; Hardware Keyboard</h2>
+  <h2>Touch Gestures &amp; External Keyboard</h2>
   <table class="ref">
     <thead>
-      <tr><th>Action</th><th>Result</th></tr>
+      <tr><th style="width: 34%;">Gesture / Input</th><th>Behavior</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>Tap upper stack row</strong> (<code>Y</code>, <code>Z</code>, <code>T</code>, <code>L2+</code>)</td><td>Pulls a copy of that register down into <code>X</code>.</td></tr>
+      <tr><td><strong>Tap upper stack row</strong> (<code>Y</code>, <code>Z</code>, <code>T</code>, <code>L2+</code>)</td><td>Duplicates that register down into <code>X</code> for reuse.</td></tr>
       <tr><td><strong>Swipe left / right</strong> on LCD</td><td>Swipe left to backspace; swipe right to swap <code>x↔y</code> (or Undo in ALG).</td></tr>
-      <tr><td><strong>Press &amp; hold</strong> any stack row or ALG display</td><td>Opens context menu: <strong>Copy</strong>, <strong>Paste into X</strong>, or <strong>Store to Memory (M)</strong>.</td></tr>
-      <tr><td><strong>External Keyboard</strong> (iPad/iPhone Bluetooth)</td><td>Supports digits <code>0–9</code>, <code>A–F</code> (in HEX), <code>+ − * /</code>, <code>Enter</code>, <code>Backspace</code>, and <code>Esc</code>.</td></tr>
+      <tr><td><strong>Press &amp; hold</strong> LCD or stack row</td><td>Context menu: <strong>Copy</strong>, <strong>Paste into X</strong>, or <strong>Store to Memory (M)</strong>.</td></tr>
+      <tr><td><strong>Bluetooth / Hardware Keyboard</strong></td><td>Supports <code>0–9</code>, <code>A–F</code> (in HEX), <code>+ − * /</code>, <code>Enter</code>, <code>Backspace</code>, and <code>Esc</code>.</td></tr>
     </tbody>
   </table>
 
-  <!-- ==================== CHAPTER 2 & 3: RPN, ALG & EXACT ==================== -->
+  <!-- ==================== CHAPTER 2: RPN STACK MASTERY ==================== -->
   <div class="page-break"></div>
-  <div class="chapter-tag">Chapters 02 &amp; 03</div>
-  <h1>RPN Stack, Algebraic Mode &amp; Exact Symbolic Math</h1>
+  <div class="chapter-tag">Chapter 02</div>
+  <h1>Mastering the RPN Stack &amp; Memory Registers</h1>
 
-  <h2>Authentic RPN (Reverse Polish Notation)</h2>
+  <h2>Classic HP 4-Level Stack vs. Unlimited Stack</h2>
   <p>
-    In RPN, you enter the operands first and the operator last — no parentheses needed and every intermediate result is visible on the stack.
+    In Reverse Polish Notation (RPN), you enter operands first and apply the operator immediately — eliminating parentheses and showing every intermediate value live on the stack.
   </p>
   <ul>
-    <li><strong>Classic HP 4-Level Stack (Default):</strong> Registers <code>X</code>, <code>Y</code>, <code>Z</code>, and <code>T</code>. Binary operators consume <code>Y</code> and <code>X</code>, place the result in <code>X</code>, and drop the stack while replicating <code>T</code> downward — identical to classic HP-15C/HP-41/HP-42S behavior.</li>
-    <li><strong>Unlimited Stack Mode:</strong> Switch to <em>Unlimited Stack (L1…Ln)</em> under <strong>Settings → RPN Stack Model</strong> for a scrollable, unbounded stack depth.</li>
-    <li><strong>Stack Manipulation:</strong> Use <span class="key key-dark">ENTER ↑</span> to push <code>X</code> up, <span class="key">x↔y</span> to swap the bottom two registers, <span class="key">R↓</span> to roll down, <span class="key key-amber">R↑</span> to roll up, <span class="key key-amber">DROP</span> to discard <code>X</code>, <span class="key">CLx</span> to zero <code>X</code>, and <span class="key key-amber">LASTx</span> (above <code>ENTER</code>) to recall the previous <code>X</code> operand.</li>
+    <li><strong>Classic 4-Level Stack (Default):</strong> Uses four registers — <code>X</code> (bottom / active), <code>Y</code>, <code>Z</code>, and <code>T</code> (top). When a binary operation consumes <code>Y</code> and <code>X</code>, the stack drops and <code>T</code> <em>replicates</em> downward into <code>Z</code> (identical to the HP-15C, HP-41, and HP-42S). This makes running constants effortless: fill <code>T</code> with a constant and it never runs out!</li>
+    <li><strong>Unlimited Stack (<code>L1…Ln</code>):</strong> Switch under <strong>Settings → RPN Stack Model</strong> for an unbounded, scrollable stack where nothing is ever pushed off the top.</li>
+  </ul>
+
+  <h2>Stack Lift &amp; Register Trace</h2>
+  <p>
+    Understanding <strong>stack lift</strong> is the secret to fast RPN entry:
+  </p>
+  <ul>
+    <li>Tapping <span class="key key-dark">ENTER ↑</span> duplicates <code>X</code> into <code>Y</code> and <strong>disables stack lift</strong> — the next digit you type overwrites <code>X</code> cleanly without creating an extra copy.</li>
+    <li>Tapping <span class="key">CLx</span> sets <code>X = 0</code> and <strong>disables stack lift</strong> so you can immediately retype a corrected number.</li>
+    <li>Completing any math operation (<code>+</code>, <code>sin</code>, <code>x²</code>, etc.) <strong>enables stack lift</strong> — the next number you type automatically lifts the result into <code>Y</code>.</li>
   </ul>
 
   <div class="example">
-    <div class="example-title">Worked RPN Example — Evaluate (3 + 4) × (10 − 2)</div>
-    <p style="margin: 0;">
-      <span class="key">3</span> <span class="key key-dark">ENTER ↑</span> <span class="key">4</span> <span class="key">+</span> <em>(X = 7)</em> &nbsp;→&nbsp;
-      <span class="key">1</span> <span class="key">0</span> <span class="key key-dark">ENTER ↑</span> <span class="key">2</span> <span class="key">−</span> <em>(Y = 7, X = 8)</em> &nbsp;→&nbsp;
-      <span class="key">×</span> &nbsp;⇒&nbsp; <strong>56</strong>
-    </p>
+    <div class="example-title">Step-by-Step Stack Trace — Compute (3 + 4) × (10 − 2)</div>
+    <table class="ref" style="margin: 3pt 0 0;">
+      <thead>
+        <tr><th>Step</th><th>Key(s)</th><th>T</th><th>Z</th><th>Y</th><th>X (Active)</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td><span class="key">3</span> <span class="key key-dark">ENTER ↑</span></td><td>0</td><td>0</td><td>3</td><td>3</td><td>3 pushed to Y; lift disabled</td></tr>
+        <tr><td>2</td><td><span class="key">4</span> <span class="key">+</span></td><td>0</td><td>0</td><td>0</td><td><strong>7</strong></td><td>3 + 4 = 7; lift enabled</td></tr>
+        <tr><td>3</td><td><span class="key">1</span> <span class="key">0</span> <span class="key key-dark">ENTER ↑</span></td><td>0</td><td>7</td><td>10</td><td>10</td><td>7 lifted to Z; 10 in Y &amp; X</td></tr>
+        <tr><td>4</td><td><span class="key">2</span> <span class="key">−</span></td><td>0</td><td>0</td><td>7</td><td><strong>8</strong></td><td>10 − 2 = 8; 7 drops to Y</td></tr>
+        <tr><td>5</td><td><span class="key">×</span></td><td>0</td><td>0</td><td>0</td><td><strong>56</strong></td><td>7 × 8 = 56</td></tr>
+      </tbody>
+    </table>
   </div>
+
+  <h2>Stack Manipulation &amp; LASTx</h2>
+  <table class="ref">
+    <thead>
+      <tr><th style="width: 18%;">Key</th><th>Action &amp; Practical Use</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="key">x↔y</span></td><td>Swaps <code>X</code> and <code>Y</code>. Essential before non-commutative ops (<code>−</code>, <code>÷</code>, <code>xʸ</code>, <code>mod</code>).</td></tr>
+      <tr><td><span class="key">R↓</span> / <span class="key key-amber">R↑</span></td><td>Rotates the entire stack down or up cyclically without losing any value.</td></tr>
+      <tr><td><span class="key key-amber">DROP</span></td><td>Discards <code>X</code> and pulls <code>Y → X</code>, <code>Z → Y</code>, <code>T → Z</code>.</td></tr>
+      <tr><td><span class="key">CLx</span> / <span class="key key-amber">AC</span></td><td><code>CLx</code> zeroes only <code>X</code>; <code>2nd + ⌫</code> (<code>AC</code>) clears the entire stack.</td></tr>
+      <tr><td><span class="key key-amber">LASTx</span></td><td>Recalls the <code>X</code> value from <em>before</em> the last operation — ideal for recovering from a wrong operator or reusing an operand (e.g., computing both <code>sin(x)</code> and <code>cos(x)</code>).</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Memory Register (M) &amp; Named Variables (A–Z)</h2>
+  <p>
+    Use <span class="key">STO</span> to store <code>X</code> into the primary memory register <code>M</code>, <span class="key key-amber">RCL</span> to recall <code>M</code> onto the stack, <span class="key key-amber">M+</span> / <span class="key key-amber">M−</span> (above <code>1</code> and <code>2</code>) to accumulate into <code>M</code>, and <span class="key key-amber">MC</span> (above <code>CLx</code>) to clear <code>M</code>. Open the <strong>Variables</strong> icon in the top toolbar to store, inspect, recall, or clear any named variable <code>A–Z</code>.
+  </p>
+
+  <!-- ==================== CHAPTER 3: ALGEBRAIC & EXACT MATH ==================== -->
+  <div class="page-break"></div>
+  <div class="chapter-tag">Chapter 03</div>
+  <h1>Algebraic Mode &amp; 38-Digit Exact Symbolic Math</h1>
 
   <h2>Algebraic Mode (ALG)</h2>
   <p>
-    Tap <span class="key">ALG</span> in the top bar (or set <strong>Default Startup Mode → Algebraic</strong> in Settings) to type full mathematical expressions with parentheses, commas, implicit multiplication, and live formatted preview. Press <span class="key key-dark">=</span> to evaluate. Use <span class="key">ANS</span> to reference the previous answer.
-  </p>
-
-  <div class="example">
-    <div class="example-title">Worked ALG Example — Trig &amp; Factorial</div>
-    <p style="margin: 0;">
-      Type <code>sin(30) + 5!</code> (in <code>DEG</code> mode) and tap <span class="key key-dark">=</span> &nbsp;⇒&nbsp; <code>241/2</code> (or tap <span class="key">S↔D</span> for <strong>120.5</strong>).
-    </p>
-  </div>
-
-  <h2>38-Digit Exact Symbolic Engine (S↔D)</h2>
-  <p>
-    Standard IEEE-754 floating-point calculators suffer from binary rounding artifacts like <code>0.1 + 0.2 = 0.30000000000000004</code>. Coral RPN's <code>CoralMath</code> core uses arbitrary-precision decimal arithmetic (38+ significant digits) paired with an exact symbolic representation:
+    Tap <span class="key">ALG</span> in the top bar (or choose <strong>Settings → Startup Mode → Algebraic</strong>) to type complete mathematical expressions with natural infix notation and live formatted preview.
   </p>
   <ul>
-    <li><strong>Reduced Rationals:</strong> <code>4 ÷ 5</code> stays <code>4/5</code>; <code>1/3 + 1/6</code> simplifies cleanly to <code>1/2</code>.</li>
-    <li><strong>Exact Radicals &amp; Trig:</strong> <code>√8</code> simplifies to <code>2√2</code>; <code>sin(45°)</code> evaluates to <code>√2/2</code>; <code>cos(30°)</code> evaluates to <code>√3/2</code>.</li>
-    <li><strong>π Linear Combinations:</strong> Expressions like <code>3π/2 + 4/5</code> simplify to <code>(15π + 8)/10</code>.</li>
-    <li><strong>Instant <span class="key">S↔D</span> Toggle:</strong> Tap <span class="key">S↔D</span> anytime to switch the display between exact symbolic form and full decimal expansion without losing precision.</li>
+    <li><strong>Parentheses &amp; Commas:</strong> In <code>ALG</code> mode, the mode-adaptive row automatically switches to <span class="key">(</span>, <span class="key">)</span> (with amber <span class="key key-amber">,</span> for 2-argument functions like <code>gcd(48,18)</code>), <span class="key">ANS</span>, <span class="key">π</span>, <span class="key">STO</span>, and <span class="key">S↔D</span>, while the bottom-right key becomes <span class="key key-dark">=</span>.</li>
+    <li><strong>Implicit Multiplication:</strong> Expressions such as <code>2π</code>, <code>3(4+5)</code>, or <code>2sin(30)</code> are parsed automatically.</li>
+    <li><strong>Operator Precedence (highest to lowest):</strong> Parentheses <code>( )</code> → Postfix (<code>!</code>, <code>²</code>) → Exponentiation <code>^</code> (right-associative) → Unary <code>−</code> → Multiplication/Division/Modulo (<code>× ÷ mod</code>) → Addition/Subtraction (<code>+ −</code>).</li>
+    <li><strong>Seamless Handoff:</strong> Switching from <code>ALG</code> to <code>RPN</code> places <code>ANS</code> into <code>X</code>; switching from <code>RPN</code> to <code>ALG</code> carries <code>X</code> into <code>ANS</code>.</li>
   </ul>
+
+  <h2>38-Digit Exact Symbolic Engine (<code>CoralMath</code>)</h2>
+  <p>
+    Ordinary calculators use 64-bit IEEE-754 binary floats, which produce rounding artifacts like <code>0.1 + 0.2 = 0.30000000000000004</code> and lose exact fractions. Coral RPN combines <strong>38+ digit arbitrary-precision decimal arithmetic</strong> with an <strong>exact symbolic engine</strong>:
+  </p>
+
+  <table class="ref">
+    <thead>
+      <tr><th style="width: 24%;">Category</th><th style="width: 34%;">Input Example</th><th>Exact Symbolic Result (<code>S↔D</code> to Decimal)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Decimal Precision</strong></td><td><code>0.1 + 0.2</code></td><td><code>3/10</code> &nbsp;↔&nbsp; <code>0.3</code> (zero binary float error)</td></tr>
+      <tr><td><strong>Reduced Rationals</strong></td><td><code>4/5 + 1/6</code></td><td><code>29/30</code> &nbsp;↔&nbsp; <code>0.966666666666667</code></td></tr>
+      <tr><td><strong>Exact Radicals</strong></td><td><code>√8 + √18</code></td><td><code>5√2</code> &nbsp;↔&nbsp; <code>7.071067811865475</code></td></tr>
+      <tr><td><strong>Exact Special Trig</strong></td><td><code>sin(45°)</code>, <code>cos(30°)</code>, <code>tan(60°)</code></td><td><code>√2/2</code>, <code>√3/2</code>, <code>√3</code> (exact for 0°, 30°, 45°, 60°, 90° &amp; multiples)</td></tr>
+      <tr><td><strong>π Linear Combinations</strong></td><td><code>3π/2 + 4/5</code></td><td><code>(15π + 8)/10</code> &nbsp;↔&nbsp; <code>5.51238898038469</code></td></tr>
+      <tr><td><strong>Large Factorials</strong></td><td><code>30!</code></td><td>Exact full integer <code>265252859812191058636308480000000</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Number Display Formats &amp; SI Prefixes</h2>
+  <p>
+    Tap the format chip on the LCD (or configure in Settings) to switch between four engineering display modes:
+  </p>
+  <table class="ref">
+    <thead>
+      <tr><th style="width: 14%;">Mode</th><th style="width: 46%;">Behavior</th><th>Example (<code>12345.678</code>)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="key">NORM</span></td><td>Standard notation; auto-switches to scientific for very large/small values.</td><td><code>12,345.678</code></td></tr>
+      <tr><td><span class="key">FIX</span></td><td>Fixed number of decimal places (0–12, configurable in Settings).</td><td><code>12,345.68</code> (FIX 2)</td></tr>
+      <tr><td><span class="key">SCI</span></td><td>Scientific notation with 1 digit before the decimal point.</td><td><code>1.2346 × 10⁴</code></td></tr>
+      <tr><td><span class="key">ENG</span></td><td>Engineering notation with exponents forced to multiples of 3; optional <strong>SI Prefixes</strong> (<code>G, M, k, m, µ, n, p</code>).</td><td><code>12.346 × 10³</code> or <code>12.346 k</code></td></tr>
+    </tbody>
+  </table>
 
   <!-- ==================== CHAPTER 4: COMPLETE KEYPAD REFERENCE ==================== -->
   <div class="page-break"></div>
   <div class="chapter-tag">Chapter 04</div>
-  <h1>Complete Keypad Reference</h1>
+  <h1>Complete Keypad &amp; Operand Reference</h1>
   <p>
-    Every key on Coral RPN's hardware deck carries both a primary function and an amber secondary (<span class="key key-amber">2nd</span> / press-and-hold) function.
+    Every key on Coral RPN's hardware deck provides a primary function and an amber secondary (<span class="key key-amber">2nd</span> or press-and-hold) function. For 2-argument RPN functions, <code>Y</code> is always the first operand and <code>X</code> is the second.
   </p>
 
   <h2>Scientific &amp; Mode Rows (Top 4 Rows)</h2>
@@ -564,28 +521,29 @@
       <tr><th style="width: 14%;">Primary</th><th style="width: 36%;">Primary Function</th><th style="width: 14%;">2nd (Amber)</th><th style="width: 36%;">Secondary Function</th></tr>
     </thead>
     <tbody>
-      <tr><td><span class="key">GCD</span></td><td>Greatest common divisor of Y and X</td><td><span class="key key-amber">LCM</span></td><td>Least common multiple of Y and X</td></tr>
+      <tr><td><span class="key">GCD</span></td><td>Greatest common divisor gcd(Y, X)</td><td><span class="key key-amber">LCM</span></td><td>Least common multiple lcm(Y, X)</td></tr>
       <tr><td><span class="key">HYP</span></td><td>Hypotenuse √(Y² + X²)</td><td><span class="key key-amber">Δ%</span></td><td>Percent change from Y to X: 100·(X−Y)/Y</td></tr>
-      <tr><td><span class="key">FIB</span></td><td>nth Fibonacci number F(X)</td><td><span class="key key-amber">P≥x</span></td><td>Smallest prime number ≥ X</td></tr>
-      <tr><td><span class="key">FLR</span></td><td>Floor ⌊X⌋ (round toward −∞)</td><td><span class="key key-amber">CEIL</span></td><td>Ceiling ⌈X⌉ (round toward +∞)</td></tr>
-      <tr><td><span class="key">FP</span></td><td>Fractional part of X</td><td><span class="key key-amber">IP</span></td><td>Integer part of X (truncated toward 0)</td></tr>
-      <tr><td><span class="key">RND</span></td><td>Round X to nearest integer</td><td><span class="key key-amber">RAN</span></td><td>Uniform pseudo-random number in [0, 1)</td></tr>
+      <tr><td><span class="key">FIB</span></td><td>nth Fibonacci number F(X)</td><td><span class="key key-amber">P≥x</span></td><td>Smallest prime integer ≥ X</td></tr>
+      <tr><td><span class="key">FLR</span></td><td>Floor ⌊X⌋ (toward −∞)</td><td><span class="key key-amber">CEIL</span></td><td>Ceiling ⌈X⌉ (toward +∞)</td></tr>
+      <tr><td><span class="key">FP</span></td><td>Fractional part of X</td><td><span class="key key-amber">IP</span></td><td>Integer part of X (toward 0)</td></tr>
+      <tr><td><span class="key">RND</span></td><td>Round X to nearest integer</td><td><span class="key key-amber">RAN</span></td><td>Uniform random value in [0, 1)</td></tr>
       <tr><td><span class="key">sinh</span> / <span class="key">cosh</span> / <span class="key">tanh</span></td><td>Hyperbolic trig functions</td><td><span class="key key-amber">sinh⁻¹</span> / <span class="key key-amber">cosh⁻¹</span> / <span class="key key-amber">tanh⁻¹</span></td><td>Inverse hyperbolic trig functions</td></tr>
-      <tr><td><span class="key">sin</span> / <span class="key">cos</span> / <span class="key">tan</span></td><td>Trigonometric functions (uses DEG/RAD/GRAD)</td><td><span class="key key-amber">sin⁻¹</span> / <span class="key key-amber">cos⁻¹</span> / <span class="key key-amber">tan⁻¹</span></td><td>Inverse trig functions</td></tr>
-      <tr><td><span class="key key-amber">2nd</span></td><td>Arm amber secondary functions</td><td><span class="key key-amber">AI</span></td><td>Open Coral AI Assistant (long-press or double-tap)</td></tr>
+      <tr><td><span class="key">sin</span> / <span class="key">cos</span> / <span class="key">tan</span></td><td>Trig functions (DEG/RAD/GRAD)</td><td><span class="key key-amber">sin⁻¹</span> / <span class="key key-amber">cos⁻¹</span> / <span class="key key-amber">tan⁻¹</span></td><td>Inverse trig functions</td></tr>
+      <tr><td><span class="key key-amber">2nd</span></td><td>Arm amber secondary legends</td><td><span class="key key-amber">AI</span></td><td>Open Coral AI Assistant (long-press / double-tap)</td></tr>
       <tr><td><span class="key">ln</span></td><td>Natural logarithm logₑ(X)</td><td><span class="key key-amber">eˣ</span></td><td>Natural exponential eˣ</td></tr>
       <tr><td><span class="key">log</span></td><td>Common logarithm log₁₀(X)</td><td><span class="key key-amber">10ˣ</span></td><td>Base-10 exponential 10ˣ</td></tr>
       <tr><td><span class="key">x²</span></td><td>Square X²</td><td><span class="key key-amber">√x</span></td><td>Square root √X (exact radicals when possible)</td></tr>
-      <tr><td><span class="key">xʸ</span></td><td>Power Yˣ</td><td><span class="key key-amber">ʸ√x</span></td><td>Yth root of X (or X^(1/Y))</td></tr>
-      <tr><td><span class="key">1/x</span></td><td>Reciprocal 1 ÷ X</td><td><span class="key key-amber">x!</span></td><td>Factorial X! (and Gamma extension)</td></tr>
-      <tr><td><span class="key key-dark">ENTER ↑</span></td><td>Push X onto RPN stack (or <code>( )</code> in ALG)</td><td><span class="key key-amber">LASTx</span></td><td>Recall previous X operand onto stack</td></tr>
-      <tr><td><span class="key">x↔y</span></td><td>Swap X and Y registers (<code>ANS</code> in ALG)</td><td><span class="key key-amber">R↑</span></td><td>Roll stack up (<code>AC</code> in ALG)</td></tr>
+      <tr><td><span class="key">xʸ</span></td><td>Power Yˣ</td><td><span class="key key-amber">ʸ√x</span></td><td>Xth root of Y: Y^(1/X)</td></tr>
+      <tr><td><span class="key">1/x</span></td><td>Reciprocal 1 ÷ X</td><td><span class="key key-amber">x!</span></td><td>Factorial X! (Gamma extension for non-integers)</td></tr>
+      <tr><td><span class="key key-dark">ENTER ↑</span></td><td>Push X onto RPN stack (<code>( )</code> in ALG)</td><td><span class="key key-amber">LASTx</span></td><td>Recall previous X operand onto stack</td></tr>
+      <tr><td><span class="key">x↔y</span></td><td>Swap X and Y (<code>ANS</code> in ALG)</td><td><span class="key key-amber">R↑</span></td><td>Roll stack up (<code>AC</code> in ALG)</td></tr>
       <tr><td><span class="key">R↓</span></td><td>Roll stack down</td><td><span class="key key-amber">DROP</span></td><td>Drop X register</td></tr>
       <tr><td><span class="key">π</span></td><td>Exact constant π</td><td><span class="key key-amber">e</span></td><td>Euler's number e</td></tr>
-      <tr><td><span class="key">STO</span></td><td>Store X into memory register M</td><td><span class="key key-amber">RCL</span></td><td>Recall memory register M into X</td></tr>
+      <tr><td><span class="key">STO</span></td><td>Store X into memory M</td><td><span class="key key-amber">RCL</span></td><td>Recall memory M into X</td></tr>
     </tbody>
   </table>
 
+  <div class="page-break"></div>
   <h2>Numeric &amp; Operator Grid (Bottom 4 Rows)</h2>
   <table class="ref">
     <thead>
@@ -593,164 +551,320 @@
     </thead>
     <tbody>
       <tr><td><span class="key">7</span> / <span class="key">8</span> / <span class="key">9</span></td><td>Digits 7, 8, 9</td><td><span class="key key-amber">x³</span> / <span class="key key-amber">∛x</span> / <span class="key key-amber">log₂</span></td><td>Cube, cube root, base-2 logarithm</td></tr>
-      <tr><td><span class="key">÷</span> / <span class="key">⌫</span></td><td>Divide / Backspace</td><td><span class="key key-amber">2ˣ</span> / <span class="key key-amber">AC</span></td><td>Power of 2 / Clear entire stack or expression</td></tr>
-      <tr><td><span class="key">4</span> / <span class="key">5</span> / <span class="key">6</span></td><td>Digits 4, 5, 6</td><td><span class="key key-amber">nPr</span> / <span class="key key-amber">nCr</span> / <span class="key key-amber">mod</span></td><td>Permutations, combinations, modulo (Y mod X)</td></tr>
-      <tr><td><span class="key">×</span> / <span class="key">CLx</span></td><td>Multiply / Clear X (<code>C</code> in ALG)</td><td><span class="key key-amber">i</span> / <span class="key key-amber">MC</span></td><td>Imaginary unit <em>i</em> / Clear memory register M</td></tr>
-      <tr><td><span class="key">1</span> / <span class="key">2</span> / <span class="key">3</span></td><td>Digits 1, 2, 3</td><td><span class="key key-amber">M+</span> / <span class="key key-amber">M−</span> / <span class="key key-amber">R↔P</span></td><td>Add/subtract X to Memory M; toggle Rect↔Polar</td></tr>
-      <tr><td><span class="key">−</span> / <span class="key">EE</span></td><td>Subtract / Scientific exponent (×10ⁿ)</td><td><span class="key key-amber">HEX</span> / <span class="key key-amber">%</span></td><td>Switch to Hexadecimal / Percentage</td></tr>
-      <tr><td><span class="key">±</span> / <span class="key">0</span> / <span class="key">.</span></td><td>Change sign / Digit 0 / Decimal point</td><td><span class="key key-amber">|x|</span> / <span class="key key-amber">MAT</span> / <span class="key key-amber">UNIT</span></td><td>Absolute value / Open Matrix / Open Units</td></tr>
-      <tr><td><span class="key">+</span> / <span class="key">S↔D</span> (<span class="key">=</span>)</td><td>Add / Toggle Exact↔Decimal (<code>=</code> in ALG)</td><td><span class="key key-amber">STAT</span> / <span class="key key-amber">φ</span> (<span class="key key-amber">ANS</span>)</td><td>Open Statistics / Golden ratio φ (<code>ANS</code> in ALG)</td></tr>
+      <tr><td><span class="key">÷</span> / <span class="key">⌫</span></td><td>Divide (Y ÷ X) / Backspace</td><td><span class="key key-amber">2ˣ</span> / <span class="key key-amber">AC</span></td><td>Power of 2 / Clear entire stack or expression</td></tr>
+      <tr><td><span class="key">4</span> / <span class="key">5</span> / <span class="key">6</span></td><td>Digits 4, 5, 6</td><td><span class="key key-amber">nPr</span> / <span class="key key-amber">nCr</span> / <span class="key key-amber">mod</span></td><td>Permutations P(Y,X), combinations C(Y,X), Y mod X</td></tr>
+      <tr><td><span class="key">×</span> / <span class="key">CLx</span></td><td>Multiply / Clear X (<code>C</code> in ALG)</td><td><span class="key key-amber">i</span> / <span class="key key-amber">MC</span></td><td>Imaginary unit <em>i</em> / Clear memory M</td></tr>
+      <tr><td><span class="key">1</span> / <span class="key">2</span> / <span class="key">3</span></td><td>Digits 1, 2, 3</td><td><span class="key key-amber">M+</span> / <span class="key key-amber">M−</span> / <span class="key key-amber">R↔P</span></td><td>M ← M ± X; toggle Complex Rectangular ↔ Polar</td></tr>
+      <tr><td><span class="key">−</span> / <span class="key">EE</span></td><td>Subtract (Y − X) / Exponent (×10ⁿ)</td><td><span class="key key-amber">HEX</span> / <span class="key key-amber">%</span></td><td>Switch to Hexadecimal / Percentage (X% of Y in RPN)</td></tr>
+      <tr><td><span class="key">±</span> / <span class="key">0</span> / <span class="key">.</span></td><td>Change sign / Digit 0 / Decimal</td><td><span class="key key-amber">|x|</span> / <span class="key key-amber">MAT</span> / <span class="key key-amber">UNIT</span></td><td>Absolute value (or complex modulus) / Matrix / Units</td></tr>
+      <tr><td><span class="key">+</span> / <span class="key">S↔D</span> (<span class="key">=</span>)</td><td>Add / Exact↔Decimal (<code>=</code> in ALG)</td><td><span class="key key-amber">STAT</span> / <span class="key key-amber">φ</span> (<span class="key key-amber">ANS</span>)</td><td>Statistics / Golden ratio φ (<code>ANS</code> in ALG)</td></tr>
     </tbody>
   </table>
 
-  <!-- ==================== CHAPTER 5: BASE-N & COMPLEX ==================== -->
+  <h2>Quick Reference: Two-Argument RPN Operand Order</h2>
+  <p>When using binary functions in RPN, always enter <code>Y</code> first, press <span class="key key-dark">ENTER ↑</span>, enter <code>X</code>, then tap the function:</p>
+  <table class="ref">
+    <thead>
+      <tr><th style="width: 18%;">Function</th><th style="width: 34%;">Formula (Y, X)</th><th>Worked Example</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="key">xʸ</span> / <span class="key key-amber">ʸ√x</span></td><td><code>Y^X</code> &nbsp;/&nbsp; <code>Y^(1/X)</code></td><td><code>27 ENTER 3 2nd xʸ</code> ⇒ <strong>3</strong> (cube root of 27)</td></tr>
+      <tr><td><span class="key key-amber">nCr</span> / <span class="key key-amber">nPr</span></td><td><code>Y! / (X!(Y−X)!)</code> &nbsp;/&nbsp; <code>Y! / (Y−X)!</code></td><td><code>52 ENTER 5 2nd 5</code> ⇒ <strong>2,598,960</strong> poker hands</td></tr>
+      <tr><td><span class="key key-amber">mod</span></td><td>Remainder of <code>Y ÷ X</code></td><td><code>17 ENTER 5 2nd 6</code> ⇒ <strong>2</strong></td></tr>
+      <tr><td><span class="key key-amber">%</span> / <span class="key key-amber">Δ%</span></td><td><code>Y × X / 100</code> (keeps Y) / <code>100(X−Y)/Y</code></td><td><code>250 ENTER 15 2nd EE</code> ⇒ <strong>37.5</strong> (then <code>+</code> ⇒ <strong>287.5</strong>)</td></tr>
+      <tr><td><span class="key">GCD</span> / <span class="key key-amber">LCM</span></td><td><code>gcd(Y, X)</code> / <code>lcm(Y, X)</code></td><td><code>48 ENTER 18 GCD</code> ⇒ <strong>6</strong></td></tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== CHAPTER 5: COMPLEX NUMBERS (DEDICATED + SCREENSHOT) ==================== -->
   <div class="page-break"></div>
   <div class="chapter-tag">Chapter 05</div>
-  <h1>Programmer Base-N &amp; Complex Numbers</h1>
+  <h1>Complex Numbers (CPLX)</h1>
 
   <div class="split">
     <div class="split-text">
-      <h2>Programmer Base-N Mode (<span class="key">BASE</span>)</h2>
       <p>
-        Tap <span class="key">BASE</span> in the soft-menu bar (or tap the <span class="key">DEC</span> chip on the LCD) to activate Programmer Base-N softkeys without shifting the main keypad.
+        Coral RPN supports full complex arithmetic natively on the stack and in Algebraic expressions — no special "complex-only" mode required. Tap <span class="key">CPLX</span> in the soft-menu bar to reveal all 6 complex softkeys across the permanent softkey row (tap <span class="key">CPLX</span> again to return to <code>SCI</code>).
       </p>
+
+      <h2>Entering Complex Numbers</h2>
       <ul>
-        <li><strong>Bases:</strong> <span class="key">DEC</span>, <span class="key">HEX</span>, <span class="key">OCT</span>, and <span class="key">BIN</span>. When <code>HEX</code> is active, digits <span class="key">A</span>–<span class="key">F</span> appear automatically in the 6-softkey row (even if you return to <code>SCI</code>).</li>
-        <li><strong>Word Size &amp; Signedness:</strong> Scroll the <code>BASE</code> softkey row right (look for the <code>›</code> cue) to cycle <span class="key">64b</span> / <span class="key">32b</span> / <span class="key">16b</span> / <span class="key">8b</span> and toggle <span class="key">SGN</span> (two's complement) vs. <span class="key">UNS</span> (unsigned).</li>
-        <li><strong>Bitwise Operators:</strong> <span class="key">AND</span>, <span class="key">OR</span>, <span class="key">XOR</span>, <span class="key">NOT</span>, <span class="key">&lt;&lt;</span> (left shift), and <span class="key">&gt;&gt;</span> (right shift).</li>
-        <li><strong>Non-Integer Protection:</strong> Attempting to convert a fractional or complex value to <code>HEX/OCT/BIN</code> displays a clear error banner without corrupting your <code>X</code> register.</li>
+        <li><strong>In RPN:</strong> Build <code>a + bi</code> naturally using the <span class="key">i</span> softkey (or <span class="key key-amber">2nd</span> + <span class="key">×</span>). Example for <code>3 + 4i</code>:<br />
+        <span class="key">3</span> <span class="key key-dark">ENTER ↑</span> <span class="key">4</span> <span class="key key-dark">ENTER ↑</span> <span class="key">i</span> <span class="key">×</span> <span class="key">+</span> ⇒ <code>3 + 4i</code>.</li>
+        <li><strong>In Algebraic:</strong> Type <code>3 + 4i</code> or <code>(3 + 4i)*(1 - 2i)</code> directly and press <span class="key key-dark">=</span> ⇒ <code>11 − 2i</code>.</li>
+        <li><strong>Automatic Complex Promotion:</strong> Taking <span class="key key-amber">√x</span> of a negative real number (e.g., <code>−9</code> → <span class="key key-amber">√x</span>) automatically produces <code>3i</code> instead of a domain error.</li>
+      </ul>
+
+      <h2>Supported Complex Functions</h2>
+      <p>
+        All standard arithmetic (<code>+ − × ÷ 1/x ±</code>) and scientific functions (<code>x²</code>, <code>√x</code>, <code>xʸ</code>, <code>eˣ</code>, <code>ln</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>sinh</code>, <code>cosh</code>, <code>tanh</code>, and <code>|x|</code> for modulus <em>r</em>) work seamlessly on complex values.
+      </p>
+    </div>
+    <div class="split-img">
+      <img class="phone-shot" src="../Website/assets/screen-cplx.png" alt="Complex Numbers CPLX Mode" />
+      <div class="img-caption">CPLX mode showing rectangular (1−2i, 3+4i) and polar (5∠53.13°) complex numbers with the 6-softkey row.</div>
+    </div>
+  </div>
+
+  <h2>CPLX Softkey Reference</h2>
+  <table class="ref">
+    <thead>
+      <tr><th style="width: 14%;">Softkey</th><th style="width: 34%;">Operation</th><th>Behavior &amp; Example (with <code>X = 3 + 4i</code> in <code>DEG</code>)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="key">i</span></td><td>Imaginary unit √(−1)</td><td>Pushes <code>i</code> onto the stack (also via <span class="key key-amber">2nd</span> + <span class="key">×</span>).</td></tr>
+      <tr><td><span class="key">conj</span></td><td>Complex conjugate z̄</td><td>Negates imaginary component: <code>3 + 4i</code> → <code>3 − 4i</code>.</td></tr>
+      <tr><td><span class="key">Re</span></td><td>Real part Re(z)</td><td>Extracts the real component: <code>3 + 4i</code> → <code>3</code>.</td></tr>
+      <tr><td><span class="key">Im</span></td><td>Imaginary part Im(z)</td><td>Extracts the imaginary coefficient: <code>3 + 4i</code> → <code>4</code>.</td></tr>
+      <tr><td><span class="key">arg</span></td><td>Phase angle arg(z)</td><td>Principal argument in active angle unit (<code>DEG/RAD/GRAD</code>): <code>3 + 4i</code> → <code>53.1301°</code>.</td></tr>
+      <tr><td><span class="key">R↔P</span></td><td>Rectangular ↔ Polar form</td><td>Toggles <code>a + bi</code> ↔ <code>r ∠ θ</code>: <code>3 + 4i</code> ↔ <code>5 ∠ 53.1301023542°</code> (also <span class="key key-amber">2nd</span> + <span class="key">3</span>).</td></tr>
+    </tbody>
+  </table>
+
+  <div class="two-col">
+    <div class="example">
+      <div class="example-title">Example 1 — AC Impedance Magnitude &amp; Phase</div>
+      <p style="margin: 0;">
+        For a series RL circuit with <code>R = 3 Ω</code> and <code>X_L = 4 Ω</code>, enter <code>3 + 4i</code> and tap <span class="key">R↔P</span> ⇒ <strong>5 ∠ 53.13° Ω</strong> (magnitude 5 Ω, phase +53.13°). Tap <span class="key">1/x</span> to get admittance <code>Y</code> directly!
+      </p>
+    </div>
+    <div class="example">
+      <div class="example-title">Example 2 — Euler's Identity e^(iπ) + 1</div>
+      <p style="margin: 0;">
+        In <code>RAD</code> mode (RPN): <span class="key">i</span> <span class="key">π</span> <span class="key">×</span> <span class="key key-amber">eˣ</span> <em>(X = −1)</em> → <span class="key">1</span> <span class="key">+</span> ⇒ <strong>0</strong>.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== CHAPTER 6: PROGRAMMER BASE-N (DEDICATED) ==================== -->
+  <div class="page-break"></div>
+  <div class="chapter-tag">Chapter 06</div>
+  <h1>Programmer Base-N (BASE)</h1>
+
+  <div class="split">
+    <div class="split-text">
+      <p>
+        Tap <span class="key">BASE</span> in the soft-menu bar (or tap the <span class="key">DEC</span> annunciator on the LCD) for integer base conversion, word-size masking, two's-complement arithmetic, and bitwise logic.
+      </p>
+
+      <h2>Radix Modes &amp; Hex Softkeys</h2>
+      <ul>
+        <li><strong>Four Bases:</strong> <span class="key">DEC</span> (base 10), <span class="key">HEX</span> (base 16, prefixed <code>0x</code>), <span class="key">OCT</span> (base 8, prefixed <code>0o</code>), and <span class="key">BIN</span> (base 2, prefixed <code>0b</code>).</li>
+        <li><strong>Automatic <code>A–F</code> Row:</strong> Whenever <code>HEX</code> is active, hex digits <span class="key">A</span>–<span class="key">F</span> automatically appear in the 6-softkey row — even if you switch back to <code>SCI</code>.</li>
+        <li><strong>Horizontal Scroll:</strong> In <code>BASE</code> mode, scroll the softkey row right (indicated by the <code>›</code> chevron) to access word size, signedness, and all bitwise operators.</li>
+        <li><strong>Non-Integer Protection:</strong> Trying to convert a fractional, irrational, or complex number to <code>HEX/OCT/BIN</code> displays a clear error banner without corrupting your <code>X</code> register or <code>ANS</code>.</li>
       </ul>
     </div>
     <div class="split-img">
       <img class="phone-shot" src="../Website/assets/screen-base-hex.png" alt="Base-N Hex Mode" />
-      <div class="img-caption">HEX mode with live Base-N annunciator and A–F / bitwise softkey row.</div>
+      <div class="img-caption">HEX mode with live Base-N annunciator and scrollable A–F / bitwise softkey row.</div>
     </div>
   </div>
 
-  <div class="example">
-    <div class="example-title">Worked Base-N Example — Bitwise Mask in Hex</div>
-    <p style="margin: 0;">
-      Switch to <span class="key">BASE</span> → <span class="key">HEX</span>. Enter <code>FF</code>, tap <span class="key key-dark">ENTER ↑</span>, enter <code>0F</code>, scroll softkeys and tap <span class="key">AND</span> &nbsp;⇒&nbsp; <strong>0xF</strong> (tap <span class="key">DEC</span> to view as <strong>15</strong>).
-    </p>
-  </div>
-
-  <h2>Complex Numbers (<span class="key">CPLX</span>)</h2>
+  <h2>Word Size (<code>64b–8b</code>) &amp; Signedness (<code>SGN</code> / <code>UNS</code>)</h2>
   <p>
-    Tap <span class="key">CPLX</span> in the soft-menu bar to populate the 6-softkey row with dedicated complex functions (tap <span class="key">CPLX</span> again to toggle back to <code>SCI</code>):
+    Tap the word-size softkey to cycle <strong>64-bit → 32-bit → 16-bit → 8-bit</strong>, and tap <span class="key">SGN</span> / <span class="key">UNS</span> to toggle two's-complement signed vs. unsigned wrapping:
   </p>
+  <ul>
+    <li>In <strong>8-bit Signed (<code>8b</code> + <code>SGN</code>)</strong>: values wrap to <code>−128 … +127</code>; <code>−1</code> displays in <code>HEX</code> as <code>0xFF</code> and in <code>BIN</code> as <code>0b11111111</code>.</li>
+    <li>In <strong>8-bit Unsigned (<code>8b</code> + <code>UNS</code>)</strong>: values wrap to <code>0 … 255</code>; <code>0xFF + 1</code> wraps cleanly to <code>0x0</code>.</li>
+  </ul>
+
+  <h2>Bitwise Operator Reference</h2>
   <table class="ref">
     <thead>
-      <tr><th style="width: 16%;">Softkey</th><th>Description</th></tr>
+      <tr><th style="width: 14%;">Softkey</th><th style="width: 28%;">Operation</th><th>Description &amp; Example (HEX)</th></tr>
     </thead>
     <tbody>
-      <tr><td><span class="key">i</span></td><td>Imaginary unit √(−1). Example in RPN: <code>3</code> <code>ENTER</code> <code>4</code> <code>ENTER</code> <code>i</code> <code>×</code> <code>+</code> gives <code>3 + 4i</code>.</td></tr>
-      <tr><td><span class="key">conj</span></td><td>Complex conjugate: <code>a + bi → a − bi</code>.</td></tr>
-      <tr><td><span class="key">Re</span> / <span class="key">Im</span></td><td>Extracts the real part <code>a</code> or imaginary part <code>b</code>.</td></tr>
-      <tr><td><span class="key">arg</span></td><td>Principal phase angle θ (respects <code>DEG</code> / <code>RAD</code> / <code>GRAD</code>).</td></tr>
-      <tr><td><span class="key">R↔P</span></td><td>Toggles display between Rectangular (<code>a + bi</code>) and Polar (<code>r ∠ θ</code>). Also available via <span class="key key-amber">2nd</span> + <span class="key">3</span>.</td></tr>
+      <tr><td><span class="key">AND</span></td><td>Bitwise AND (<code>Y &amp; X</code>)</td><td>Masks bits: <code>0xFF ENTER 0x0F AND</code> ⇒ <code>0xF</code>.</td></tr>
+      <tr><td><span class="key">OR</span></td><td>Bitwise OR (<code>Y | X</code>)</td><td>Sets bits: <code>0xA0 ENTER 0x05 OR</code> ⇒ <code>0xA5</code>.</td></tr>
+      <tr><td><span class="key">XOR</span></td><td>Bitwise Exclusive-OR (<code>Y ^ X</code>)</td><td>Toggles bits: <code>0xFF ENTER 0x0F XOR</code> ⇒ <code>0xF0</code>.</td></tr>
+      <tr><td><span class="key">NOT</span></td><td>Bitwise Complement (<code>~X</code>)</td><td>Inverts all bits within active word size: <code>0x0F NOT</code> (8b) ⇒ <code>0xF0</code>.</td></tr>
+      <tr><td><span class="key">&lt;&lt;</span> / <span class="key">&gt;&gt;</span></td><td>Bit Shift Left / Right</td><td>Shifts <code>Y</code> by <code>X</code> bits: <code>1 ENTER 8 &lt;&lt;</code> ⇒ <code>256</code> (<code>0x100</code>).</td></tr>
     </tbody>
   </table>
 
-  <!-- ==================== CHAPTER 6: GRAPHING & CALCULUS ==================== -->
+  <!-- ==================== CHAPTER 7: GRAPHING & CALCULUS ==================== -->
   <div class="page-break"></div>
-  <div class="chapter-tag">Chapter 06</div>
+  <div class="chapter-tag">Chapter 07</div>
   <h1>2D Graphing &amp; Numerical Calculus Solver</h1>
 
   <div class="split">
     <div class="split-text">
       <h2>Multi-Curve 2D Plotter (<span class="key">GRAPH</span>)</h2>
       <p>
-        Open <span class="key">GRAPH</span> from the soft-menu bar to plot one or more <code>y = f(x)</code> functions simultaneously on an interactive coordinate plane.
+        Open <span class="key">GRAPH</span> from the soft-menu bar to visualize multiple <code>y = f(x)</code> curves simultaneously on an interactive coordinate canvas.
       </p>
       <ul>
-        <li><strong>Clean Start &amp; Examples:</strong> Starts with a single blank <code>f₁(x) =</code> slot so you can type immediately, or tap <strong>Examples</strong> in the toolbar to load preset trig, polynomial, or Gaussian curves.</li>
-        <li><strong>Syntax:</strong> Supports standard functions including <code>sin(x)</code>, <code>cos(x)</code>, <code>exp(-x^2)</code>, <code>ln(x)</code>, <code>sqrt(x)</code>, <code>abs(x)</code>, and powers like <code>0.25*x^2 - 1</code>.</li>
-        <li><strong>Pan, Zoom &amp; Trace:</strong> Drag the canvas to pan, use the zoom controls to adjust axis bounds, and tap or scrub along any curve to read exact <code>(x, y)</code> coordinates.</li>
+        <li><strong>Clean Start &amp; Examples:</strong> Opens with a clean single <code>f₁(x) =</code> input slot ready to type, or tap <strong>Examples</strong> to load preset trig, parabolic, or Gaussian curves.</li>
+        <li><strong>Multiple Curves:</strong> Tap <strong>Add Function</strong> to plot additional color-coded curves and toggle any curve on/off with its switch.</li>
+        <li><strong>Pan, Zoom &amp; Trace:</strong> Drag the plot area to pan, use the zoom-in/zoom-out/reset buttons to adjust bounds, and tap or drag along any curve to inspect exact <code>(x, y)</code> coordinates.</li>
       </ul>
 
-      <h2>Numerical Calculus Solver</h2>
-      <p>Switch to the <strong>Numerical Solver</strong> tab inside <code>GRAPH</code> to evaluate calculus problems and push the answer straight back to your calculator stack:</p>
-      <ul>
-        <li><strong>Root Finder:</strong> Solves <code>f(x) = 0</code> on a bracketed interval <code>[a, b]</code>.</li>
-        <li><strong>Derivative:</strong> Computes numerical <code>f'(x₀)</code> at any point <code>x₀</code>.</li>
-        <li><strong>Definite Integral:</strong> Evaluates <code>∫ₐᵇ f(x) dx</code> with adaptive Simpson integration.</li>
-      </ul>
+      <h2>Supported Function Syntax</h2>
+      <p>
+        Use variable <code>x</code> with constants <code>pi</code>, <code>e</code>, operators <code>+ − * / ^</code>, and functions:
+        <code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code>, <code>asin(x)</code>, <code>acos(x)</code>, <code>atan(x)</code>, <code>sinh(x)</code>, <code>cosh(x)</code>, <code>tanh(x)</code>, <code>ln(x)</code>, <code>log(x)</code>, <code>exp(x)</code>, <code>sqrt(x)</code>, <code>abs(x)</code>, <code>floor(x)</code>, <code>ceil(x)</code>.
+      </p>
     </div>
     <div class="split-img">
       <img class="phone-shot" src="../Website/assets/screen-graph.png" alt="2D Graphing Workspace" />
-      <div class="img-caption">Multi-curve plotting with interactive pan, zoom, and coordinate trace.</div>
+      <div class="img-caption">Multi-curve plotting with independent toggles, pan, zoom, and trace.</div>
     </div>
   </div>
 
-  <!-- ==================== CHAPTER 7: MATRICES, STATS & UNITS ==================== -->
+  <h2>Numerical Calculus Solver</h2>
+  <p>
+    Switch to the <strong>Numerical Solver</strong> tab inside <code>GRAPH</code> to solve equations and calculus problems numerically, then tap <strong>Push to X</strong> to return the result to your main calculator stack:
+  </p>
+  <table class="ref">
+    <thead>
+      <tr><th style="width: 22%;">Tool</th><th style="width: 34%;">Inputs</th><th>Worked Example &amp; Result</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Root Finder</strong> (<code>f(x) = 0</code>)</td><td>Expression <code>f(x)</code> and bracket <code>[a, b]</code></td><td><code>x^3 - 2*x - 5</code> on <code>[2, 3]</code> ⇒ <strong>2.0945514815</strong></td></tr>
+      <tr><td><strong>Derivative</strong> (<code>f'(x₀)</code>)</td><td>Expression <code>f(x)</code> and point <code>x₀</code></td><td><code>sin(x)</code> at <code>x₀ = pi/3</code> (RAD) ⇒ <strong>0.5</strong> (<code>cos(π/3)</code>)</td></tr>
+      <tr><td><strong>Definite Integral</strong> (<code>∫ₐᵇ f(x) dx</code>)</td><td>Expression <code>f(x)</code> and limits <code>a, b</code></td><td><code>sin(x)</code> on <code>[0, pi]</code> (RAD) ⇒ <strong>2.0</strong> (adaptive Simpson)</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== CHAPTER 8: MATRICES ==================== -->
   <div class="page-break"></div>
-  <div class="chapter-tag">Chapter 07</div>
-  <h1>Matrices, Statistics &amp; Units</h1>
+  <div class="chapter-tag">Chapter 08</div>
+  <h1>Linear Algebra &amp; Matrices (MAT)</h1>
 
   <div class="split">
     <div class="split-text">
-      <h2>Linear Algebra &amp; Matrices (<span class="key">MAT</span>)</h2>
       <p>
-        Edit two independent 2D matrices <strong>A</strong> and <strong>B</strong> (up to 6×6) and perform exact/high-precision linear algebra:
+        Open <span class="key">MAT</span> from the soft-menu bar (or <span class="key key-amber">2nd</span> + <span class="key">0</span>) to edit two independent matrices <strong>A</strong> and <strong>B</strong> (from 1×1 up to 6×6) and perform high-precision linear algebra and vector operations.
       </p>
+
+      <h2>Editing Matrices A &amp; B</h2>
       <ul>
-        <li><strong>Unary Operations on A:</strong> Determinant <code>det(A)</code>, Inverse <code>A⁻¹</code>, Row-Reduced Echelon Form <code>RREF(A)</code>, and Transpose <code>Aᵀ</code>.</li>
-        <li><strong>Binary Operations:</strong> <code>A + B</code>, <code>A − B</code>, matrix product <code>A × B</code>, and linear system solver <code>Solve A·x = b</code> (uses column 1 of B as the right-hand vector <code>b</code>).</li>
-        <li><strong>Push Result to Stack:</strong> Sends any scalar determinant or resulting matrix directly into your RPN <code>X</code> register or Algebraic <code>ANS</code>.</li>
+        <li>Switch between <strong>Matrix A</strong> and <strong>Matrix B</strong> using the segmented control at the top.</li>
+        <li>Adjust <strong>Rows</strong> and <strong>Cols</strong> (1–6) with the <code>− / +</code> steppers; existing cell values are preserved when resizing.</li>
+        <li>Tap any cell to type a number or decimal, then choose an operation below. Tap <strong>Push Result to Stack</strong> to send any scalar or matrix straight to <code>X</code> / <code>ANS</code>.</li>
       </ul>
     </div>
     <div class="split-img">
       <img class="phone-shot" src="../Website/assets/screen-matrix.png" alt="Matrix Workspace" />
-      <div class="img-caption">Matrix A/B editor with det, inverse, RREF, transpose, and linear solver.</div>
+      <div class="img-caption">Matrix A &amp; B editor with unary, binary, linear-system, and vector operations.</div>
     </div>
   </div>
 
+  <h2>Complete Matrix &amp; Vector Operations</h2>
+  <table class="ref">
+    <thead>
+      <tr><th style="width: 18%;">Button</th><th style="width: 30%;">Requirement</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="key">det(A)</span> / <span class="key">tr(A)</span></td><td>Square matrix A (<code>n × n</code>)</td><td>Determinant and trace (sum of main diagonal).</td></tr>
+      <tr><td><span class="key">A⁻¹</span></td><td>Invertible square matrix (<code>det(A) ≠ 0</code>)</td><td>Matrix inverse via Gauss-Jordan elimination.</td></tr>
+      <tr><td><span class="key">RREF(A)</span> / <span class="key">Aᵀ</span></td><td>Any matrix A (<code>m × n</code>)</td><td>Reduced Row-Echelon Form / Transpose.</td></tr>
+      <tr><td><span class="key">A + B</span> / <span class="key">A − B</span></td><td>Matching dimensions</td><td>Element-wise matrix sum or difference.</td></tr>
+      <tr><td><span class="key">A × B</span></td><td><code>cols(A) == rows(B)</code></td><td>Standard matrix product.</td></tr>
+      <tr><td><span class="key">Ax = B</span></td><td>Square A (<code>n × n</code>), B with <code>n</code> rows</td><td>Solves linear system <code>A·x = b</code> using column 1 of B as <code>b</code>.</td></tr>
+      <tr><td><span class="key">A · B</span> / <span class="key">A ×₃ B</span> / <span class="key">‖A‖</span></td><td>Vectors (1D rows/cols; 3 elements for cross)</td><td>Dot product, 3D cross product, and Euclidean/Frobenius norm.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="example">
+    <div class="example-title">Worked Example — Solve 2x + y = 5 and x − y = 1</div>
+    <p style="margin: 0;">
+      Set <strong>Matrix A</strong> (2×2) to <code>[[2, 1], [1, −1]]</code> and <strong>Matrix B</strong> (2×1) to <code>[[5], [1]]</code>. Tap <span class="key">Ax = B</span> ⇒ <strong>x = 2, y = 1</strong>. Tap <strong>Push Result to Stack</strong> to reuse the solution vector on your stack.
+    </p>
+  </div>
+
+  <!-- ==================== CHAPTER 9: STATS & UNITS ==================== -->
+  <div class="page-break"></div>
+  <div class="chapter-tag">Chapter 09</div>
+  <h1>Statistics, Distributions &amp; Physical Units</h1>
+
+  <h2>Statistics, Regression &amp; Probability (<span class="key">STAT</span>)</h2>
+  <p>
+    Open <span class="key">STAT</span> (or <span class="key key-amber">2nd</span> + <span class="key">+</span>) for instant descriptive statistics, curve fitting, and probability distributions:
+  </p>
   <div class="two-col">
     <div>
-      <h2>Statistics &amp; Distributions (<span class="key">STAT</span>)</h2>
+      <h3>1-Variable &amp; 2-Variable Data</h3>
       <ul>
-        <li><strong>Descriptive Stats:</strong> Enter comma- or space-separated data in <code>X</code> (and <code>Y</code> for 2-variable datasets) to view live <code>n</code>, mean <code>x̄</code>, median, min/max, and sample/population standard deviation (<code>s</code>, <code>σ</code>).</li>
-        <li><strong>Regression Models:</strong> Fit <strong>Linear</strong>, <strong>Logarithmic</strong>, <strong>Exponential</strong>, or <strong>Power</strong> models with slope, intercept, and <code>R²</code> goodness-of-fit.</li>
-        <li><strong>Probability Distributions:</strong> Compute PDF/PMF and CDF for <strong>Normal</strong> (μ, σ), <strong>Binomial</strong> (n, p), and <strong>Poisson</strong> (λ).</li>
+        <li>Enter numbers separated by commas, spaces, or newlines in <strong>X Data</strong> (and <strong>Y Data</strong> for paired datasets).</li>
+        <li>Live summary updates automatically: count <code>n</code>, sum <code>Σx</code>, mean <code>x̄</code>, median, min/max, sample standard deviation <code>s</code>, population <code>σ</code>, and variance.</li>
+      </ul>
+      <h3>Curve-Fitting Regression Models</h3>
+      <ul>
+        <li><strong>Linear:</strong> <code>y = a + bx</code></li>
+        <li><strong>Logarithmic:</strong> <code>y = a + b·ln(x)</code></li>
+        <li><strong>Exponential:</strong> <code>y = a·e^(bx)</code></li>
+        <li><strong>Power:</strong> <code>y = a·x^b</code></li>
+        <li>Reports fitted coefficients, correlation <code>r</code>, and goodness-of-fit <code>R²</code>.</li>
       </ul>
     </div>
     <div>
-      <h2>Units &amp; CODATA Constants (<span class="key">UNIT</span>)</h2>
-      <ul>
-        <li><strong>50+ Dimensional Units:</strong> Enter a number on the calculator (e.g., <code>100</code>), open <code>UNIT</code>, and tap a unit (e.g., <code>km</code>) to attach or convert it across Length, Mass, Time, Temperature, Energy, Power, Pressure, Speed, Data, and more.</li>
-        <li><strong>Dimensional Arithmetic:</strong> Add compatible units (<code>m + ft</code>) or multiply/divide units directly on the stack.</li>
-        <li><strong>CODATA Constants:</strong> Switch to the <strong>Constants</strong> tab to push <code>c</code> (speed of light), <code>h</code> (Planck), <code>G</code>, <code>k_B</code>, <code>N_A</code>, <code>e</code>, <code>g₀</code>, and more onto <code>X</code>.</li>
-      </ul>
+      <h3>Probability Distributions</h3>
+      <p>Switch to the <strong>Distributions</strong> tab to compute exact PDF/PMF and cumulative CDF values:</p>
+      <table class="ref">
+        <thead>
+          <tr><th>Distribution</th><th>Parameters</th><th>Outputs</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Normal</strong></td><td>Mean <code>μ</code>, Std Dev <code>σ</code>, value <code>x</code></td><td>PDF <code>f(x)</code>, CDF <code>P(X ≤ x)</code></td></tr>
+          <tr><td><strong>Binomial</strong></td><td>Trials <code>n</code>, Prob <code>p</code>, successes <code>k</code></td><td>PMF <code>P(X = k)</code>, CDF <code>P(X ≤ k)</code></td></tr>
+          <tr><td><strong>Poisson</strong></td><td>Rate <code>λ</code>, events <code>k</code></td><td>PMF <code>P(X = k)</code>, CDF <code>P(X ≤ k)</code></td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
-  <!-- ==================== CHAPTER 8: FINANCE, POLYNOMIALS & PROGRAMS ==================== -->
+  <h2>Dimensional Units &amp; CODATA Constants (<span class="key">UNIT</span>)</h2>
+  <p>
+    Open <span class="key">UNIT</span> (or <span class="key key-amber">2nd</span> + <span class="key">.</span>) to attach physical dimensions to values, convert between 50+ units, or insert exact CODATA physical constants.
+  </p>
+  <ul>
+    <li><strong>Attach &amp; Convert:</strong> Enter <code>100</code> on the calculator → open <code>UNIT</code> → tap <code>km</code> (attaches <code>100 km</code>) → tap <code>mi</code> (converts to <code>62.137119 mi</code>).</li>
+    <li><strong>Dimensional Arithmetic on the Stack:</strong> Add/subtract compatible units automatically (e.g., <code>5 m + 3 ft</code> ⇒ <code>5.9144 m</code>) or multiply/divide units (e.g., <code>100 km ÷ 2 hr</code> ⇒ <code>50 km/hr</code>).</li>
+    <li><strong>Unit Categories:</strong> Length, Mass, Time, Temperature (<code>°C, °F, K</code>), Area, Volume, Speed, Force, Pressure, Energy, Power, Frequency, Angle, and Digital Data (<code>B, KB, MB, GB</code>).</li>
+  </ul>
+
+  <table class="ref">
+    <thead>
+      <tr><th style="width: 14%;">Symbol</th><th style="width: 34%;">CODATA Physical Constant</th><th>Value</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>c</code></td><td>Speed of light in vacuum</td><td><code>299,792,458 m/s</code> (exact)</td></tr>
+      <tr><td><code>h</code></td><td>Planck constant</td><td><code>6.62607015 × 10⁻³⁴ J·s</code> (exact)</td></tr>
+      <tr><td><code>G</code></td><td>Newtonian constant of gravitation</td><td><code>6.67430 × 10⁻¹¹ m³/(kg·s²)</code></td></tr>
+      <tr><td><code>k_B</code> / <code>N_A</code></td><td>Boltzmann / Avogadro constant</td><td><code>1.380649 × 10⁻²³ J/K</code> / <code>6.02214076 × 10²³ mol⁻¹</code></td></tr>
+      <tr><td><code>e</code> / <code>g₀</code></td><td>Elementary charge / Standard gravity</td><td><code>1.602176634 × 10⁻¹⁹ C</code> / <code>9.80665 m/s²</code></td></tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== CHAPTER 10: FINANCE, POLYNOMIALS & PROGRAMS ==================== -->
   <div class="page-break"></div>
-  <div class="chapter-tag">Chapter 08</div>
+  <div class="chapter-tag">Chapter 10</div>
   <h1>Finance (TVM), Polynomials &amp; HP Programs</h1>
 
   <div class="split">
     <div class="split-text">
       <h2>HP-12C Time Value of Money (<span class="key">FIN</span>)</h2>
       <p>
-        Solve mortgages, loans, savings plans, and annuities using standard cash-flow sign convention: money you <em>receive</em> is positive (<code>+</code>); money you <em>pay out</em> is negative (<code>−</code>).
+        Solve mortgages, auto loans, savings plans, and annuities using standard cash-flow signs: money you <em>receive</em> is positive (<code>+</code>); money you <em>pay out</em> is negative (<code>−</code>).
       </p>
       <ul>
-        <li>Enter any 4 of <strong>N</strong> (periods), <strong>I/Y</strong> (annual rate %), <strong>PV</strong> (present value), <strong>PMT</strong> (payment), and <strong>FV</strong> (future value).</li>
-        <li>Set <strong>Payments/Year</strong> (e.g., <code>12</code> for monthly) and <strong>END / BEG</strong> mode, then tap <strong>Solve</strong> beside the unknown field.</li>
-        <li>Tap the arrow icon beside any field to push that value directly into <code>X</code>.</li>
+        <li>Fill any 4 of <strong>N</strong> (total periods), <strong>I/Y</strong> (annual interest %), <strong>PV</strong> (present value), <strong>PMT</strong> (payment per period), and <strong>FV</strong> (future value).</li>
+        <li>Set <strong>Payments / Year</strong> (<code>12</code> monthly, <code>4</code> quarterly, <code>1</code> annual) and <strong>Begin of Period (BGN)</strong> for annuity-due calculations (e.g., rent/leases).</li>
+        <li>Tap <span class="key key-coral">Solve</span> beside the unknown variable, or tap the arrow button beside any field to push it straight to <code>X</code>.</li>
       </ul>
 
       <div class="example">
-        <div class="example-title">Worked Mortgage Example</div>
-        <p style="margin: 0;">
-          <code>N = 360</code>, <code>I/Y = 6.5</code>, <code>PV = 400000</code>, <code>FV = 0</code>, <code>P/Y = 12</code>, <code>END</code> → tap <strong>Solve</strong> on <code>PMT</code> &nbsp;⇒&nbsp; <strong>−2,528.27 / month</strong>.
-        </p>
+        <div class="example-title">Worked TVM Examples</div>
+        <p style="margin: 0 0 3pt;"><strong>1. 30-Year Mortgage:</strong> <code>N=360</code>, <code>I/Y=6.5</code>, <code>PV=400000</code>, <code>FV=0</code>, <code>P/Y=12</code>, <code>END</code> → Solve <code>PMT</code> ⇒ <strong>−2,528.27/mo</strong>.</p>
+        <p style="margin: 0;"><strong>2. Retirement Savings:</strong> <code>N=240</code> (20 yr), <code>I/Y=7</code>, <code>PV=−10000</code>, <code>PMT=−500</code>, <code>P/Y=12</code> → Solve <code>FV</code> ⇒ <strong>+300,850.61</strong>.</p>
       </div>
     </div>
     <div class="split-img">
       <img class="phone-shot" src="../Website/assets/screen-finance.png" alt="TVM Finance Solver" />
-      <div class="img-caption">HP-12C style TVM solver with one-tap Solve and Push to Stack.</div>
+      <div class="img-caption">HP-12C TVM solver with one-tap Solve and Push to Stack.</div>
     </div>
   </div>
 
@@ -758,99 +872,119 @@
     <div>
       <h2>Quadratic &amp; Cubic Polynomial Solver</h2>
       <p>
-        Switch to the <strong>Polynomial</strong> tab inside <code>FIN</code> to solve <code>ax² + bx + c = 0</code> or <code>ax³ + bx² + cx + d = 0</code>. Both real and complex conjugate roots (<code>a + bi</code>) are computed and can be pushed individually to your stack.
+        Switch to the <strong>Polynomial</strong> tab inside <code>FIN</code> to solve <code>ax² + bx + c = 0</code> or <code>ax³ + bx² + cx + d = 0</code>.
       </p>
+      <ul>
+        <li>Displays the discriminant and all real or complex conjugate roots (<code>a ± bi</code>).</li>
+        <li>Tap any root to push it directly onto your calculator stack.</li>
+      </ul>
     </div>
     <div>
-      <h2>Custom Formulas &amp; HP Macros (<span class="key">PROG</span>)</h2>
+      <h2>Formulas &amp; HP Keystroke Macros (<span class="key">PROG</span>)</h2>
       <ul>
-        <li><strong>Custom Formulas:</strong> Define reusable multi-parameter expressions (or describe one in plain English and tap <strong>AI</strong> to auto-fill Name, Parameters, and Body).</li>
-        <li><strong>Live HP Keystroke Recorder:</strong> Name a macro and tap <strong>Record Live</strong> to capture real keypad presses directly on the main calculator (a red <code>● REC</code> badge tracks step count), then tap <strong>XEQ</strong> anytime to run it on your live stack.</li>
+        <li><strong>Custom Formulas:</strong> Write reusable multi-parameter expressions (e.g., <code>V = pi*r^2*h</code>), or type a plain-English description and tap <strong>AI</strong> to auto-fill Name, Parameters, and Body.</li>
+        <li><strong>Live HP Keystroke Recorder:</strong> Name a macro → tap <strong>Record Live</strong> → press real keys on the main keypad (watch the red <span class="key key-coral">● REC</span> counter on the LCD) → tap <strong>Stop</strong>. Run it anytime with <span class="key">XEQ</span> directly against your live RPN stack!</li>
       </ul>
     </div>
   </div>
 
-  <!-- ==================== CHAPTER 9: CORAL AI & SCANNER ==================== -->
+  <!-- ==================== CHAPTER 11: CORAL AI & SCANNER ==================== -->
   <div class="page-break"></div>
-  <div class="chapter-tag">Chapter 09</div>
-  <h1>On-Device Coral AI &amp; Equation Scanner</h1>
+  <div class="chapter-tag">Chapter 11</div>
+  <h1>On-Device Coral AI &amp; Vision Equation Scanner</h1>
 
   <div class="split">
     <div class="split-text">
       <h2>Natural-Language Math Assistant (<span class="key">AI</span>)</h2>
       <p>
-        Open <span class="key">AI</span> from the soft-menu bar (or long-press <span class="key key-amber">2nd</span>) to ask math, unit conversion, finance, or physics questions in plain English — <strong>100% on-device with zero cloud uploads</strong>.
+        Open <span class="key">AI</span> from the soft-menu bar (or long-press <span class="key key-amber">2nd</span>) to ask math, physics, unit, or finance questions in plain English. Everything runs <strong>100% on-device</strong> using Apple Intelligence (iOS 26+) backed by Coral's offline deterministic solver — zero cloud servers and zero API keys.
       </p>
       <ul>
-        <li><strong>Deterministic Verification:</strong> Every numeric answer is computed and verified by CoralCore's exact math engine — never LLM guesswork.</li>
-        <li><strong>RPN Keystroke Breakdown:</strong> Shows the exact RPN key sequence alongside a one-tap <strong>Push to X</strong> button.</li>
-        <li><strong>Persistent History:</strong> Recent prompts and responses are saved locally on your iPhone; tap any recent prompt to re-run, edit, or delete it.</li>
-      </ul>
-
-      <h2>Example Prompts You Can Ask</h2>
-      <ul>
-        <li><em>"What is 27% of the speed of light?"</em> → <code>80,943,963.66 m/s</code> (also in km/s &amp; mi/s)</li>
-        <li><em>"Monthly payment on 400000 at 6.5% for 30 years"</em> → <code>$2,528.27/mo</code></li>
-        <li><em>"Convert 100 km to miles"</em> → <code>62.137119 mi</code></li>
-        <li><em>"GCD of 48 and 18"</em> or <em>"3*pi/2 + 4/5"</em></li>
+        <li><strong>Zero Hallucinated Arithmetic:</strong> Every numerical answer is computed and verified by <code>CoralCore</code>'s exact engine, never guessed by an LLM.</li>
+        <li><strong>RPN Keystrokes &amp; Push to X:</strong> Every answer displays the exact RPN key sequence so you can learn or verify the calculation, plus a one-tap <span class="key key-coral">Push to X</span> button.</li>
+        <li><strong>Saved Prompt History:</strong> Recent prompts persist locally; tap any entry to re-run, tap <strong>Edit</strong> to tweak, or tap <code>×</code> to remove.</li>
       </ul>
     </div>
     <div class="split-img">
       <img class="phone-shot" src="../Website/assets/screen-ai.png" alt="Coral AI Assistant" />
-      <div class="img-caption">Coral AI solving a CODATA physical-constant query 100% offline.</div>
+      <div class="img-caption">Coral AI solving a CODATA speed-of-light query 100% offline with RPN keystrokes.</div>
     </div>
   </div>
 
-  <h2>Camera &amp; Photo Equation Scanner</h2>
-  <p>
-    Tap the <strong>camera viewfinder icon</strong> in the top-left of the <code>AI</code> screen to scan printed or handwritten equations using on-device <strong>Apple Vision OCR</strong>. Coral previews the recognized expression, computes its exact result, and lets you <strong>Push to X</strong> or <strong>Load in ALG</strong>.
-  </p>
-
-  <h2>Step-by-Step History Explanations</h2>
-  <p>
-    Open <strong>History</strong> from the top toolbar and tap the <span class="key key-amber">Explain</span> sparkle button next to any past calculation for an on-device step-by-step explanation of how the result was derived.
-  </p>
-
-  <!-- ==================== CHAPTER 10: SETTINGS, PRIVACY & SUPPORT ==================== -->
-  <div class="page-break"></div>
-  <div class="chapter-tag">Chapter 10</div>
-  <h1>Settings, Privacy &amp; Support</h1>
-
-  <h2>Settings Reference</h2>
-  <p>All preferences are persisted automatically on your device:</p>
+  <h2>What You Can Ask Coral AI</h2>
   <table class="ref">
     <thead>
-      <tr><th style="width: 28%;">Setting</th><th>Options &amp; Effect</th></tr>
+      <tr><th style="width: 22%;">Category</th><th style="width: 44%;">Example Prompt</th><th>Verified Output</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>Theme</strong></td><td>System, Light, or Dark appearance.</td></tr>
-      <tr><td><strong>LCD Tint</strong></td><td>Choose classic HP warm/green or neutral modern LCD styling.</td></tr>
-      <tr><td><strong>Register Font Size</strong></td><td>Adjust stack register font size from <code>16 pt</code> to <code>28 pt</code> (default <code>24 pt</code>).</td></tr>
-      <tr><td><strong>Default Startup Mode</strong></td><td>Launch directly into <strong>RPN</strong> or <strong>Algebraic (ALG)</strong>.</td></tr>
-      <tr><td><strong>RPN Stack Model</strong></td><td><strong>Classic 4-Level</strong> (<code>X, Y, Z, T</code> with T-replication) or <strong>Unlimited</strong> (<code>L1…Ln</code>).</td></tr>
-      <tr><td><strong>Angle Unit</strong></td><td><code>DEG</code> (degrees), <code>RAD</code> (radians), or <code>GRAD</code> (gradians).</td></tr>
-      <tr><td><strong>Number Format</strong></td><td><code>NORM</code>, <code>FIX</code>, <code>SCI</code>, or <code>ENG</code> with configurable decimal places (0–12).</td></tr>
-      <tr><td><strong>Prefer Exact Display</strong></td><td>Show symbolic fractions, radicals, and π by default (toggleable with <code>S↔D</code>).</td></tr>
-      <tr><td><strong>Thousands Separator &amp; SI Prefixes</strong></td><td>Format large numbers with grouping commas and display <code>k, M, G, m, µ, n</code> prefixes in <code>ENG</code> mode.</td></tr>
-      <tr><td><strong>Haptics &amp; Key-Click Sound</strong></td><td>Toggle tactile feedback and classic subtle key clicks independently.</td></tr>
-      <tr><td><strong>Show Splash Screen on Launch</strong></td><td>Re-enable or hide the Coral RPN welcome splash screen anytime.</td></tr>
-      <tr><td><strong>Reset Settings to Defaults</strong></td><td>Restores all preferences to factory defaults (with confirmation).</td></tr>
+      <tr><td><strong>Physical Constants</strong></td><td><em>"What is 27% of the speed of light?"</em></td><td><code>80,943,963.66 m/s</code> (plus km/s &amp; mi/s)</td></tr>
+      <tr><td><strong>Loans &amp; Finance</strong></td><td><em>"Monthly payment on 400000 at 6.5% for 30 years"</em></td><td><code>$2,528.27/mo</code> (TVM verified)</td></tr>
+      <tr><td><strong>Unit Conversions</strong></td><td><em>"Convert 100 km to miles"</em> / <em>"72 F to C"</em></td><td><code>62.137119 mi</code> / <code>22.2222 °C</code></td></tr>
+      <tr><td><strong>Exact &amp; Number Theory</strong></td><td><em>"3*pi/2 + 4/5"</em> / <em>"GCD of 48 and 18"</em></td><td><code>(15π + 8)/10</code> / <code>6</code></td></tr>
     </tbody>
   </table>
 
-  <h2>100% On-Device Privacy</h2>
+  <div class="two-col">
+    <div>
+      <h2>Camera &amp; Photo Equation Scanner</h2>
+      <p>
+        Tap the <strong>camera viewfinder</strong> button at the top-left of <code>AI</code> to scan printed or neat handwritten equations with on-device <strong>Apple Vision OCR</strong>. For best accuracy, frame the equation horizontally in good light; you can edit any recognized character before tapping <strong>Push to X</strong> or <strong>Load in ALG</strong>.
+      </p>
+    </div>
+    <div>
+      <h2>Step-by-Step History Explanations</h2>
+      <p>
+        Open <strong>History</strong> from the top toolbar and tap the <span class="key key-amber">Explain</span> button next to any past entry to view a clear, step-by-step on-device breakdown of how the result was calculated.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== CHAPTER 12: SETTINGS, TROUBLESHOOTING & PRIVACY ==================== -->
+  <div class="page-break"></div>
+  <div class="chapter-tag">Chapter 12</div>
+  <h1>Settings, Troubleshooting &amp; Privacy</h1>
+
+  <h2>Complete Settings Reference</h2>
+  <table class="ref">
+    <thead>
+      <tr><th style="width: 28%;">Setting</th><th>Options &amp; Effect (All Persisted Automatically)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Theme &amp; LCD Tint</strong></td><td>System / Light / Dark theme; classic warm HP LCD or clean neutral LCD tint.</td></tr>
+      <tr><td><strong>Register Font Size</strong></td><td>Adjust stack register font size from <code>16 pt</code> to <code>28 pt</code> (default <code>24 pt</code>).</td></tr>
+      <tr><td><strong>Default Startup Mode</strong></td><td>Open directly in <strong>RPN</strong> or <strong>Algebraic (ALG)</strong> on launch.</td></tr>
+      <tr><td><strong>RPN Stack Model</strong></td><td><strong>Classic 4-Level</strong> (<code>X, Y, Z, T</code> with T-replication) or <strong>Unlimited</strong> (<code>L1…Ln</code>).</td></tr>
+      <tr><td><strong>Angle Unit &amp; Number Format</strong></td><td><code>DEG / RAD / GRAD</code>; <code>NORM / FIX / SCI / ENG</code> with 0–12 decimal places.</td></tr>
+      <tr><td><strong>Exact Display / Grouping / SI</strong></td><td>Toggle <code>S↔D</code> default, thousands separator commas, and <code>ENG</code> SI prefixes (<code>k, M, µ, n</code>).</td></tr>
+      <tr><td><strong>Haptics &amp; Key-Click Sound</strong></td><td>Independently toggle tactile key feedback and subtle mechanical key clicks.</td></tr>
+      <tr><td><strong>Show Splash Screen on Launch</strong></td><td>Show or hide the Welcome Splash Screen at startup; <strong>Reset Settings</strong> restores defaults.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Quick Troubleshooting</h2>
+  <table class="ref">
+    <thead>
+      <tr><th style="width: 36%;">Symptom</th><th>Cause &amp; Instant Fix</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Trig result looks unexpected</strong> (e.g., <code>sin(30) = −0.988</code>)</td><td>Angle unit is set to <code>RAD</code> instead of <code>DEG</code>. Tap the top-left LCD chip to switch back to <code>DEG</code>.</td></tr>
+      <tr><td><strong>Base-N error when tapping <code>HEX/BIN</code></strong></td><td>Base-N requires an integer value. Apply <code>IP</code> or <code>RND</code> first, or tap <code>DEC</code> to resume decimal math.</td></tr>
+      <tr><td><strong>Want decimals instead of <code>√2/2</code> or <code>4/5</code></strong></td><td>Tap <span class="key">S↔D</span> for one-tap conversion, or tap the <code>EXACT</code> chip on the LCD to switch to <code>FLT</code>.</td></tr>
+      <tr><td><strong>Want to undo an accidental <code>AC</code> / <code>CLx</code></strong></td><td>Tap the <strong>Undo</strong> arrow in the top toolbar (stores up to 30 steps).</td></tr>
+    </tbody>
+  </table>
+
   <div class="callout">
-    <div class="callout-title">Zero Tracking. Zero Accounts. Zero Cloud Uploads.</div>
+    <div class="callout-title">100% On-Device Privacy · Zero Ads · Zero Tracking</div>
     <p style="margin: 0;">
-      Coral RPN collects no personal data, no analytics, no telemetry, and shows no ads. All calculations, history, custom formulas, macros, camera scans, and AI responses stay strictly on your device. Read the full policy at <strong>https://coralrpn.com/privacy</strong>.
+      Coral RPN collects no personal data, no analytics, and no telemetry. All calculations, history, custom formulas, macros, camera scans, and AI prompts remain strictly on your device. Full policy: <strong>https://coralrpn.com/privacy</strong>.
     </p>
   </div>
 
-  <h2>Support &amp; Feedback</h2>
-  <p>
-    Have a question, bug report, or feature request? Visit <strong>https://coralrpn.com/support</strong> or email <strong>support@coralrpn.com</strong> with your iPhone model and Coral RPN version (found under <strong>Settings → About Coral RPN</strong>).
+  <p style="margin-top: 6pt;">
+    <strong>Support &amp; Feedback:</strong> Visit <strong>https://coralrpn.com/support</strong> or email <strong>support@coralrpn.com</strong> with your iPhone model and version (<strong>Settings → About Coral RPN</strong>).
   </p>
-  <p style="color: #6b7280; font-size: 8.6pt; margin-top: 14pt;">
+  <p style="color: #6b7280; font-size: 8.2pt;">
     Coral RPN 1.0.0 · © 2026 Coral RPN · Native Android version coming soon.
   </p>
 

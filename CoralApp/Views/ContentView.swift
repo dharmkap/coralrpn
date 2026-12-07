@@ -175,6 +175,12 @@ struct ContentView: View {
             vm.perform(.pushValue(.real(.radical(coeff: Rational(1, 2), radicand: BigInt(2)))))
             vm.perform(.pushValue(.real(.rational(Rational(4, 5)))))
             vm.perform(.pushValue(AlgebraicEvaluator.evaluateString("3*pi/2 + 4/5")))
+        case "cplx":
+            vm.switchInputMode(to: .rpn)
+            vm.selectPalette(.cplx)
+            vm.perform(.pushValue(.complex(ComplexNumber(re: BigDecimal(1), im: BigDecimal(-2), displayForm: .rectangular))))
+            vm.perform(.pushValue(.complex(ComplexNumber(re: BigDecimal(3), im: BigDecimal(4), displayForm: .rectangular))))
+            vm.perform(.pushValue(.complex(ComplexNumber(re: BigDecimal(3), im: BigDecimal(4), displayForm: .polar))))
         case "base_hex":
             vm.switchInputMode(to: .rpn)
             vm.selectPalette(.base)
