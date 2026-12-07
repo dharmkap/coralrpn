@@ -7,6 +7,7 @@ struct ContentView: View {
     @FocusState private var isKeyboardFocused: Bool
     @AppStorage("coral.hideWelcomeSplash") private var hideWelcomeSplash: Bool = false
     @State private var showingWelcomeSplash: Bool = false
+    @State private var showingStorageWarning: Bool = false
     @State private var didCheckSplash: Bool = false
 
     var body: some View {
@@ -54,6 +55,20 @@ struct ContentView: View {
                     showingWelcomeSplash = true
                 }
             }
+            // Shown after the splash closes (onChange below) so the two never compete.
+            if CoralPersistenceController.shared.isInMemoryOnly && !showingWelcomeSplash {
+                showingStorageWarning = true
+            }
+        }
+        .onChange(of: showingWelcomeSplash) { _, isShowing in
+            if !isShowing && CoralPersistenceController.shared.isInMemoryOnly {
+                showingStorageWarning = true
+            }
+        }
+        .alert("Storage Unavailable", isPresented: $showingStorageWarning) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Coral couldn't open its saved data. History, variables, formulas, and macros will work this session but won't be saved. Restarting your device may fix this.")
         }
         .onKeyPress { press in
             handleHardwareKey(press)

@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import SwiftData
 import CoralMath
 import CoralEngine
@@ -102,6 +103,13 @@ final class CoralPersistenceController {
     static let shared = CoralPersistenceController()
 
     let container: ModelContainer
+    /// True when the on-disk store failed to open and nothing will survive a relaunch.
+    let isInMemoryOnly: Bool
+
+    static let historyLoadLimit = 200
+    static let historyStoreLimit = 500
+
+    private let log = Logger(subsystem: "com.coralrpn.calculator", category: "persistence")
 
     private init() {
         let schema = Schema([
@@ -114,9 +122,21 @@ final class CoralPersistenceController {
         let localConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false, cloudKitDatabase: .none)
         do {
             self.container = try ModelContainer(for: schema, configurations: [localConfig])
+            self.isInMemoryOnly = false
         } catch {
+            Logger(subsystem: "com.coralrpn.calculator", category: "persistence")
+                .error("On-disk store failed to open, falling back to memory: \(error.localizedDescription, privacy: .public)")
             let memConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
             self.container = try! ModelContainer(for: schema, configurations: [memConfig])
+            self.isInMemoryOnly = true
+        }
+    }
+
+    private func save(_ ctx: ModelContext, _ what: String) {
+        do {
+            try ctx.save()
+        } catch {
+            log.error("Saving \(what, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -124,9 +144,10 @@ final class CoralPersistenceController {
         let ctx = container.mainContext
 
         // History
-        let histDesc = FetchDescriptor<PersistedHistoryEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)])
+        var histDesc = FetchDescriptor<PersistedHistoryEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)])
+        histDesc.fetchLimit = Self.historyLoadLimit
         if let rows = try? ctx.fetch(histDesc) {
-            engine.recentHistory = rows.prefix(200).compactMap { $0.toRecord() }
+            engine.recentHistory = rows.compactMap { $0.toRecord() }
         }
 
         // Variables
@@ -152,7 +173,17 @@ final class CoralPersistenceController {
     func saveHistoryEntry(_ record: CalcHistoryRecord) {
         let ctx = container.mainContext
         ctx.insert(PersistedHistoryEntry(record: record))
-        try? ctx.save()
+        Self.pruneHistory(ctx)
+        save(ctx, "history entry")
+    }
+
+    /// Keeps the store at `limit` rows by deleting the oldest.
+    static func pruneHistory(_ ctx: ModelContext, limit: Int = historyStoreLimit) {
+        guard let count = try? ctx.fetchCount(FetchDescriptor<PersistedHistoryEntry>()),
+              count > limit else { return }
+        var oldest = FetchDescriptor<PersistedHistoryEntry>(sortBy: [SortDescriptor(\.timestamp, order: .forward)])
+        oldest.fetchLimit = count - limit
+        for row in (try? ctx.fetch(oldest)) ?? [] { ctx.delete(row) }
     }
 
     func saveVariable(name: String, value: CalcValue?) {
@@ -167,7 +198,7 @@ final class CoralPersistenceController {
         } else if let value {
             ctx.insert(PersistedVariable(name: name, value: value))
         }
-        try? ctx.save()
+        save(ctx, "variable \(name)")
     }
 
     func saveFormulas(_ formulas: [UserFormula]) {
@@ -176,7 +207,7 @@ final class CoralPersistenceController {
             for item in old { ctx.delete(item) }
         }
         for f in formulas { ctx.insert(PersistedFormula(formula: f)) }
-        try? ctx.save()
+        save(ctx, "formulas")
     }
 
     func saveKeystrokePrograms(_ programs: [KeystrokeProgram]) {
@@ -185,7 +216,7 @@ final class CoralPersistenceController {
             for item in old { ctx.delete(item) }
         }
         for p in programs { ctx.insert(PersistedKeystrokeProgram(program: p)) }
-        try? ctx.save()
+        save(ctx, "keystroke programs")
     }
 
     func clearHistory() {
@@ -193,6 +224,6 @@ final class CoralPersistenceController {
         if let old = try? ctx.fetch(FetchDescriptor<PersistedHistoryEntry>()) {
             for item in old { ctx.delete(item) }
         }
-        try? ctx.save()
+        save(ctx, "history clear")
     }
 }

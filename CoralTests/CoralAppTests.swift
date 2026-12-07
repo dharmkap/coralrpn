@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import SwiftData
 import CoralMath
 import CoralEngine
 @testable import Coral
@@ -425,5 +426,32 @@ struct CalculatorViewModelTests {
         #expect(vm.engine.isSignedBaseN == false)
         vm.storeValueToMemory(CalcValue(42), name: "M")
         #expect(vm.engine.variables["M"] == CalcValue(42))
+    }
+}
+
+@Suite("History persistence pruning")
+@MainActor
+struct HistoryPruningTests {
+    @Test("pruneHistory keeps the newest rows and deletes the oldest")
+    func prunesOldestRows() throws {
+        let schema = Schema([PersistedHistoryEntry.self])
+        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+        let ctx = container.mainContext
+        let base = Date(timeIntervalSince1970: 1_000_000)
+        for i in 0..<12 {
+            let rec = CalcHistoryRecord(id: UUID(), timestamp: base.addingTimeInterval(Double(i)), mode: .rpn,
+                                        expression: "\(i)", result: CalcValue(i), formattedResult: "\(i)")
+            ctx.insert(PersistedHistoryEntry(record: rec))
+        }
+
+        CoralPersistenceController.pruneHistory(ctx, limit: 10)
+
+        let rows = try ctx.fetch(FetchDescriptor<PersistedHistoryEntry>(sortBy: [SortDescriptor(\.timestamp)]))
+        #expect(rows.count == 10)
+        #expect(rows.first?.expression == "2") // entries 0 and 1 were the oldest
+        #expect(rows.last?.expression == "11")
+
+        CoralPersistenceController.pruneHistory(ctx, limit: 10) // already at limit: no-op
+        #expect(try ctx.fetchCount(FetchDescriptor<PersistedHistoryEntry>()) == 10)
     }
 }
