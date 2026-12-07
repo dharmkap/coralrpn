@@ -91,17 +91,14 @@ final class CalculatorViewModel {
         didSet { UserDefaults.standard.set(recentAIPrompts, forKey: "coral.recentAIPrompts") }
     }
 
-    // Live Keystroke Macro Recorder
-    var isRecordingMacro: Bool = false
-    var recordingMacroName: String = ""
-    var recordedSteps: [KeystrokeStep] = []
+    // Live Keystroke Macro Recorder and Undo (logic in CoralEngine, shared with Android)
+    private var macro = MacroRecorder()
+    var isRecordingMacro: Bool { macro.isRecording }
+    var recordingMacroName: String { macro.name }
+    var recordedSteps: [KeystrokeStep] { macro.steps }
 
-    private struct UndoSnapshot {
-        let rpn: RPNEngine
-        let algebraic: AlgebraicEngine
-    }
-    private var undoStack: [UndoSnapshot] = []
-    var canUndo: Bool { !undoStack.isEmpty }
+    private var undoHistory = UndoHistory()
+    var canUndo: Bool { undoHistory.canUndo }
 
     // User preferences
     var hapticsEnabled: Bool = true {
@@ -360,10 +357,7 @@ final class CalculatorViewModel {
     }
 
     func startMacroRecording(name: String) {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        recordingMacroName = trimmed.isEmpty ? "Macro \(engine.keystrokePrograms.count + 1)" : trimmed
-        recordedSteps = []
-        isRecordingMacro = true
+        macro.start(name: name, existingProgramCount: engine.keystrokePrograms.count)
         isHelpInspectMode = false
         activeSheet = nil
         FeedbackService.shared.trigger(.action, haptics: hapticsEnabled, sound: soundEnabled)
@@ -371,37 +365,26 @@ final class CalculatorViewModel {
 
     func finishMacroRecording() {
         guard isRecordingMacro else { return }
-        if !recordedSteps.isEmpty {
-            var steps = recordedSteps
-            steps.append(.rtn)
-            let prog = KeystrokeProgram(name: recordingMacroName, steps: steps)
+        if let prog = macro.finish() {
             engine.keystrokePrograms.append(prog)
             CoralPersistenceController.shared.saveKeystrokePrograms(engine.keystrokePrograms)
-            showStatusBanner("SAVED \(recordingMacroName.uppercased())")
+            showStatusBanner("SAVED \(prog.name.uppercased())")
         } else {
             showStatusBanner("NO STEPS RECORDED")
         }
-        isRecordingMacro = false
-        recordedSteps = []
         FeedbackService.shared.trigger(.primary, haptics: hapticsEnabled, sound: soundEnabled)
     }
 
     func cancelMacroRecording() {
-        isRecordingMacro = false
-        recordedSteps = []
+        macro.cancel()
         showStatusBanner("REC CANCELLED")
         FeedbackService.shared.trigger(.action, haptics: hapticsEnabled, sound: soundEnabled)
     }
 
     func perform(_ action: CalcAction, feedback: FeedbackService.Kind = .action) {
-        switch action {
-        case .cursorLeft, .cursorRight:
-            break
-        default:
-            pushUndoSnapshot()
-            if isRecordingMacro {
-                recordedSteps.append(.action(action))
-            }
+        if !action.isCursorMove {
+            undoHistory.record(engine)
+            macro.record(action)
         }
         if let rec = engine.perform(action) {
             CoralPersistenceController.shared.saveHistoryEntry(rec)
@@ -423,17 +406,11 @@ final class CalculatorViewModel {
     }
 
     private func pushUndoSnapshot() {
-        undoStack.append(UndoSnapshot(rpn: engine.rpn, algebraic: engine.algebraic))
-        if undoStack.count > 30 {
-            undoStack.removeFirst(undoStack.count - 30)
-        }
+        undoHistory.record(engine)
     }
 
     func undo() {
-        guard let snap = undoStack.popLast() else { return }
-        engine.rpn = snap.rpn
-        engine.algebraic = snap.algebraic
-        engine.lastErrorMessage = nil
+        guard undoHistory.undo(&engine) else { return }
         FeedbackService.shared.trigger(.action, haptics: hapticsEnabled, sound: soundEnabled)
         showStatusBanner("UNDONE")
     }
