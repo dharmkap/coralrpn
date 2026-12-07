@@ -208,6 +208,7 @@ final class CoralPersistenceController {
         }
         for f in formulas { ctx.insert(PersistedFormula(formula: f)) }
         save(ctx, "formulas")
+        CoralShortcuts.updateAppShortcutParameters() // refresh the formula names Siri offers
     }
 
     func saveKeystrokePrograms(_ programs: [KeystrokeProgram]) {
