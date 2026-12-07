@@ -4,6 +4,8 @@ import Foundation
 /// Trailing zeros in `significand` are stripped so equality is canonical.
 public struct BigDecimal: Sendable, Hashable, Comparable, Codable, CustomStringConvertible, ExpressibleByIntegerLiteral, ExpressibleByFloatLiteral {
     public static let defaultPrecision: Int = 38
+    /// Largest |exponent| accepted when parsing text (keypad, algebraic input, paste).
+    public static let maxEntryExponent: Int = 9999
     internal static let guardPrecision: Int = 46
 
     public private(set) var significand: BigInt
@@ -108,7 +110,7 @@ public struct BigDecimal: Sendable, Hashable, Comparable, Codable, CustomStringC
         var mantissaStr = String(parts[0])
         var exp = 0
         if parts.count == 2 {
-            guard let parsedExp = Int(parts[1]) else { return nil }
+            guard let parsedExp = Int(parts[1]), abs(parsedExp) <= BigDecimal.maxEntryExponent else { return nil }
             exp = parsedExp
         }
 
@@ -145,7 +147,8 @@ public struct BigDecimal: Sendable, Hashable, Comparable, Codable, CustomStringC
     }
 
     public var intValue: Int? {
-        guard isInteger else { return nil }
+        // Order check first: anything past 10^18 cannot fit in Int, and pow10(exponent) would be huge.
+        guard isInteger, orderOfMagnitude <= 18 else { return nil }
         let val = significand * BigInt.pow10(exponent)
         return val.intValue
     }

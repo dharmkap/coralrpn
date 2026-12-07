@@ -354,3 +354,45 @@ struct ComprehensiveAlgebraicTests {
         #expect(calc.rpn.x == CalcValue(32))
     }
 }
+
+@Suite("Exponent cap and huge-value guards")
+struct ExponentCapTests {
+    @Test("Parsing rejects |exponent| > 9999; RPN EE entry stops at 4 exponent digits; HEX E digits unaffected")
+    func exponentEntryCap() {
+        #expect(BigDecimal("1e9999") != nil)
+        #expect(BigDecimal("1e-9999") != nil)
+        #expect(BigDecimal("1e10000") == nil)
+        #expect(BigDecimal("1e-10000") == nil)
+        #expect(AlgebraicEvaluator.evaluateString("1e99999").isError)
+
+        var calc = CalculatorEngine(inputMode: .rpn, stackMode: .classic4, angleMode: .deg)
+        calc.perform(.digit("1"))
+        calc.perform(.exponent)
+        for _ in 0..<6 { calc.perform(.digit("9")) }
+        calc.perform(.enter)
+        #expect(calc.rpn.x.decimalValue == BigDecimal("1e9999"))
+
+        // HEX: 'E' is a digit, so more than 4 digits after it must still be accepted
+        var hex = CalculatorEngine(inputMode: .rpn)
+        hex.perform(.convertBase(.hex))
+        for d in ["1", "E", "1", "2", "3", "4", "5"] { hex.perform(.digit(d)) }
+        hex.perform(.enter)
+        if case .integer(let b) = hex.rpn.x {
+            #expect(b.formatted(in: .hex) == "0x1E12345")
+        } else {
+            Issue.record("Expected HEX integer")
+        }
+    }
+
+    @Test("Squaring 1e9999 repeatedly stays fast (no 10^exponent materialization)")
+    func hugeComputedValuesDoNotHang() {
+        var calc = CalculatorEngine(inputMode: .rpn, stackMode: .classic4, angleMode: .deg)
+        calc.perform(.digit("1"))
+        calc.perform(.exponent)
+        for _ in 0..<4 { calc.perform(.digit("9")) }
+        for _ in 0..<5 { calc.perform(.square) } // 1e319968
+        #expect(calc.rpn.x.decimalValue?.orderOfMagnitude == 319968)
+        #expect(BigDecimal("1e30")!.intValue == nil)
+        #expect(MathOperations.fibonacci(calc.rpn.x).isError)
+    }
+}

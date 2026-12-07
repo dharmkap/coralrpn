@@ -178,6 +178,9 @@ public struct RPNEngine: Sendable {
                 if buf.contains(".") || buf.contains("e") || buf.contains("E") { return }
                 buf += "."
             } else {
+                // Cap exponent entry at 4 digits (|exp| <= BigDecimal.maxEntryExponent).
+                if numberBase == .dec, let eIdx = buf.firstIndex(where: { $0 == "e" || $0 == "E" }),
+                   buf[buf.index(after: eIdx)...].filter(\.isNumber).count >= 4 { return }
                 if buf == "0" { buf = digit }
                 else if buf == "-0" { buf = "-" + digit }
                 else { buf += digit }
