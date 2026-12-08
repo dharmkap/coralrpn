@@ -19,7 +19,8 @@ let package = Package(
         .target(
             name: "CoralEngine",
             dependencies: ["CoralMath"],
-            path: "Sources/CoralEngine"
+            path: "Sources/CoralEngine",
+            resources: [.copy("Help/key-help.json")]
         ),
         .testTarget(
             name: "CoralMathTests",

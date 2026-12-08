@@ -1,0 +1,1034 @@
+{
+  "%" : {
+    "algUsage" : "x%",
+    "example" : "RPN: 15 → 2nd → EE = 0.15",
+    "label" : "%",
+    "rpnUsage" : "X → X / 100",
+    "summary" : "Converts x to x/100 (or computes percentage in RPN/Algebraic expressions).",
+    "title" : "Percentage"
+  },
+  "(" : {
+    "algUsage" : "(a + b) × c",
+    "example" : "(2 + 3) × 4 = 20",
+    "label" : "(",
+    "rpnUsage" : "Not needed in RPN mode.",
+    "summary" : "Groups sub-expressions in Algebraic mode to override operator precedence.",
+    "title" : "Open Parenthesis"
+  },
+  ")" : {
+    "algUsage" : "sin(30)",
+    "example" : "gcd(48, 18) = 6",
+    "label" : ")",
+    "rpnUsage" : "Not needed in RPN mode.",
+    "summary" : "Closes a parenthesized group or function call in Algebraic mode.",
+    "title" : "Close Parenthesis"
+  },
+  "+" : {
+    "algUsage" : "a + b",
+    "example" : "RPN: 8 → ENTER → 5 → + = 13",
+    "label" : "+",
+    "rpnUsage" : "Y, X → Y + X",
+    "summary" : "Adds two real numbers, complex numbers, matrices, or compatible physical quantities.",
+    "title" : "Addition"
+  },
+  "," : {
+    "algUsage" : "fn(arg1, arg2)",
+    "example" : "gcd(48, 18) = 6",
+    "label" : ",",
+    "rpnUsage" : "Algebraic mode only.",
+    "summary" : "Separates arguments in two-argument Algebraic functions such as gcd(a, b), lcm(a, b), and hypot(a, b).",
+    "title" : "Argument Separator"
+  },
+  "." : {
+    "algUsage" : "Appends '.' to current number",
+    "example" : "3 → . → 1 → 4 = 3.14",
+    "label" : ".",
+    "rpnUsage" : "Appends '.' to current entry",
+    "summary" : "Inserts a decimal point into the number being entered.",
+    "title" : "Decimal Point"
+  },
+  "0" : {
+    "algUsage" : "Inserts '0' at the cursor",
+    "example" : "Tap 0 to type; press and hold for its amber function.",
+    "label" : "0",
+    "rpnUsage" : "Appends '0' to the X entry buffer",
+    "summary" : "Enters the numeral 0. Use 2nd + 0 or press and hold 0 to trigger the amber function printed above it.",
+    "title" : "Digit 0"
+  },
+  "1" : {
+    "algUsage" : "Inserts '1' at the cursor",
+    "example" : "Tap 1 to type; press and hold for its amber function.",
+    "label" : "1",
+    "rpnUsage" : "Appends '1' to the X entry buffer",
+    "summary" : "Enters the numeral 1. Use 2nd + 1 or press and hold 1 to trigger the amber function printed above it.",
+    "title" : "Digit 1"
+  },
+  "1/x" : {
+    "algUsage" : "x^(−1)",
+    "example" : "RPN: 4 → 1/x = 1/4 (or 0.25)",
+    "label" : "1/x",
+    "rpnUsage" : "X → 1/X",
+    "summary" : "Computes the multiplicative inverse 1 ÷ x.",
+    "title" : "Reciprocal"
+  },
+  "10ˣ" : {
+    "algUsage" : "10^x",
+    "example" : "RPN: 3 → 2nd → log = 1000",
+    "label" : "10ˣ",
+    "rpnUsage" : "X → 10ˣ",
+    "summary" : "Computes 10 raised to the power x.",
+    "title" : "Power of 10"
+  },
+  "16b" : {
+    "algUsage" : "Tap to cycle 64b → 32b → 16b → 8b",
+    "example" : "In 16b UNS: 0xFFFF = 65535",
+    "label" : "16b",
+    "rpnUsage" : "Tap to cycle 64b → 32b → 16b → 8b",
+    "summary" : "Cycles programmer integer word width across 64-bit, 32-bit, 16-bit, and 8-bit wrapping.",
+    "title" : "Word Size (16-bit)"
+  },
+  "2" : {
+    "algUsage" : "Inserts '2' at the cursor",
+    "example" : "Tap 2 to type; press and hold for its amber function.",
+    "label" : "2",
+    "rpnUsage" : "Appends '2' to the X entry buffer",
+    "summary" : "Enters the numeral 2. Use 2nd + 2 or press and hold 2 to trigger the amber function printed above it.",
+    "title" : "Digit 2"
+  },
+  "2nd" : {
+    "algUsage" : "Tap 2nd, then tap any key with an amber label above it.",
+    "example" : "5 → 2nd → 1/x (x!) = 120",
+    "label" : "2nd",
+    "rpnUsage" : "Tap 2nd, then tap any key with an amber label above it.",
+    "summary" : "Arms the amber secondary function printed above every key for your next keypress. You can also press and hold any key directly to invoke its amber function without tapping 2nd.",
+    "title" : "Secondary Shift Key"
+  },
+  "2ˣ" : {
+    "algUsage" : "2^x",
+    "example" : "RPN: 16 → 2nd → ÷ = 65536",
+    "label" : "2ˣ",
+    "rpnUsage" : "X → 2ˣ",
+    "summary" : "Computes 2 raised to the power x.",
+    "title" : "Power of 2"
+  },
+  "3" : {
+    "algUsage" : "Inserts '3' at the cursor",
+    "example" : "Tap 3 to type; press and hold for its amber function.",
+    "label" : "3",
+    "rpnUsage" : "Appends '3' to the X entry buffer",
+    "summary" : "Enters the numeral 3. Use 2nd + 3 or press and hold 3 to trigger the amber function printed above it.",
+    "title" : "Digit 3"
+  },
+  "32b" : {
+    "algUsage" : "Tap to cycle 64b → 32b → 16b → 8b",
+    "example" : "In 32b: wraps at 2³²",
+    "label" : "32b",
+    "rpnUsage" : "Tap to cycle 64b → 32b → 16b → 8b",
+    "summary" : "Cycles programmer integer word width across 64-bit, 32-bit, 16-bit, and 8-bit wrapping.",
+    "title" : "Word Size (32-bit)"
+  },
+  "4" : {
+    "algUsage" : "Inserts '4' at the cursor",
+    "example" : "Tap 4 to type; press and hold for its amber function.",
+    "label" : "4",
+    "rpnUsage" : "Appends '4' to the X entry buffer",
+    "summary" : "Enters the numeral 4. Use 2nd + 4 or press and hold 4 to trigger the amber function printed above it.",
+    "title" : "Digit 4"
+  },
+  "5" : {
+    "algUsage" : "Inserts '5' at the cursor",
+    "example" : "Tap 5 to type; press and hold for its amber function.",
+    "label" : "5",
+    "rpnUsage" : "Appends '5' to the X entry buffer",
+    "summary" : "Enters the numeral 5. Use 2nd + 5 or press and hold 5 to trigger the amber function printed above it.",
+    "title" : "Digit 5"
+  },
+  "6" : {
+    "algUsage" : "Inserts '6' at the cursor",
+    "example" : "Tap 6 to type; press and hold for its amber function.",
+    "label" : "6",
+    "rpnUsage" : "Appends '6' to the X entry buffer",
+    "summary" : "Enters the numeral 6. Use 2nd + 6 or press and hold 6 to trigger the amber function printed above it.",
+    "title" : "Digit 6"
+  },
+  "64b" : {
+    "algUsage" : "Tap to cycle 64b → 32b → 16b → 8b",
+    "example" : "Default 64-bit integer width",
+    "label" : "64b",
+    "rpnUsage" : "Tap to cycle 64b → 32b → 16b → 8b",
+    "summary" : "Cycles programmer integer word width across 64-bit, 32-bit, 16-bit, and 8-bit wrapping.",
+    "title" : "Word Size (64-bit)"
+  },
+  "7" : {
+    "algUsage" : "Inserts '7' at the cursor",
+    "example" : "Tap 7 to type; press and hold for its amber function.",
+    "label" : "7",
+    "rpnUsage" : "Appends '7' to the X entry buffer",
+    "summary" : "Enters the numeral 7. Use 2nd + 7 or press and hold 7 to trigger the amber function printed above it.",
+    "title" : "Digit 7"
+  },
+  "8" : {
+    "algUsage" : "Inserts '8' at the cursor",
+    "example" : "Tap 8 to type; press and hold for its amber function.",
+    "label" : "8",
+    "rpnUsage" : "Appends '8' to the X entry buffer",
+    "summary" : "Enters the numeral 8. Use 2nd + 8 or press and hold 8 to trigger the amber function printed above it.",
+    "title" : "Digit 8"
+  },
+  "8b" : {
+    "algUsage" : "Tap to cycle 64b → 32b → 16b → 8b",
+    "example" : "In 8b SGN: 0xFF = −1",
+    "label" : "8b",
+    "rpnUsage" : "Tap to cycle 64b → 32b → 16b → 8b",
+    "summary" : "Cycles programmer integer word width across 64-bit, 32-bit, 16-bit, and 8-bit wrapping.",
+    "title" : "Word Size (8-bit)"
+  },
+  "9" : {
+    "algUsage" : "Inserts '9' at the cursor",
+    "example" : "Tap 9 to type; press and hold for its amber function.",
+    "label" : "9",
+    "rpnUsage" : "Appends '9' to the X entry buffer",
+    "summary" : "Enters the numeral 9. Use 2nd + 9 or press and hold 9 to trigger the amber function printed above it.",
+    "title" : "Digit 9"
+  },
+  "<<" : {
+    "algUsage" : "RPN bitwise shift",
+    "example" : "1 → ENTER → 8 → << = 256",
+    "label" : "<<",
+    "rpnUsage" : "Y, X → Y << X",
+    "summary" : "Shifts the bits of Y left by X positions (equivalent to multiplying by 2^X for integers).",
+    "title" : "Bitwise Left Shift"
+  },
+  "=" : {
+    "algUsage" : "Evaluates expression",
+    "example" : "sin(30) + 5! → = 120.5",
+    "label" : "=",
+    "rpnUsage" : "Use ENTER in RPN mode.",
+    "summary" : "Evaluates the current Algebraic expression and stores the result in ANS and History.",
+    "title" : "Evaluate Expression"
+  },
+  ">>" : {
+    "algUsage" : "RPN bitwise shift",
+    "example" : "256 → ENTER → 4 → >> = 16",
+    "label" : ">>",
+    "rpnUsage" : "Y, X → Y >> X",
+    "summary" : "Shifts the bits of Y right by X positions (arithmetic right shift).",
+    "title" : "Bitwise Right Shift"
+  },
+  "AC" : {
+    "algUsage" : "Clears current expression",
+    "example" : "2nd → ⌫ clears everything",
+    "label" : "AC",
+    "rpnUsage" : "Clears all stack registers",
+    "summary" : "Resets the entire RPN stack (X, Y, Z, T) to zero, or clears the entire Algebraic expression.",
+    "title" : "All Clear (Clear Stack)"
+  },
+  "AI" : {
+    "algUsage" : "Evaluates natural-language math and pushes verified results to ANS",
+    "example" : "Tap AI and ask \"Convert 100 km to mi\" or \"GCD of 48 and 18\"",
+    "label" : "AI",
+    "rpnUsage" : "Shows exact RPN keystroke steps and lets you Push results to X",
+    "summary" : "Ask math, unit conversion, loan/finance, or RPN questions in plain English. Runs on-device (100% private); every number is computed by CoralCore's exact math engine.",
+    "title" : "Coral AI Assistant & RPN Coach"
+  },
+  "ALG" : {
+    "algUsage" : "Type full expressions like 3×π÷2 + 4÷5 then tap =",
+    "example" : "sin(30) + 5! → = 120.5",
+    "label" : "ALG",
+    "rpnUsage" : "Tap RPN/ALG in the top bar to switch input modes",
+    "summary" : "Standard textbook expression entry with parentheses, cursor navigation, live evaluated preview, and exact symbolic fractions.",
+    "title" : "Algebraic Expression Mode"
+  },
+  "AND" : {
+    "algUsage" : "a AND b",
+    "example" : "12 → ENTER → 10 → AND = 8",
+    "label" : "AND",
+    "rpnUsage" : "Y, X → Y AND X",
+    "summary" : "Performs a bitwise AND on two integers (each bit is 1 only if both corresponding bits are 1).",
+    "title" : "Bitwise AND"
+  },
+  "ANS" : {
+    "algUsage" : "ANS + 10",
+    "example" : "After 5×5 = 25, ANS + 5 = 30",
+    "label" : "ANS",
+    "rpnUsage" : "Use LASTx in RPN mode.",
+    "summary" : "Inserts the most recently evaluated Algebraic result.",
+    "title" : "Previous Answer"
+  },
+  "BASE" : {
+    "algUsage" : "Convert values and evaluate bitwise expressions",
+    "example" : "Tap BASE to reveal the inline programmer bar",
+    "label" : "BASE",
+    "rpnUsage" : "Convert X between bases and apply bitwise ops on Y, X",
+    "summary" : "Reveals an inline scrollable programmer row with HEX, DEC, OCT, BIN base conversion plus AND, OR, XOR, NOT, <<, and >> bitwise operators.",
+    "title" : "Programmer / Base-N Strip"
+  },
+  "BIN" : {
+    "algUsage" : "Converts current value to BIN",
+    "example" : "10 → BIN = 0b1010",
+    "label" : "BIN",
+    "rpnUsage" : "Converts X to BIN",
+    "summary" : "Converts the current integer value to Base-2 (Binary) representation.",
+    "title" : "Binary (Base 2)"
+  },
+  "C" : {
+    "algUsage" : "Clears current expression",
+    "example" : "Tap C to start a new expression",
+    "label" : "C",
+    "rpnUsage" : "Shown as CLx in RPN mode.",
+    "summary" : "Clears the current Algebraic expression line.",
+    "title" : "Clear Entry"
+  },
+  "CEIL" : {
+    "algUsage" : "ceil(x)",
+    "example" : "RPN: 2.3 → 2nd → FLR (CEIL) = 3",
+    "label" : "CEIL",
+    "rpnUsage" : "X → ceil(X)",
+    "summary" : "Rounds x upward to the smallest integer ≥ x.",
+    "title" : "Ceiling (⌈x⌉)"
+  },
+  "CLx" : {
+    "algUsage" : "Shown as C in Algebraic mode.",
+    "example" : "Tap CLx to re-enter X without disturbing Y",
+    "label" : "CLx",
+    "rpnUsage" : "Sets X = 0 (stack does not drop)",
+    "summary" : "Resets only the X register to 0 while keeping Y, Z, and T intact.",
+    "title" : "Clear X Register"
+  },
+  "CPLX" : {
+    "algUsage" : "Type 3 + 4×i then evaluate",
+    "example" : "Tap CPLX, then tap ? again to inspect any CPLX key",
+    "label" : "CPLX",
+    "rpnUsage" : "Enter 3, ENTER, 4, i, ×, + for 3+4i",
+    "summary" : "Reveals an inline soft-key row directly above the keypad with i, conj, Re, Im, arg, and R↔P (rectangular/polar conversion).",
+    "title" : "Complex Numbers Strip"
+  },
+  "DEC" : {
+    "algUsage" : "Converts current value to DEC",
+    "example" : "0xFF → DEC = 255",
+    "label" : "DEC",
+    "rpnUsage" : "Converts X to DEC",
+    "summary" : "Converts the current integer value to Base-10 (Decimal) representation.",
+    "title" : "Decimal (Base 10)"
+  },
+  "DEC_MODE" : {
+    "algUsage" : "Also toggled via the S↔D key",
+    "example" : "(15π + 8)/10 → 5.51238898038",
+    "label" : "FLT",
+    "rpnUsage" : "Also toggled via the S↔D key",
+    "summary" : "Displays all results as floating-point decimals according to the active NORM / FIX / SCI / ENG format. Tap to toggle back to EXACT symbolic fractions.",
+    "title" : "Floating-Point Decimal Mode"
+  },
+  "DEG" : {
+    "algUsage" : "Affects sin, cos, tan, inverse trig, and complex arg",
+    "example" : "Tap DEG on the LCD to cycle DEG → RAD → GRAD",
+    "label" : "DEG",
+    "rpnUsage" : "Affects sin, cos, tan, inverse trig, and complex arg",
+    "summary" : "Degrees (360° per full circle). Tap this LCD badge to cycle between DEG, RAD, and GRAD.",
+    "title" : "Angle Unit (DEG)"
+  },
+  "DROP" : {
+    "algUsage" : "RPN mode only.",
+    "example" : "2nd → R↓ discards X",
+    "label" : "DROP",
+    "rpnUsage" : "Drops X; shifts stack down",
+    "summary" : "Removes the X register and drops Y into X (Z into Y, etc.).",
+    "title" : "Drop X Register"
+  },
+  "EE" : {
+    "algUsage" : "Appends exponent 'e' to current number",
+    "example" : "1.5 → EE → 6 = 1,500,000",
+    "label" : "EE",
+    "rpnUsage" : "Appends exponent 'e' to current entry",
+    "summary" : "Starts scientific notation exponent entry (e.g., 6.022e23). Use ± after EE for negative exponents.",
+    "title" : "Enter Exponent (×10ⁿ)"
+  },
+  "ENTER" : {
+    "algUsage" : "Not shown in Algebraic mode (replaced by =).",
+    "example" : "3 → ENTER → 4 → + = 7",
+    "label" : "ENTER",
+    "rpnUsage" : "Commits entry and lifts stack (X → Y → Z → T)",
+    "summary" : "Commits the number you are typing onto the RPN stack and duplicates X into Y so you can type the next operand.",
+    "title" : "Enter / Push Stack"
+  },
+  "EXACT" : {
+    "algUsage" : "Also toggled via the S↔D key",
+    "example" : "3×π÷2 + 4÷5 = (15π + 8)/10",
+    "label" : "EXACT",
+    "rpnUsage" : "Also toggled via the S↔D key",
+    "summary" : "Displays fractions, π multiples, radicals, and linear combinations in exact textbook form (e.g., (15π + 8)/10 or √2/2) whenever possible. Tap to toggle EXACT ↔ DEC.",
+    "title" : "Exact Symbolic Mode"
+  },
+  "FIB" : {
+    "algUsage" : "fib(n)",
+    "example" : "RPN: 10 → FIB = 55",
+    "label" : "FIB",
+    "rpnUsage" : "X → F(X)",
+    "summary" : "Computes the exact n-th Fibonacci number F(n) for 0 ≤ n ≤ 1000 using BigInt precision.",
+    "title" : "Fibonacci Number"
+  },
+  "FIN" : {
+    "algUsage" : "Push any solved value or root to ANS",
+    "example" : "Tap FIN to solve mortgage payments or cubic roots",
+    "label" : "FIN",
+    "rpnUsage" : "Push any solved TVM value or polynomial root straight to X",
+    "summary" : "Time Value of Money solver (N, I/Y, PV, PMT, FV with BGN/END compounding) plus a Quadratic & Cubic polynomial root finder supporting both real and complex roots.",
+    "title" : "Financial (TVM) & Polynomial Solver"
+  },
+  "FLR" : {
+    "algUsage" : "floor(x)",
+    "example" : "RPN: −2.3 → FLR = −3",
+    "label" : "FLR",
+    "rpnUsage" : "X → floor(X)",
+    "summary" : "Rounds x downward to the greatest integer ≤ x.",
+    "title" : "Floor (⌊x⌋)"
+  },
+  "FMT_ENG" : {
+    "algUsage" : "Formats expression results and live preview",
+    "example" : "Tap ENG on the LCD to cycle formats; adjust places in Settings",
+    "label" : "ENG",
+    "rpnUsage" : "Formats all stack registers (X, Y, Z, T / L1…Ln)",
+    "summary" : "Displays numbers with exponents that are multiples of 3, using SI prefixes (f, p, n, µ, m, k, M, G, T, P) when enabled in Settings. Tap to cycle NORM → FIX → SCI → ENG.",
+    "title" : "Engineering Notation & SI Prefixes (ENG)"
+  },
+  "FMT_FIX" : {
+    "algUsage" : "Formats expression results and live preview",
+    "example" : "Tap FIX on the LCD to cycle formats; adjust places in Settings",
+    "label" : "FIX",
+    "rpnUsage" : "Formats all stack registers (X, Y, Z, T / L1…Ln)",
+    "summary" : "Rounds every displayed value to a fixed number of decimal places (configurable in Settings). Tap to cycle NORM → FIX → SCI → ENG.",
+    "title" : "Fixed Decimal Places (FIX)"
+  },
+  "FMT_NORM" : {
+    "algUsage" : "Formats expression results and live preview",
+    "example" : "Tap NORM on the LCD to cycle formats; adjust places in Settings",
+    "label" : "NORM",
+    "rpnUsage" : "Formats all stack registers (X, Y, Z, T / L1…Ln)",
+    "summary" : "Displays numbers in standard decimal notation, automatically switching to scientific notation only for very large or very small values. Tap to cycle NORM → FIX → SCI → ENG.",
+    "title" : "Normal Display Format"
+  },
+  "FMT_SCI" : {
+    "algUsage" : "Formats expression results and live preview",
+    "example" : "Tap SCI on the LCD to cycle formats; adjust places in Settings",
+    "label" : "SCI",
+    "rpnUsage" : "Formats all stack registers (X, Y, Z, T / L1…Ln)",
+    "summary" : "Displays every number in normalized scientific notation (a × 10ⁿ) with configurable significant digits in Settings. Tap to cycle NORM → FIX → SCI → ENG.",
+    "title" : "Scientific Notation (SCI)"
+  },
+  "FP" : {
+    "algUsage" : "fp(x)",
+    "example" : "RPN: 3.14159 → FP = 0.14159",
+    "label" : "FP",
+    "rpnUsage" : "X → fractional part of X",
+    "summary" : "Extracts the fractional portion of x after the decimal point (classic RPN FP function).",
+    "title" : "Fractional Part"
+  },
+  "GCD" : {
+    "algUsage" : "gcd(a, b)",
+    "example" : "RPN: 48 → ENTER → 18 → GCD = 6",
+    "label" : "GCD",
+    "rpnUsage" : "Y, X → gcd(Y, X)",
+    "summary" : "Computes the largest positive integer that divides both integers evenly using exact BigInt arithmetic.",
+    "title" : "Greatest Common Divisor (GCM / GCF)"
+  },
+  "GRAD" : {
+    "algUsage" : "Affects sin, cos, tan, inverse trig, and complex arg",
+    "example" : "Tap GRAD on the LCD to cycle DEG → RAD → GRAD",
+    "label" : "GRAD",
+    "rpnUsage" : "Affects sin, cos, tan, inverse trig, and complex arg",
+    "summary" : "Gradians (400g per full circle, 100g per right angle). Tap this LCD badge to cycle between DEG, RAD, and GRAD.",
+    "title" : "Angle Unit (GRAD)"
+  },
+  "GRAPH" : {
+    "algUsage" : "Plot expressions and solve numerically",
+    "example" : "Tap GRAPH to plot sin(x) or find roots of x² − 2",
+    "label" : "GRAPH",
+    "rpnUsage" : "Push solver roots, derivatives, or integrals to X",
+    "summary" : "Plot multiple functions y = f(x) with pan/zoom/trace, or switch to the Numerical Solver for root-finding (Brent/Bisection), numerical derivatives f'(x), and definite integrals ∫f(x)dx.",
+    "title" : "2D Graphing & Numerical Solver"
+  },
+  "HEX" : {
+    "algUsage" : "Converts current value to HEX",
+    "example" : "255 → 2nd → − = 0xFF",
+    "label" : "HEX",
+    "rpnUsage" : "Converts X to HEX",
+    "summary" : "Converts the current integer value to Base-16 (Hexadecimal) representation.",
+    "title" : "Convert to Hexadecimal"
+  },
+  "HYP" : {
+    "algUsage" : "hypot(a, b)",
+    "example" : "RPN: 3 → ENTER → 4 → HYP = 5",
+    "label" : "HYP",
+    "rpnUsage" : "Y, X → √(Y² + X²)",
+    "summary" : "Computes √(a² + b²) — the length of the hypotenuse of a right triangle with legs a and b.",
+    "title" : "Pythagorean Hypotenuse"
+  },
+  "IP" : {
+    "algUsage" : "ip(x)",
+    "example" : "RPN: −3.89 → 2nd → FP = −3",
+    "label" : "IP",
+    "rpnUsage" : "X → integer part of X",
+    "summary" : "Truncates x toward zero, returning only the integer portion (classic RPN IP function).",
+    "title" : "Integer Part"
+  },
+  "Im" : {
+    "algUsage" : "im(z)",
+    "example" : "3 + 4i → Im = 4",
+    "label" : "Im",
+    "rpnUsage" : "X → Im(X)",
+    "summary" : "Extracts the imaginary coefficient b from a complex number a + bi.",
+    "title" : "Imaginary Part"
+  },
+  "LASTx" : {
+    "algUsage" : "Use ANS in Algebraic mode.",
+    "example" : "10 → ENTER → 3 → ÷ → 2nd → ENTER recalls 3",
+    "label" : "LASTx",
+    "rpnUsage" : "Pushes previous X register onto stack",
+    "summary" : "Pushes the value that was in the X register immediately before the previous calculation—great for recovering from mistakes or reusing a divisor.",
+    "title" : "Recall Last X"
+  },
+  "LCM" : {
+    "algUsage" : "lcm(a, b)",
+    "example" : "RPN: 12 → ENTER → 18 → 2nd → GCD = 36",
+    "label" : "LCM",
+    "rpnUsage" : "Y, X → lcm(Y, X)",
+    "summary" : "Computes the smallest positive integer divisible by both integers—also gives the Lowest Common Denominator (LCD) of two fractions.",
+    "title" : "Least Common Multiple (LCD)"
+  },
+  "M+" : {
+    "algUsage" : "Adds current value to M",
+    "example" : "10 → 2nd → 1 adds 10 to M",
+    "label" : "M+",
+    "rpnUsage" : "Adds X to M",
+    "summary" : "Adds the current value to memory register M (M ← M + X).",
+    "title" : "Memory Add"
+  },
+  "MAT" : {
+    "algUsage" : "Push any result back to ANS",
+    "example" : "Tap MAT (or 2nd → 0) to open Matrix Workspace",
+    "label" : "MAT",
+    "rpnUsage" : "Push any matrix or scalar result back to the RPN stack",
+    "summary" : "Opens the full Matrix editor for 1×1 to 4×4 matrices: determinant, inverse, RREF, transpose, A+B, A−B, A×B, and solving A·x = b.",
+    "title" : "Matrix & Linear Algebra Workspace"
+  },
+  "MC" : {
+    "algUsage" : "Clears variable M",
+    "example" : "2nd → CLx clears M",
+    "label" : "MC",
+    "rpnUsage" : "Clears variable M",
+    "summary" : "Clears memory register M.",
+    "title" : "Memory Clear"
+  },
+  "M−" : {
+    "algUsage" : "Subtracts current value from M",
+    "example" : "4 → 2nd → 2 subtracts 4 from M",
+    "label" : "M−",
+    "rpnUsage" : "Subtracts X from M",
+    "summary" : "Subtracts the current value from memory register M (M ← M − X).",
+    "title" : "Memory Subtract"
+  },
+  "NOT" : {
+    "algUsage" : "NOT(x)",
+    "example" : "0 → NOT = −1",
+    "label" : "NOT",
+    "rpnUsage" : "X → NOT(X)",
+    "summary" : "Inverts all bits of an integer (two's complement bitwise negation).",
+    "title" : "Bitwise NOT (Complement)"
+  },
+  "OCT" : {
+    "algUsage" : "Converts current value to OCT",
+    "example" : "64 → OCT = 0o100",
+    "label" : "OCT",
+    "rpnUsage" : "Converts X to OCT",
+    "summary" : "Converts the current integer value to Base-8 (Octal) representation.",
+    "title" : "Octal (Base 8)"
+  },
+  "OR" : {
+    "algUsage" : "a OR b",
+    "example" : "12 → ENTER → 10 → OR = 14",
+    "label" : "OR",
+    "rpnUsage" : "Y, X → Y OR X",
+    "summary" : "Performs a bitwise OR on two integers (each bit is 1 if either corresponding bit is 1).",
+    "title" : "Bitwise OR"
+  },
+  "PROG" : {
+    "algUsage" : "Call custom formulas by name inside expressions",
+    "example" : "Tap PROG to run built-in Circle Area or C→F programs",
+    "label" : "PROG",
+    "rpnUsage" : "Run keystroke programs directly against the live RPN stack",
+    "summary" : "Define reusable multi-parameter formulas (like hyp(a, b)) or run classic RPN keystroke programs directly on your stack.",
+    "title" : "Programs & Custom Formulas"
+  },
+  "P≥x" : {
+    "algUsage" : "nextp(x)",
+    "example" : "RPN: 100 → 2nd → FIB = 101",
+    "label" : "P≥x",
+    "rpnUsage" : "X → smallest prime ≥ X",
+    "summary" : "Finds the smallest prime number greater than or equal to x. If x is already prime, returns x.",
+    "title" : "Next Prime ≥ x"
+  },
+  "RAD" : {
+    "algUsage" : "Affects sin, cos, tan, inverse trig, and complex arg",
+    "example" : "Tap RAD on the LCD to cycle DEG → RAD → GRAD",
+    "label" : "RAD",
+    "rpnUsage" : "Affects sin, cos, tan, inverse trig, and complex arg",
+    "summary" : "Radians (2π rad per full circle). Tap this LCD badge to cycle between DEG, RAD, and GRAD.",
+    "title" : "Angle Unit (RAD)"
+  },
+  "RAN" : {
+    "algUsage" : "Inserts random number in [0, 1)",
+    "example" : "2nd → RND ≈ 0.42718…",
+    "label" : "RAN",
+    "rpnUsage" : "Pushes random number in [0, 1) to X",
+    "summary" : "Pushes a uniform pseudo-random decimal in [0, 1) onto the stack or into the expression.",
+    "title" : "Random Number"
+  },
+  "RCL" : {
+    "algUsage" : "Inserts M",
+    "example" : "2nd → STO recalls M",
+    "label" : "RCL",
+    "rpnUsage" : "Pushes M onto stack",
+    "summary" : "Recalls the value stored in memory register M onto the stack or into the expression.",
+    "title" : "Recall Memory (M)"
+  },
+  "RND" : {
+    "algUsage" : "rnd(x)",
+    "example" : "RPN: 3.6 → RND = 4",
+    "label" : "RND",
+    "rpnUsage" : "X → round(X)",
+    "summary" : "Rounds x to the nearest whole integer.",
+    "title" : "Round to Nearest Integer"
+  },
+  "RPN" : {
+    "algUsage" : "Current stack X transfers cleanly to ANS when switching",
+    "example" : "3 → ENTER → 4 → + = 7",
+    "label" : "RPN",
+    "rpnUsage" : "Tap RPN/ALG in the top bar to switch input modes",
+    "summary" : "Classic stack-based entry: enter operands first, then tap the operator. Eliminates parentheses and lets you chain complex calculations naturally.",
+    "title" : "Reverse Polish Notation Mode"
+  },
+  "Re" : {
+    "algUsage" : "re(z)",
+    "example" : "3 + 4i → Re = 3",
+    "label" : "Re",
+    "rpnUsage" : "X → Re(X)",
+    "summary" : "Extracts the real component a from a complex number a + bi.",
+    "title" : "Real Part"
+  },
+  "R↑" : {
+    "algUsage" : "RPN mode only.",
+    "example" : "2nd → x↔y rotates stack up",
+    "label" : "R↑",
+    "rpnUsage" : "T, Z, Y, X → Z, Y, X, T",
+    "summary" : "Rotates the RPN stack upward: T moves to X, and X → Y → Z → T.",
+    "title" : "Roll Stack Up"
+  },
+  "R↓" : {
+    "algUsage" : "RPN mode only.",
+    "example" : "Tap R↓ repeatedly to cycle through X, Y, Z, T",
+    "label" : "R↓",
+    "rpnUsage" : "T, Z, Y, X → X, T, Z, Y",
+    "summary" : "Rotates the RPN stack downward so you can inspect or bring upper registers into X without losing any values.",
+    "title" : "Roll Stack Down"
+  },
+  "R↔P" : {
+    "algUsage" : "Converts ANS between a+bi and r∠θ",
+    "example" : "3 + 4i → 2nd → 3 = 5 ∠ 53.13°",
+    "label" : "R↔P",
+    "rpnUsage" : "Converts X between a+bi and r∠θ",
+    "summary" : "Toggles a complex number between rectangular (a + bi) and polar (r ∠ θ) display.",
+    "title" : "Rectangular ↔ Polar Form"
+  },
+  "SCI" : {
+    "algUsage" : "Shows main scientific & Algebraic keypad",
+    "example" : "Tap SCI to collapse CPLX or BASE rows",
+    "label" : "SCI",
+    "rpnUsage" : "Shows main scientific & RPN keypad",
+    "summary" : "Returns to the standard scientific keypad without extra inline soft-menu rows.",
+    "title" : "Scientific Mode (Default)"
+  },
+  "SGN" : {
+    "algUsage" : "Tap to toggle SGN ↔ UNS",
+    "example" : "8b SGN: 0xFF = −1",
+    "label" : "SGN",
+    "rpnUsage" : "Tap to toggle SGN ↔ UNS",
+    "summary" : "Interprets Base-N integers as signed two's-complement values. Tap to toggle Unsigned (UNS).",
+    "title" : "Signed Two's Complement"
+  },
+  "STAT" : {
+    "algUsage" : "Push computed statistics back to ANS",
+    "example" : "Tap STAT (or 2nd → +) to open Statistics",
+    "label" : "STAT",
+    "rpnUsage" : "Push computed statistics back to the stack",
+    "summary" : "Opens the Statistics workspace for descriptive stats (mean, median, σ, variance), Linear/Log/Exp/Power regression with R², and Normal, Binomial, & Poisson distributions.",
+    "title" : "Statistics & Probability Workspace"
+  },
+  "STO" : {
+    "algUsage" : "Stores current value into variable M",
+    "example" : "42 → STO saves 42 in M",
+    "label" : "STO",
+    "rpnUsage" : "Stores X into variable M",
+    "summary" : "Saves the current value into memory register M. Tap the chip icon in the top bar to manage all named variables.",
+    "title" : "Store to Memory (M)"
+  },
+  "S↔D" : {
+    "algUsage" : "Switches EXACT / DEC display",
+    "example" : "1 → ENTER → 3 → ÷ → S↔D toggles 1/3 ↔ 0.333333…",
+    "label" : "S↔D",
+    "rpnUsage" : "Switches EXACT / DEC display",
+    "summary" : "Toggles the display between exact symbolic/fraction form (e.g., 1/3, √2, π/2) and floating-point decimal form.",
+    "title" : "Symbolic ↔ Decimal Toggle"
+  },
+  "UNDO" : {
+    "algUsage" : "Tap ↩, swipe right on the LCD, or press ⌘Z",
+    "example" : "3 ENTER 4 × → 12, then UNDO → 3 and 4 back on the stack",
+    "label" : "UNDO",
+    "rpnUsage" : "Tap the ↩ button on the LCD, or press ⌘Z on a hardware keyboard",
+    "summary" : "Restores the stack and expression to how they were before the last operation. Up to 30 steps are kept.",
+    "title" : "Undo Last Operation"
+  },
+  "UNIT" : {
+    "algUsage" : "Convert values or insert physical constants",
+    "example" : "Tap UNIT (or 2nd → .) to browse units & constants",
+    "label" : "UNIT",
+    "rpnUsage" : "Attach units to X or push constants onto the stack",
+    "summary" : "Opens the unit converter (Length, Mass, Time, Temp, Energy, Power, Pressure, Speed, Data, etc.) and CODATA physical constants (c, h, G, k_B, N_A).",
+    "title" : "Units & Physical Constants"
+  },
+  "UNS" : {
+    "algUsage" : "Tap to toggle UNS ↔ SGN",
+    "example" : "8b UNS: 0xFF = 255",
+    "label" : "UNS",
+    "rpnUsage" : "Tap to toggle UNS ↔ SGN",
+    "summary" : "Interprets Base-N integers as unsigned non-negative values. Tap to toggle Signed (SGN).",
+    "title" : "Unsigned Integer"
+  },
+  "XOR" : {
+    "algUsage" : "a XOR b",
+    "example" : "12 → ENTER → 10 → XOR = 6",
+    "label" : "XOR",
+    "rpnUsage" : "Y, X → Y XOR X",
+    "summary" : "Performs a bitwise XOR on two integers (each bit is 1 if the corresponding bits differ).",
+    "title" : "Bitwise Exclusive OR"
+  },
+  "arg" : {
+    "algUsage" : "arg(z)",
+    "example" : "1 + i → arg = 45° (in DEG)",
+    "label" : "arg",
+    "rpnUsage" : "X → arg(X)",
+    "summary" : "Computes the phase angle θ of a complex number in the active angle unit (DEG, RAD, or GRAD).",
+    "title" : "Complex Argument (Phase Angle)"
+  },
+  "conj" : {
+    "algUsage" : "conj(z)",
+    "example" : "3 + 4i → conj = 3 − 4i",
+    "label" : "conj",
+    "rpnUsage" : "X → conj(X)",
+    "summary" : "Returns the complex conjugate a − bi of a complex number a + bi (leaves real numbers unchanged).",
+    "title" : "Complex Conjugate"
+  },
+  "cos" : {
+    "algUsage" : "cos(x)",
+    "example" : "RPN: 60 → cos = 0.5 (in DEG)",
+    "label" : "cos",
+    "rpnUsage" : "X → cos(X)",
+    "summary" : "Computes the trigonometric cosine of an angle using the active angle unit (DEG, RAD, or GRAD).",
+    "title" : "Cosine"
+  },
+  "cosh" : {
+    "algUsage" : "cosh(x)",
+    "example" : "RPN: 0 → cosh = 1",
+    "label" : "cosh",
+    "rpnUsage" : "X → cosh(X)",
+    "summary" : "Computes cosh(x) = (eˣ + e⁻ˣ) / 2.",
+    "title" : "Hyperbolic Cosine"
+  },
+  "cosh⁻¹" : {
+    "algUsage" : "acosh(x)",
+    "example" : "RPN: 1 → 2nd → cosh = 0",
+    "label" : "cosh⁻¹",
+    "rpnUsage" : "X → acosh(X)",
+    "summary" : "Computes acosh(x) for x ≥ 1.",
+    "title" : "Inverse Hyperbolic Cosine"
+  },
+  "cos⁻¹" : {
+    "algUsage" : "acos(x)",
+    "example" : "RPN: 0.5 → 2nd → cos = 60°",
+    "label" : "cos⁻¹",
+    "rpnUsage" : "X → cos⁻¹(X)",
+    "summary" : "Computes the principal arccosine of x ∈ [−1, 1] in the active angle unit.",
+    "title" : "Inverse Cosine (Arccosine)"
+  },
+  "e" : {
+    "algUsage" : "Inserts e",
+    "example" : "2nd → π → ln = 1",
+    "label" : "e",
+    "rpnUsage" : "Pushes e onto stack",
+    "summary" : "Inserts Euler's constant e (≈ 2.71828182845905…).",
+    "title" : "Euler's Number"
+  },
+  "eˣ" : {
+    "algUsage" : "exp(x)",
+    "example" : "RPN: 2 → 2nd → ln ≈ 7.389056",
+    "label" : "eˣ",
+    "rpnUsage" : "X → eˣ",
+    "summary" : "Raises Euler's constant e (≈ 2.71828) to the power x.",
+    "title" : "Natural Exponential"
+  },
+  "i" : {
+    "algUsage" : "Inserts i",
+    "example" : "3 + 4×i → |x| = 5",
+    "label" : "i",
+    "rpnUsage" : "Pushes i onto stack",
+    "summary" : "Inserts the imaginary unit i = √(−1) for complex arithmetic.",
+    "title" : "Imaginary Unit"
+  },
+  "ln" : {
+    "algUsage" : "ln(x)",
+    "example" : "RPN: e → ln = 1",
+    "label" : "ln",
+    "rpnUsage" : "X → ln(X)",
+    "summary" : "Computes the base-e logarithm ln(x) for x > 0 (or principal complex logarithm for negative/complex inputs).",
+    "title" : "Natural Logarithm"
+  },
+  "log" : {
+    "algUsage" : "log(x)",
+    "example" : "RPN: 1000 → log = 3",
+    "label" : "log",
+    "rpnUsage" : "X → log₁₀(X)",
+    "summary" : "Computes the base-10 logarithm log₁₀(x).",
+    "title" : "Common Logarithm (Base 10)"
+  },
+  "log₂" : {
+    "algUsage" : "log2(x)",
+    "example" : "RPN: 1024 → 2nd → 9 = 10",
+    "label" : "log₂",
+    "rpnUsage" : "X → log₂(X)",
+    "summary" : "Computes log₂(x) — essential for computer science and information theory.",
+    "title" : "Binary Logarithm (Base 2)"
+  },
+  "mod" : {
+    "algUsage" : "a mod b",
+    "example" : "RPN: 17 → ENTER → 5 → 2nd → 6 (mod) = 2",
+    "label" : "mod",
+    "rpnUsage" : "Y, X → Y mod X",
+    "summary" : "Computes the remainder of Y divided by X.",
+    "title" : "Modulo (Remainder)"
+  },
+  "nCr" : {
+    "algUsage" : "n nCr k",
+    "example" : "RPN: 5 → ENTER → 2 → 2nd → 5 = 10",
+    "label" : "nCr",
+    "rpnUsage" : "Y (n), X (k) → nCr",
+    "summary" : "Computes exact binomial coefficient C(n, k) = n! / (k!(n − k)!).",
+    "title" : "Combinations"
+  },
+  "nPr" : {
+    "algUsage" : "n nPr k",
+    "example" : "RPN: 5 → ENTER → 2 → 2nd → 4 = 20",
+    "label" : "nPr",
+    "rpnUsage" : "Y (n), X (k) → nPr",
+    "summary" : "Computes exact ordered permutations P(n, k) = n! / (n − k)!.",
+    "title" : "Permutations"
+  },
+  "sin" : {
+    "algUsage" : "sin(x)",
+    "example" : "RPN: 30 → sin = 0.5 (in DEG)",
+    "label" : "sin",
+    "rpnUsage" : "X → sin(X)",
+    "summary" : "Computes the trigonometric sine of an angle using the active angle unit (DEG, RAD, or GRAD shown on the LCD).",
+    "title" : "Sine"
+  },
+  "sinh" : {
+    "algUsage" : "sinh(x)",
+    "example" : "RPN: 1 → sinh ≈ 1.175201",
+    "label" : "sinh",
+    "rpnUsage" : "X → sinh(X)",
+    "summary" : "Computes sinh(x) = (eˣ − e⁻ˣ) / 2.",
+    "title" : "Hyperbolic Sine"
+  },
+  "sinh⁻¹" : {
+    "algUsage" : "asinh(x)",
+    "example" : "RPN: 1.1752 → 2nd → sinh ≈ 1",
+    "label" : "sinh⁻¹",
+    "rpnUsage" : "X → asinh(X)",
+    "summary" : "Computes asinh(x) = ln(x + √(x² + 1)).",
+    "title" : "Inverse Hyperbolic Sine"
+  },
+  "sin⁻¹" : {
+    "algUsage" : "asin(x)",
+    "example" : "RPN: 0.5 → 2nd → sin = 30°",
+    "label" : "sin⁻¹",
+    "rpnUsage" : "X → sin⁻¹(X)",
+    "summary" : "Computes the principal arcsine of x ∈ [−1, 1], returning an angle in the active angle unit.",
+    "title" : "Inverse Sine (Arcsine)"
+  },
+  "tan" : {
+    "algUsage" : "tan(x)",
+    "example" : "RPN: 45 → tan = 1 (in DEG)",
+    "label" : "tan",
+    "rpnUsage" : "X → tan(X)",
+    "summary" : "Computes the trigonometric tangent of an angle in the active angle unit.",
+    "title" : "Tangent"
+  },
+  "tanh" : {
+    "algUsage" : "tanh(x)",
+    "example" : "RPN: 1 → tanh ≈ 0.761594",
+    "label" : "tanh",
+    "rpnUsage" : "X → tanh(X)",
+    "summary" : "Computes tanh(x) = sinh(x) / cosh(x).",
+    "title" : "Hyperbolic Tangent"
+  },
+  "tanh⁻¹" : {
+    "algUsage" : "atanh(x)",
+    "example" : "RPN: 0.5 → 2nd → tanh ≈ 0.549306",
+    "label" : "tanh⁻¹",
+    "rpnUsage" : "X → atanh(X)",
+    "summary" : "Computes atanh(x) for |x| < 1.",
+    "title" : "Inverse Hyperbolic Tangent"
+  },
+  "tan⁻¹" : {
+    "algUsage" : "atan(x)",
+    "example" : "RPN: 1 → 2nd → tan = 45°",
+    "label" : "tan⁻¹",
+    "rpnUsage" : "X → tan⁻¹(X)",
+    "summary" : "Computes the principal arctangent of x in the active angle unit.",
+    "title" : "Inverse Tangent (Arctangent)"
+  },
+  "x!" : {
+    "algUsage" : "x!",
+    "example" : "RPN: 5 → 2nd → 1/x = 120",
+    "label" : "x!",
+    "rpnUsage" : "X → X!",
+    "summary" : "Computes exact integer factorial n! = n × (n−1) × … × 1 using arbitrary-precision BigInt math.",
+    "title" : "Factorial"
+  },
+  "x²" : {
+    "algUsage" : "x²",
+    "example" : "RPN: 12 → x² = 144",
+    "label" : "x²",
+    "rpnUsage" : "X → X²",
+    "summary" : "Multiplies x by itself (x²).",
+    "title" : "Square"
+  },
+  "x³" : {
+    "algUsage" : "x³",
+    "example" : "RPN: 4 → 2nd → 7 = 64",
+    "label" : "x³",
+    "rpnUsage" : "X → X³",
+    "summary" : "Raises x to the third power (x³).",
+    "title" : "Cube"
+  },
+  "xʸ" : {
+    "algUsage" : "a^b",
+    "example" : "RPN: 2 → ENTER → 10 → xʸ = 1024",
+    "label" : "xʸ",
+    "rpnUsage" : "Y, X → Y^X",
+    "summary" : "Raises the base to the given exponent.",
+    "title" : "Power (Exponentiation)"
+  },
+  "x↔y" : {
+    "algUsage" : "RPN mode only.",
+    "example" : "2 → ENTER → 10 → x↔y → ÷ = 5",
+    "label" : "x↔y",
+    "rpnUsage" : "Y, X → X, Y",
+    "summary" : "Exchanges the bottom two RPN stack registers (X and Y). Useful when operands were entered in reverse order for subtraction or division.",
+    "title" : "Swap X and Y"
+  },
+  "|x|" : {
+    "algUsage" : "abs(x)",
+    "example" : "RPN: −7 → 2nd → ± = 7",
+    "label" : "|x|",
+    "rpnUsage" : "X → |X|",
+    "summary" : "Returns the non-negative magnitude of a real number, complex number (modulus), or matrix norm.",
+    "title" : "Absolute Value / Magnitude"
+  },
+  "±" : {
+    "algUsage" : "Toggles sign at cursor",
+    "example" : "5 → ± = −5",
+    "label" : "±",
+    "rpnUsage" : "X → −X",
+    "summary" : "Negates the current number (or toggles the exponent sign when entering scientific notation after EE).",
+    "title" : "Change Sign (CHS)"
+  },
+  "×" : {
+    "algUsage" : "a × b",
+    "example" : "RPN: 6 → ENTER → 7 → × = 42",
+    "label" : "×",
+    "rpnUsage" : "Y, X → Y × X",
+    "summary" : "Multiplies two real numbers, complex numbers, matrices, or quantities.",
+    "title" : "Multiplication"
+  },
+  "÷" : {
+    "algUsage" : "a ÷ b",
+    "example" : "RPN: 15 → ENTER → 4 → ÷ = 15/4",
+    "label" : "÷",
+    "rpnUsage" : "Y, X → Y ÷ X",
+    "summary" : "Divides Y by X. Preserves exact fractions when EXACT mode is enabled.",
+    "title" : "Division"
+  },
+  "ʸ√x" : {
+    "algUsage" : "n ʸ√ x",
+    "example" : "RPN: 81 → ENTER → 4 → 2nd → xʸ = 3",
+    "label" : "ʸ√x",
+    "rpnUsage" : "Y, X → X-th root of Y",
+    "summary" : "Computes the X-th root of Y (i.e., Y^(1/X)).",
+    "title" : "Nth Root"
+  },
+  "Δ%" : {
+    "algUsage" : "chg(old, new)",
+    "example" : "RPN: 80 → ENTER → 100 → 2nd → HYP = 25",
+    "label" : "Δ%",
+    "rpnUsage" : "Y (old), X (new) → ((X − Y)/Y) × 100",
+    "summary" : "Computes the percentage change from base value Y to new value X: ((X − Y) / Y) × 100.",
+    "title" : "Percent Change"
+  },
+  "π" : {
+    "algUsage" : "Inserts π",
+    "example" : "π → 2 → ÷ stays exact π/2",
+    "label" : "π",
+    "rpnUsage" : "Pushes π onto stack",
+    "summary" : "Inserts exact symbolic π (≈ 3.14159265358979…).",
+    "title" : "Pi Constant"
+  },
+  "φ" : {
+    "algUsage" : "Inserts φ",
+    "example" : "2nd → S↔D (φ) ≈ 1.618034",
+    "label" : "φ",
+    "rpnUsage" : "Pushes φ onto stack",
+    "summary" : "Inserts the golden ratio φ = (1 + √5) / 2 ≈ 1.61803398874989…",
+    "title" : "Golden Ratio"
+  },
+  "−" : {
+    "algUsage" : "a − b",
+    "example" : "RPN: 10 → ENTER → 3 → − = 7",
+    "label" : "−",
+    "rpnUsage" : "Y, X → Y − X",
+    "summary" : "Subtracts X from Y.",
+    "title" : "Subtraction"
+  },
+  "√x" : {
+    "algUsage" : "√(x)",
+    "example" : "RPN: 144 → 2nd → x² = 12",
+    "label" : "√x",
+    "rpnUsage" : "X → √X",
+    "summary" : "Computes the principal square root √x. Supports exact symbolic/rational simplification and complex roots for negative inputs.",
+    "title" : "Square Root"
+  },
+  "∛x" : {
+    "algUsage" : "∛(x)",
+    "example" : "RPN: −27 → 2nd → 8 = −3",
+    "label" : "∛x",
+    "rpnUsage" : "X → ∛X",
+    "summary" : "Computes the real cube root ∛x (works for negative numbers too).",
+    "title" : "Cube Root"
+  },
+  "⌫" : {
+    "algUsage" : "Deletes token left of cursor",
+    "example" : "123 → ⌫ → 12",
+    "label" : "⌫",
+    "rpnUsage" : "Deletes last digit while typing; clears X if committed",
+    "summary" : "Deletes the last typed digit or token before the cursor.",
+    "title" : "Backspace"
+  }
+}
