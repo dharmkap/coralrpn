@@ -16,6 +16,7 @@ data class DisplayState(
     val preview: String? = null,
     val error: String? = null,
     val canUndo: Boolean = false,
+    val settings: EngineSettings = EngineSettings(),
 ) {
     val isRpn get() = mode == "RPN"
 
@@ -40,8 +41,35 @@ data class DisplayState(
                 preview = o.optString("preview").takeIf { o.has("preview") },
                 error = o.optString("error").takeIf { o.has("error") },
                 canUndo = o.getBoolean("canUndo"),
+                settings = EngineSettings.parse(o.getJSONObject("settings")),
             )
         }
+    }
+}
+
+/** Display settings held by the engine (BridgeSession's EngineSettings). */
+data class EngineSettings(
+    val format: String = "NORM",
+    val places: Int = 4,
+    val preferExact: Boolean = true,
+    val thousandsSeparator: Boolean = true,
+    val siPrefixes: Boolean = true,
+    val unlimitedStack: Boolean = false,
+) {
+    fun toJson(): String = JSONObject()
+        .put("format", format).put("places", places).put("preferExact", preferExact)
+        .put("thousandsSeparator", thousandsSeparator).put("siPrefixes", siPrefixes)
+        .put("unlimitedStack", unlimitedStack).toString()
+
+    companion object {
+        fun parse(o: JSONObject) = EngineSettings(
+            format = o.getString("format"),
+            places = o.getInt("places"),
+            preferExact = o.getBoolean("preferExact"),
+            thousandsSeparator = o.getBoolean("thousandsSeparator"),
+            siPrefixes = o.getBoolean("siPrefixes"),
+            unlimitedStack = o.getBoolean("unlimitedStack"),
+        )
     }
 }
 

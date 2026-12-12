@@ -97,6 +97,26 @@ extension DisplayState {
     var withoutUndo: DisplayState {
         DisplayState(mode: mode, angle: angle, stack: stack, entry: entry, expression: expression,
                      beforeCursor: beforeCursor, afterCursor: afterCursor, lastExpression: lastExpression,
-                     ans: ans, preview: preview, error: error, canUndo: false)
+                     ans: ans, preview: preview, error: error, canUndo: false, settings: settings)
     }
+}
+
+@Test("Settings change the display format and are refused when invalid")
+func settings() {
+    var s = BridgeSession()
+    _ = s.performJSON(digit("2"))
+    _ = s.performJSON(op("sqrt"))
+    #expect(s.state.stack.last?.value == "√2")
+    var fix = s.state.settings
+    fix.format = "FIX"; fix.places = 3; fix.preferExact = false
+    let json = String(decoding: try! JSONEncoder().encode(fix), as: UTF8.self)
+    let applied = s.configure(json)
+    #expect(applied)
+    #expect(s.state.stack.last?.value == "1.414")
+    var bad = s.state.settings
+    bad.places = 40
+    let refused = s.configure(String(decoding: try! JSONEncoder().encode(bad), as: UTF8.self))
+    let garbage = s.configure("{}")
+    #expect(!refused && !garbage)
+    #expect(s.state.settings == fix)
 }

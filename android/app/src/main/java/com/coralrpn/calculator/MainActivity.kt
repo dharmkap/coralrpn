@@ -3,6 +3,7 @@ package com.coralrpn.calculator
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -10,7 +11,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 
 class MainActivity : ComponentActivity() {
     private val vm: CalculatorViewModel by viewModels()
@@ -18,7 +23,21 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { CoralTheme { CalculatorScreen(vm) } }
+        setContent {
+            val prefs by vm.prefs.values.collectAsStateWithLifecycle()
+            val dark = when (prefs.theme) {
+                AppPrefs.Theme.System -> isSystemInDarkTheme()
+                AppPrefs.Theme.Light -> false
+                AppPrefs.Theme.Dark -> true
+            }
+            // Status and navigation bar icons follow the app's theme, not only the phone's.
+            DisposableEffect(dark) {
+                val style = SystemBarStyle.auto(Color.Transparent.toArgb(), Color.Transparent.toArgb()) { dark }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose {}
+            }
+            CoralTheme(dark) { CalculatorScreen(vm) }
+        }
     }
 
     // Android may end the process any time after this, so save now.
@@ -48,6 +67,6 @@ private val DarkColors = darkColorScheme(
 )
 
 @Composable
-fun CoralTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors, content = content)
+fun CoralTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, content = content)
 }

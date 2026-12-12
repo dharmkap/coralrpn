@@ -49,6 +49,12 @@ public func jniSetAngleMode(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?
     return swiftToJstring(env, session.stateJSON)
 }
 
+@_cdecl("Java_com_coralrpn_bridge_CoralBridge_configure")
+public func jniConfigure(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?, _ json: jstring?) -> jstring? {
+    _ = session.configure(jstringToSwift(env, json))
+    return swiftToJstring(env, session.stateJSON)
+}
+
 @_cdecl("Java_com_coralrpn_bridge_CoralBridge_snapshot")
 public func jniSnapshot(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?) -> jstring? {
     swiftToJstring(env, session.snapshotJSON)

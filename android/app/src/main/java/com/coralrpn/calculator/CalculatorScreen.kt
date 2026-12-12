@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -30,6 +31,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import android.view.HapticFeedbackConstants
+import android.view.SoundEffectConstants
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -42,9 +46,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
+    var showSettings by rememberSaveable { mutableStateOf(false) }
+    if (showSettings) {
+        SettingsScreen(vm) { showSettings = false }
+        return
+    }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ModeBar(state, vm)
+            ModeBar(state, vm) { showSettings = true }
             Lcd(state, Modifier.weight(1f), vm::perform)
             Keypad(state, vm)
         }
@@ -52,11 +61,18 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
 }
 
 @Composable
-private fun ModeBar(state: DisplayState, vm: CalculatorViewModel) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun ModeBar(state: DisplayState, vm: CalculatorViewModel, onSettings: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Segments(listOf("RPN", "ALG"), state.mode, vm::setInputMode, Modifier.weight(1f))
         Segments(listOf("DEG", "RAD", "GRAD"), state.angle, vm::setAngleMode, Modifier.weight(1.4f))
-        TextButton(onClick = vm::undo, enabled = state.canUndo) { Text("Undo") }
+        TextButton(
+            onClick = vm::undo, enabled = state.canUndo, contentPadding = PaddingValues(0.dp),
+            modifier = Modifier.width(40.dp).semantics { contentDescription = "Undo" },
+        ) { Text("↶", fontSize = 24.sp) }
+        TextButton(
+            onClick = onSettings, contentPadding = PaddingValues(0.dp),
+            modifier = Modifier.width(32.dp).semantics { contentDescription = "Settings" },
+        ) { Text("⋮", fontSize = 24.sp) }
     }
 }
 
@@ -69,7 +85,7 @@ private fun Segments(options: List<String>, selected: String, onSelect: (String)
                 onClick = { onSelect(option) },
                 shape = SegmentedButtonDefaults.itemShape(i, options.size),
                 icon = {},
-            ) { Text(option, fontSize = 12.sp) }
+            ) { Text(option, fontSize = 12.sp, maxLines = 1, softWrap = false) }
         }
     }
 }
@@ -143,11 +159,15 @@ internal data class Key(
 private fun Keypad(state: DisplayState, vm: CalculatorViewModel) {
     // 2nd applies to one key press, as on iOS.
     var shifted by rememberSaveable { mutableStateOf(false) }
+    val prefs by vm.prefs.values.collectAsStateWithLifecycle()
+    val view = LocalView.current
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         keypadRows(state.isRpn).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 row.forEach { key ->
                     KeyButton(key, shifted) {
+                        if (prefs.haptics) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        if (prefs.keyClick) view.playSoundEffect(SoundEffectConstants.CLICK)
                         when {
                             key.style == KeyStyle.Shift -> shifted = !shifted
                             shifted && key.shiftAction != null -> { vm.perform(key.shiftAction); shifted = false }

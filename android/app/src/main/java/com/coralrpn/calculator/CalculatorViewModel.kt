@@ -28,6 +28,10 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
     fun undo() = call { CoralBridge.undo() }
     fun setInputMode(mode: String) = call { CoralBridge.setInputMode(mode) }
     fun setAngleMode(mode: String) = call { CoralBridge.setAngleMode(mode) }
+    fun configure(settings: EngineSettings) = call { CoralBridge.configure(settings.toJson()) }
+
+    /** Android-only preferences: haptics, key click and theme. */
+    val prefs = AppPrefs(app)
 
     /** Saves the stack, settings and user data; called when the app leaves the screen. */
     fun save() {

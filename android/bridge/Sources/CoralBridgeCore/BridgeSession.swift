@@ -17,6 +17,7 @@ public struct DisplayState: Codable, Equatable {
     public let preview: String?     // algebraic live result
     public let error: String?
     public let canUndo: Bool
+    public let settings: EngineSettings
 }
 
 /// The engine plus undo, driven by JSON. Same rules as the iOS view model's perform().
@@ -41,7 +42,8 @@ public struct BridgeSession {
             ans: engine.format(engine.algebraic.ans),
             preview: engine.algebraicLivePreviewText,
             error: engine.lastErrorMessage,
-            canUndo: undoHistory.canUndo
+            canUndo: undoHistory.canUndo,
+            settings: EngineSettings(engine)
         )
     }
 
@@ -63,6 +65,12 @@ public struct BridgeSession {
         guard let mode = AngleMode(rawValue: raw) else { return false }
         engine.angleMode = mode
         return true
+    }
+
+    /// Applies EngineSettings JSON; false (nothing changed) if it doesn't decode or isn't valid.
+    public mutating func configure(_ json: String) -> Bool {
+        guard let settings = try? JSONDecoder().decode(EngineSettings.self, from: Data(json.utf8)) else { return false }
+        return settings.apply(to: &engine)
     }
 
     // MARK: JSON in, JSON out (what JNI passes across)

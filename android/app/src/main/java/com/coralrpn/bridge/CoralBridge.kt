@@ -13,6 +13,8 @@ object CoralBridge {
     @JvmStatic external fun setInputMode(mode: String): String
     @JvmStatic external fun setAngleMode(mode: String): String
     @JvmStatic external fun state(): String
+    /** Applies EngineSettings JSON; an invalid value changes nothing. */
+    @JvmStatic external fun configure(settingsJson: String): String
     /** Everything worth keeping between launches, as JSON (EngineSnapshot). */
     @JvmStatic external fun snapshot(): String
     /** Loads a snapshot; false (nothing changed) if it can't be read or is from a newer version. */
