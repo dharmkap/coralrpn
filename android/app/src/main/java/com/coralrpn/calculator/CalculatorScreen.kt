@@ -33,6 +33,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.unit.min
 import androidx.compose.foundation.verticalScroll
@@ -64,7 +71,20 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
         "settings" -> { SettingsScreen(vm) { screen = "calculator" }; return }
         "history" -> { HistoryScreen(vm) { screen = "calculator" }; return }
     }
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    // Hardware keyboard (Chromebooks, Bluetooth keyboards) while the calculator is showing.
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    val keyboard = Modifier.focusRequester(focus).focusable().onPreviewKeyEvent { e ->
+        if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+        val n = e.nativeKeyEvent
+        val char = n.unicodeChar.takeIf { it != 0 }?.toChar()
+        when (val k = hardwareKey(n.keyCode, char, n.isCtrlPressed || n.isMetaPressed, state.isRpn)) {
+            is HardwareKey.Perform -> { vm.perform(k.actionJson); true }
+            HardwareKey.Undo -> { vm.undo(); true }
+            null -> false
+        }
+    }
+    Surface(Modifier.fillMaxSize().then(keyboard), color = MaterialTheme.colorScheme.background) {
         BoxWithConstraints(Modifier.safeDrawingPadding().padding(12.dp)) {
             // Full-size keys where they fit; on short phones the keypad shrinks to 68% of the
             // height so the LCD keeps room for X.
