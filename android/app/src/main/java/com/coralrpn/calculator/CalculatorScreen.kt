@@ -68,11 +68,23 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
         BoxWithConstraints(Modifier.safeDrawingPadding().padding(12.dp)) {
             // Full-size keys where they fit; on short phones the keypad shrinks to 68% of the
             // height so the LCD keeps room for X.
-            val keypadHeight = min(KeypadFullHeight, maxHeight * 0.68f)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ModeBar(state, vm, onHistory = { screen = "history" }, onSettings = { screen = "settings" })
-                Lcd(state, Modifier.weight(1f), vm::perform)
-                Keypad(state, vm, Modifier.height(keypadHeight))
+            val modeBar = @Composable { ModeBar(state, vm, onHistory = { screen = "history" }, onSettings = { screen = "settings" }) }
+            if (maxWidth > maxHeight) {
+                // Landscape, as on iOS: display on the left 37%, compact keypad on the right.
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.weight(0.37f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        modeBar()
+                        Lcd(state, Modifier.weight(1f), vm::perform)
+                    }
+                    Keypad(state, vm, Modifier.weight(0.63f).fillMaxHeight(), compact = true)
+                }
+            } else {
+                val keypadHeight = min(KeypadFullHeight, maxHeight * 0.68f)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    modeBar()
+                    Lcd(state, Modifier.weight(1f), vm::perform)
+                    Keypad(state, vm, Modifier.height(keypadHeight), compact = keypadHeight < KeypadFullHeight * 0.85f)
+                }
             }
         }
     }
@@ -110,6 +122,7 @@ private fun Segments(options: List<String>, selected: String, onSelect: (String)
                 onClick = { onSelect(option) },
                 shape = SegmentedButtonDefaults.itemShape(i, options.size),
                 icon = {},
+                contentPadding = PaddingValues(horizontal = 4.dp),
             ) { Text(option, maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp)) }
         }
     }
@@ -190,7 +203,7 @@ internal data class KeypadLayout(val scientific: List<List<Key>>, val numeric: L
 }
 
 @Composable
-private fun Keypad(state: DisplayState, vm: CalculatorViewModel, modifier: Modifier) {
+private fun Keypad(state: DisplayState, vm: CalculatorViewModel, modifier: Modifier, compact: Boolean) {
     // 2nd applies to one key press, as on iOS.
     var shifted by rememberSaveable { mutableStateOf(false) }
     val prefs by vm.prefs.values.collectAsStateWithLifecycle()
@@ -206,22 +219,23 @@ private fun Keypad(state: DisplayState, vm: CalculatorViewModel, modifier: Modif
         }
     }
     // Row heights keep the iOS proportions (number rows taller) at any keypad height.
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        layout.scientific.forEach { row -> KeyRow(row, shifted, Modifier.weight(42f), press) }
-        HorizontalDivider(Modifier.padding(vertical = 2.dp))
-        layout.numeric.forEach { row -> KeyRow(row, shifted, Modifier.weight(50f), press) }
+    val gap = if (compact) 3.dp else 5.dp
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
+        layout.scientific.forEach { row -> KeyRow(row, shifted, compact, Modifier.weight(42f), press) }
+        HorizontalDivider(Modifier.padding(vertical = if (compact) 0.dp else 2.dp))
+        layout.numeric.forEach { row -> KeyRow(row, shifted, compact, Modifier.weight(50f), press) }
     }
 }
 
 @Composable
-private fun KeyRow(row: List<Key>, shifted: Boolean, modifier: Modifier, press: (Key) -> Unit) {
+private fun KeyRow(row: List<Key>, shifted: Boolean, compact: Boolean, modifier: Modifier, press: (Key) -> Unit) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        row.forEach { key -> KeyButton(key, shifted) { press(key) } }
+        row.forEach { key -> KeyButton(key, shifted, compact) { press(key) } }
     }
 }
 
 @Composable
-private fun RowScope.KeyButton(key: Key, shifted: Boolean, onClick: () -> Unit) {
+private fun RowScope.KeyButton(key: Key, shifted: Boolean, compact: Boolean, onClick: () -> Unit) {
     val modifier = Modifier.weight(key.span.toFloat()).fillMaxHeight()
     val enabled = !(shifted && key.shiftLabel != null && key.shiftAction == null)
     val padding = PaddingValues(horizontal = 2.dp)
@@ -229,10 +243,11 @@ private fun RowScope.KeyButton(key: Key, shifted: Boolean, onClick: () -> Unit) 
     val label: @Composable () -> Unit = {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (key.shiftLabel != null && !showShift) {
-                Text(key.shiftLabel, fontSize = 10.sp, lineHeight = 11.sp, maxLines = 1, color = MaterialTheme.colorScheme.primary)
+                Text(key.shiftLabel, fontSize = if (compact) 9.sp else 10.sp, lineHeight = if (compact) 9.sp else 11.sp, maxLines = 1, color = MaterialTheme.colorScheme.primary)
             }
             val text = if (showShift) key.shiftLabel!! else key.label
-            Text(text, fontSize = if (text.length > 3) 13.sp else 17.sp, lineHeight = 18.sp, maxLines = 1)
+            val size = if (text.length > 3) 13 else 17
+            Text(text, fontSize = (if (compact) size - 2 else size).sp, lineHeight = if (compact) 15.sp else 18.sp, maxLines = 1)
         }
     }
     when {
