@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -26,10 +28,22 @@ android {
     // Key help text: CoralCore's key-help.json, the file iOS reads, copied in at build time.
     sourceSets.named("main") { assets.directories += "build/generated/keyhelp" }
 
+    // The Play upload key lives outside the repo; without it, release builds are unsigned.
+    val upload = File(System.getProperty("user.home"), ".coral/upload-keystore.properties")
+    if (upload.exists()) {
+        val p = Properties().apply { upload.inputStream().use { load(it) } }
+        signingConfigs.create("upload") {
+            storeFile = File(p.getProperty("storeFile"))
+            storePassword = p.getProperty("storePassword")
+            keyAlias = p.getProperty("keyAlias")
+            keyPassword = p.getProperty("keyPassword")
+        }
+    }
     buildTypes {
         release {
+            signingConfigs.findByName("upload")?.let { signingConfig = it }
             isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     buildFeatures { compose = true }
