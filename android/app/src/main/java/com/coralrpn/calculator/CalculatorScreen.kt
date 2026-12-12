@@ -151,7 +151,8 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
                     Keypad(state, vm, Modifier.weight(0.63f).fillMaxHeight().keypadDeck(toLeftEdge = false), compact = true, helpMode, inspect, onOpen = { screen = it })
                 }
             } else {
-                val keypadHeight = min(KeypadFullHeight, maxHeight * 0.72f)
+                // The LCD keeps room for the strip and all four stack levels; the keypad gives way.
+                val keypadHeight = min(min(KeypadFullHeight, maxHeight * 0.72f), maxHeight - ModeBarHeight - LcdMinHeight - 16.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     modeBar()
                     Lcd(state, Modifier.weight(1f), helpMode, vm, inspect)
@@ -357,6 +358,10 @@ private fun LcdLine(label: String, value: String, big: Boolean) {
         )
     }
 }
+
+/** The annunciator strip, T, Z, Y and X with their padding. */
+private val LcdMinHeight = 172.dp
+private val ModeBarHeight = 48.dp
 
 /** Eight 57 dp rows plus the divider and gaps, the divider and gaps: the keypad's height on a roomy phone. */
 private val KeypadFullHeight = (PaletteStripHeight + 34 + 8 * 57 + 10 * 5 + 5).dp
