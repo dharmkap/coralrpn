@@ -180,3 +180,16 @@ func stats() {
     _ = s.performJSON(#"{"pushNumber":{"value":0.5}}"#)
     #expect(s.state.stack.last?.value == "1/2" || s.state.stack.last?.value == "0.5")
 }
+
+@Test("MAT: operations, mismatch, push")
+func matrix() {
+    var s = BridgeSession()
+    let ab = #""a":[["1","2"],["3","4"]],"b":[["5","6"],["7","8"]]"#
+    #expect(s.queryJSON(#"{"matrix":{"op":"det",\#(ab)}}"#) == #"{"result":"-2"}"#)
+    #expect(s.queryJSON(#"{"matrix":{"op":"trace",\#(ab)}}"#) == #"{"result":"5"}"#)
+    #expect(s.queryJSON(#"{"matrix":{"op":"cross",\#(ab)}}"#) == #"{"result":null}"#)
+    #expect(s.queryJSON(#"{"matrix":{"op":"det","a":[["1","2"],["2","4"]],"b":[]}}"#) == #"{"result":"0"}"#)
+    #expect(s.queryJSON(#"{"matrix":{"op":"inv","a":[["1","2"],["2","4"]],"b":[]}}"#) == #"{"result":null}"#)
+    _ = s.performJSON(#"{"pushMatrix":{"op":"det",\#(ab)}}"#)
+    #expect(s.state.stack.last?.value == "-2")
+}

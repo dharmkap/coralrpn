@@ -15,6 +15,8 @@ public enum BridgeQuery: Decodable {
     case stats(xs: String, ys: String, model: String)
     /** STAT "Distributions": kind 0 normal (x, μ, σ), 1 binomial (k, n, p), 2 Poisson (k, λ). */
     case distribution(kind: Int, x: String, p1: String, p2: String)
+    /** MAT: an operation (det, inv, rref, transpose, norm, trace, add, sub, mul, solve, dot, cross) on cell text. */
+    case matrix(op: String, a: [[String]], b: [[String]])
 }
 
 public enum BridgeCommand: Decodable {
@@ -22,6 +24,7 @@ public enum BridgeCommand: Decodable {
     case pushConstant(symbol: String)
     /** A STAT result, pushed as iOS does: the Double converted to an exact decimal. */
     case pushNumber(value: Double)
+    case pushMatrix(op: String, a: [[String]], b: [[String]])
 }
 
 extension BridgeSession {
@@ -38,6 +41,8 @@ extension BridgeSession {
             return Self.encode(StatsReply(xs: StatsReply.list(xs), ys: StatsReply.list(ys), model: model))
         case .distribution(let kind, let x, let p1, let p2):
             return Self.encode(["rows": StatsReply.distribution(kind, x, p1, p2)])
+        case .matrix(let op, let a, let b):
+            return Self.encode(["result": Self.matrixResult(op, a, b).map(engine.format)])
         }
     }
 
@@ -53,8 +58,40 @@ extension BridgeSession {
             }
         case .pushNumber(let value):
             if value.isFinite { perform(.pushValue(CalcValue(BigDecimal(value)))) }
+        case .pushMatrix(let op, let a, let b):
+            if let v = Self.matrixResult(op, a, b) { perform(.pushValue(v)) }
         }
         return true
+    }
+
+    /// The MAT screen's operations, as MatrixView computes them; nil for a mismatch or singular matrix.
+    static func matrixResult(_ op: String, _ a: [[String]], _ b: [[String]]) -> CalcValue? {
+        func parse(_ g: [[String]]) -> MatrixValue? {
+            MatrixValue(elements: g.map { $0.map { BigDecimal($0.trimmingCharacters(in: .whitespaces)) ?? .zero } })
+        }
+        guard let ma = parse(a) else { return nil }
+        let mb = parse(b)
+        let real = { (d: BigDecimal?) in d.map { CalcValue.real(ExactReal($0)) } }
+        let matrix = { (m: MatrixValue?) in m.map { CalcValue.matrix($0) } }
+        switch op {
+        case "det": return real(ma.determinant())
+        case "inv": return matrix(ma.inverse())
+        case "rref": return .matrix(ma.rref())
+        case "transpose": return .matrix(ma.transposed())
+        case "norm": return .real(ExactReal(ma.norm()))
+        case "trace": return real(ma.trace())
+        default: break
+        }
+        guard let mb else { return nil }
+        switch op {
+        case "add": return matrix(ma + mb)
+        case "sub": return matrix(ma - mb)
+        case "mul": return matrix(ma * mb)
+        case "solve": return matrix(ma.solve(b: mb))
+        case "dot": return real(MatrixValue.dot(ma, mb))
+        case "cross": return matrix(MatrixValue.cross(ma, mb))
+        default: return nil
+        }
     }
 
     static func conversion(_ value: String, _ from: String, _ to: String) -> UnitQuantity? {
