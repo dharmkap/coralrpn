@@ -17,6 +17,10 @@ public enum BridgeQuery: Decodable {
     case distribution(kind: Int, x: String, p1: String, p2: String)
     /** MAT: an operation (det, inv, rref, transpose, norm, trace, add, sub, mul, solve, dot, cross) on cell text. */
     case matrix(op: String, a: [[String]], b: [[String]])
+    /** FIN TVM: solve one field (n, iy, pv, pmt, fv) from the others as typed. */
+    case tvm(unknown: TVMSolver.Unknown, n: String, iy: String, pv: String, pmt: String, fv: String, periodsPerYear: Int, begin: Bool)
+    /** FIN polynomial roots, formatted, or the error message. */
+    case polynomial(degree: Int, a: String, b: String, c: String, d: String)
 }
 
 public enum BridgeCommand: Decodable {
@@ -25,6 +29,7 @@ public enum BridgeCommand: Decodable {
     /** A STAT result, pushed as iOS does: the Double converted to an exact decimal. */
     case pushNumber(value: Double)
     case pushMatrix(op: String, a: [[String]], b: [[String]])
+    case pushRoot(degree: Int, a: String, b: String, c: String, d: String, index: Int)
 }
 
 extension BridgeSession {
@@ -43,6 +48,14 @@ extension BridgeSession {
             return Self.encode(["rows": StatsReply.distribution(kind, x, p1, p2)])
         case .matrix(let op, let a, let b):
             return Self.encode(["result": Self.matrixResult(op, a, b).map(engine.format)])
+        case .tvm(let u, let n, let iy, let pv, let pmt, let fv, let ppy, let begin):
+            let answer = TVMSolver.solve(u, n: n, iy: iy, pv: pv, pmt: pmt, fv: fv, periodsPerYear: ppy, begin: begin)
+            return Self.encode(["text": answer.text, "status": answer.status])
+        case .polynomial(let degree, let a, let b, let c, let d):
+            switch PolynomialSolver.roots(degree: degree, a: a, b: b, c: c, d: d) {
+            case .success(let roots): return Self.encode(["roots": roots.map(engine.format)])
+            case .failure(let error): return Self.encode(["error": error.message])
+            }
         }
     }
 
@@ -60,6 +73,11 @@ extension BridgeSession {
             if value.isFinite { perform(.pushValue(CalcValue(BigDecimal(value)))) }
         case .pushMatrix(let op, let a, let b):
             if let v = Self.matrixResult(op, a, b) { perform(.pushValue(v)) }
+        case .pushRoot(let degree, let a, let b, let c, let d, let index):
+            if case .success(let roots) = PolynomialSolver.roots(degree: degree, a: a, b: b, c: c, d: d),
+               roots.indices.contains(index) {
+                perform(.pushValue(roots[index]))
+            }
         }
         return true
     }

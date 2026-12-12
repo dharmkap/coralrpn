@@ -211,3 +211,16 @@ func baseN() {
     _ = s.performJSON(op("toggleSignedBaseN"))
     #expect(s.state.signed != signed)
 }
+
+@Test("FIN: TVM solve, polynomial roots, push a root")
+func finance() {
+    var s = BridgeSession()
+    let pmt = s.queryJSON(#"{"tvm":{"unknown":"pmt","n":"360","iy":"6.5","pv":"400000","pmt":"0","fv":"0","periodsPerYear":12,"begin":false}}"#)
+    #expect(pmt == #"{"status":"PMT = -2528.27","text":"-2528.27"}"#)
+    let bad = s.queryJSON(#"{"tvm":{"unknown":"pmt","n":"0","iy":"6.5","pv":"1","pmt":"0","fv":"0","periodsPerYear":12,"begin":false}}"#)
+    #expect(bad == #"{"status":"N must be > 0","text":null}"#)
+    #expect(s.queryJSON(#"{"polynomial":{"degree":2,"a":"1","b":"-3","c":"2","d":"0"}}"#) == #"{"roots":["2","1"]}"#)
+    #expect(s.queryJSON(#"{"polynomial":{"degree":2,"a":"0","b":"-3","c":"2","d":"0"}}"#).contains("must be non-zero"))
+    _ = s.performJSON(#"{"pushRoot":{"degree":2,"a":"1","b":"-3","c":"2","d":"0","index":1}}"#)
+    #expect(s.state.stack.last?.value == "1")
+}
