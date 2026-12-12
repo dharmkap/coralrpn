@@ -340,32 +340,9 @@ struct GraphView: View {
             }
 
             Section("Compute") {
-                Button("Find Roots f(x) = 0 in [a, b]") {
-                    guard let a = Double(solverA), let b = Double(solverB), a < b else { return }
-                    let tokens = AlgebraicEvaluator.tokenize(solverExpr)
-                    let roots = NumericalCalculus.findRoots({ evalTokens(tokens, at: $0) }, in: a...b)
-                    if roots.isEmpty {
-                        solverOutput = "No roots found in [\(a), \(b)]"
-                        solverLastValue = nil
-                    } else {
-                        solverOutput = roots.map { String(format: "x = %.8g", $0) }.joined(separator: "\n")
-                        solverLastValue = roots.first
-                    }
-                }
-                Button("Definite Integral ∫ₐᵇ f(x) dx") {
-                    guard let a = Double(solverA), let b = Double(solverB) else { return }
-                    let tokens = AlgebraicEvaluator.tokenize(solverExpr)
-                    let val = NumericalCalculus.integrate({ evalTokens(tokens, at: $0) }, from: a, to: b)
-                    solverOutput = String(format: "∫ f(x) dx = %.10g", val)
-                    solverLastValue = val
-                }
-                Button("Derivative f'(x₀)") {
-                    guard let x0 = Double(solverX0) else { return }
-                    let tokens = AlgebraicEvaluator.tokenize(solverExpr)
-                    let val = NumericalCalculus.derivative({ evalTokens(tokens, at: $0) }, at: x0)
-                    solverOutput = String(format: "f'(\(x0)) = %.10g", val)
-                    solverLastValue = val
-                }
+                Button("Find Roots f(x) = 0 in [a, b]") { runSolver(.roots) }
+                Button("Definite Integral ∫ₐᵇ f(x) dx") { runSolver(.integral) }
+                Button("Derivative f'(x₀)") { runSolver(.derivative) }
             }
 
             if !solverOutput.isEmpty {
@@ -385,14 +362,19 @@ struct GraphView: View {
 
     // MARK: - Helpers
 
+    /// The shared GraphMath (CoralEngine) does the work, as in the Android app.
+    private func runSolver(_ op: GraphMath.SolverOperation) {
+        guard let r = GraphMath.solve(op, expression: solverExpr, a: solverA, b: solverB, x0: solverX0) else { return }
+        solverOutput = r.output
+        solverLastValue = r.value
+    }
+
     private func evalExpr(_ expr: String, at x: Double) -> Double {
-        evalTokens(AlgebraicEvaluator.tokenize(expr), at: x)
+        GraphMath.evaluate(expr, at: x)
     }
 
     private func evalTokens(_ tokens: [ExprToken], at x: Double) -> Double {
-        let vars: [String: CalcValue] = ["x": CalcValue(BigDecimal(x))]
-        let res = AlgebraicEvaluator.evaluate(tokens: tokens, angleMode: .rad, variables: vars)
-        return res.decimalValue?.doubleValue ?? .nan
+        GraphMath.evaluate(tokens, at: x)
     }
 
     private func zoom(factor: Double) {

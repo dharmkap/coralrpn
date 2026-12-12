@@ -21,6 +21,12 @@ public enum BridgeQuery: Decodable {
     case tvm(unknown: TVMSolver.Unknown, n: String, iy: String, pv: String, pmt: String, fv: String, periodsPerYear: Int, begin: Bool)
     /** FIN polynomial roots, formatted, or the error message. */
     case polynomial(degree: Int, a: String, b: String, c: String, d: String)
+    /** GRAPH: samples + 1 values of each expression over [xMin, xMax] (null where undefined), in one call per redraw. */
+    case plot(expressions: [String], xMin: Double, xMax: Double, samples: Int)
+    /** GRAPH trace: f(x) at one point, null where undefined. */
+    case evaluate(expression: String, x: Double)
+    /** GRAPH numerical solver tab: roots, integral or derivative. */
+    case graphSolve(op: GraphMath.SolverOperation, expression: String, a: String, b: String, x0: String)
 }
 
 public enum BridgeCommand: Decodable {
@@ -56,6 +62,16 @@ extension BridgeSession {
             case .success(let roots): return Self.encode(["roots": roots.map(engine.format)])
             case .failure(let error): return Self.encode(["error": error.message])
             }
+        case .plot(let expressions, let xMin, let xMax, let samples):
+            let finite = { (v: Double) -> Double? in v.isFinite ? v : nil }
+            let n = min(max(samples, 1), 2000)
+            return Self.encode(["ys": expressions.map { GraphMath.sample($0, xMin: xMin, xMax: xMax, samples: n).map(finite) }])
+        case .evaluate(let expression, let x):
+            let y = GraphMath.evaluate(expression, at: x)
+            return Self.encode(["y": y.isFinite ? y : nil])
+        case .graphSolve(let op, let expression, let a, let b, let x0):
+            guard let r = GraphMath.solve(op, expression: expression, a: a, b: b, x0: x0) else { return #"{"output":null}"# }
+            return Self.encode(GraphSolveReply(output: r.output, value: r.value.flatMap { $0.isFinite ? $0 : nil }))
         }
     }
 
@@ -189,3 +205,5 @@ struct StatsReply: Encodable {
         }
     }
 }
+
+struct GraphSolveReply: Encodable { var output: String; var value: Double? }

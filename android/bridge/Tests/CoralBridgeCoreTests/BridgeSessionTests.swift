@@ -224,3 +224,12 @@ func finance() {
     _ = s.performJSON(#"{"pushRoot":{"degree":2,"a":"1","b":"-3","c":"2","d":"0","index":1}}"#)
     #expect(s.state.stack.last?.value == "1")
 }
+
+@Test("GRAPH: plot samples with gaps, trace, solver")
+func graph() {
+    let s = BridgeSession()
+    #expect(s.queryJSON(#"{"plot":{"expressions":["2*x","1/x"],"xMin":-1,"xMax":1,"samples":2}}"#) == #"{"ys":[[-2,0,2],[-1,null,1]]}"#)
+    #expect(s.queryJSON(#"{"evaluate":{"expression":"x^2","x":3}}"#) == #"{"y":9}"#)
+    #expect(s.queryJSON(#"{"graphSolve":{"op":"roots","expression":"x^2 - 2","a":"0","b":"3","x0":"1"}}"#) .hasPrefix(#"{"output":"x = 1.4142136","value":1.41421356"#))
+    #expect(s.queryJSON(#"{"graphSolve":{"op":"roots","expression":"x","a":"3","b":"0","x0":"1"}}"#) == #"{"output":null}"#)
+}
