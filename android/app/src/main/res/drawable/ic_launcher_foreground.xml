@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The iOS icon art, inset so the coral stays inside every launcher mask's safe zone;
+     the art still fills the visible area, so the background colour never shows. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="7.5%">
+    <bitmap android:src="@drawable/ic_launcher_art" android:filter="true" />
+</inset>
