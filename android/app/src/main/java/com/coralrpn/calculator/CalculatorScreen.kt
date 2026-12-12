@@ -1,5 +1,9 @@
 package com.coralrpn.calculator
 
+import androidx.compose.material3.LocalTextStyle
+
+import androidx.compose.ui.text.font.Font
+
 import androidx.compose.foundation.shape.CircleShape
 
 import androidx.compose.material.icons.filled.Settings
@@ -220,7 +224,11 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, vm: 
     Column(
         modifier.fillMaxWidth().clip(shape).background(Brush.verticalGradient(listOf(colors.lcdTop, colors.lcdBottom)))
             .border(2.dp, colors.lcdBezel, shape),
-    ) { CompositionLocalProvider(LocalContentColor provides colors.lcdInk) {
+    ) { CompositionLocalProvider(
+        LocalContentColor provides colors.lcdInk,
+        // iOS's SF Mono slashes its zeros; IBM Plex Mono does with its 'zero' feature.
+        LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = LcdFont, fontFeatureSettings = "zero"),
+    ) {
         state.recording?.let { (name, steps) -> RecordingBar(name, steps, onCursor) }
         StatusBanner(state)
         if (helpMode) {
@@ -254,7 +262,7 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, vm: 
                         IconButton(onClick = { onCursor(Action.op("cursorLeft")) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Cursor left") }
                         IconButton(onClick = { onCursor(Action.op("cursorRight")) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Cursor right") }
                         Spacer(Modifier.weight(1f))
-                        Text(state.beforeCursor + "│" + state.afterCursor, fontFamily = FontFamily.Monospace, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.StartEllipsis)
+                        Text(state.beforeCursor + "│" + state.afterCursor, fontFamily = LcdFont, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.StartEllipsis)
                     }
                     LcdLine("=", state.preview ?: " ", big = true)
                 }
@@ -291,7 +299,7 @@ private fun RecordingBar(name: String, steps: Int, perform: (String) -> Unit) {
     ) {
         Icon(Icons.Default.FiberManualRecord, null, tint = Color.White, modifier = Modifier.size(12.dp))
         Spacer(Modifier.width(6.dp))
-        Text("REC $name ($steps)", color = Color.White, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
+        Text("REC $name ($steps)", color = Color.White, fontFamily = LcdFont, fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         TextButton({ perform("""{"finishRecording":{}}""") }) { Text("Save", color = Color.White, fontWeight = FontWeight.Bold) }
         TextButton({ perform("""{"cancelRecording":{}}""") }) { Text("Cancel", color = Color.White) }
@@ -321,7 +329,7 @@ private fun Annunciators(state: DisplayState, vm: CalculatorViewModel, helpMode:
     @Composable
     fun Chip(text: String, helpKey: String, highlighted: Boolean = false, action: () -> Unit) {
         Text(
-            text, fontFamily = FontFamily.Monospace, fontSize = 10.sp, lineHeight = 1.2.em, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp,
+            text, fontFamily = LcdFont, fontSize = 10.sp, lineHeight = 1.2.em, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp,
             color = if (highlighted) colors.lcdAccentInk else colors.lcdSecondaryInk,
             modifier = Modifier.clip(RoundedCornerShape(4.dp))
                 .background(if (highlighted) colors.lcdAccentInk.copy(alpha = 0.14f) else colors.lcdChipFill)
@@ -342,7 +350,7 @@ private fun Annunciators(state: DisplayState, vm: CalculatorViewModel, helpMode:
             vm.perform(Action.convertBase(bases[(bases.indexOfFirst { it.first == state.base } + 1) % bases.size].first))
         }
         Spacer(Modifier.weight(1f))
-        Text(if (state.isRpn) "STACK" else "EXPR", fontFamily = FontFamily.Monospace, fontSize = 10.sp, lineHeight = 1.2.em, fontWeight = FontWeight.SemiBold, color = colors.lcdMutedInk)
+        Text(if (state.isRpn) "STACK" else "EXPR", fontFamily = LcdFont, fontSize = 10.sp, lineHeight = 1.2.em, fontWeight = FontWeight.SemiBold, color = colors.lcdMutedInk)
     }
 }
 
@@ -351,10 +359,10 @@ private fun Annunciators(state: DisplayState, vm: CalculatorViewModel, helpMode:
 private fun RegisterLine(label: String, value: String, isX: Boolean, scale: Float) {
     val colors = CoralColors.current
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = (if (isX) 11.sp else 10.sp) * scale, lineHeight = 1.15.em,
+        Text(label, fontFamily = LcdFont, fontWeight = FontWeight.Bold, fontSize = (if (isX) 11.sp else 10.sp) * scale, lineHeight = 1.15.em,
             color = if (isX) colors.lcdAccentInk else colors.lcdMutedInk)
         Spacer(Modifier.weight(1f))
-        Text(value, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium, fontSize = 24.sp * scale, lineHeight = 1.15.em,
+        Text(value, fontFamily = LcdFont, fontWeight = FontWeight.Medium, fontSize = 24.sp * scale, lineHeight = 1.15.em,
             color = if (isX) colors.lcdInk else colors.lcdSecondaryInk, maxLines = 1, overflow = TextOverflow.StartEllipsis)
     }
 }
@@ -389,12 +397,12 @@ private fun FitHeight(modifier: Modifier, enabled: Boolean, content: @Composable
 private fun LcdLine(label: String, value: String, big: Boolean) {
     Row(verticalAlignment = Alignment.Bottom) {
         val colors = CoralColors.current
-        Text(label, style = MaterialTheme.typography.labelLarge, fontFamily = FontFamily.Monospace,
+        Text(label, style = MaterialTheme.typography.labelLarge, fontFamily = LcdFont,
             color = if (label == "X" || label == "ANS") colors.lcdAccentInk else colors.lcdSecondaryInk)
         Spacer(Modifier.weight(1f))
         Text(
             value,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = LcdFont,
             fontSize = if (big) 32.sp else 20.sp,
             lineHeight = 1.1.em,
             maxLines = 1,
@@ -402,6 +410,14 @@ private fun LcdLine(label: String, value: String, big: Boolean) {
         )
     }
 }
+
+/** The LCD's typeface: IBM Plex Mono (SIL OFL, assets/licenses), the closest free match to iOS's SF Mono. */
+internal val LcdFont = FontFamily(
+    Font(R.font.ibm_plex_mono_regular, FontWeight.Normal),
+    Font(R.font.ibm_plex_mono_medium, FontWeight.Medium),
+    Font(R.font.ibm_plex_mono_semibold, FontWeight.SemiBold),
+    Font(R.font.ibm_plex_mono_bold, FontWeight.Bold),
+)
 
 /** The annunciator strip, T, Z, Y and X with their padding. */
 private val LcdMinHeight = 172.dp
