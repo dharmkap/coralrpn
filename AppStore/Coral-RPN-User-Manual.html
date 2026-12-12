@@ -20,7 +20,7 @@
         content: "coralrpn.com";
         font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
         font-size: 8.2pt;
-        color: #e8603c;
+        color: #2a55a0;
         border-bottom: 0.5pt solid #e5e7eb;
         padding-bottom: 4pt;
         margin-bottom: 8pt;
@@ -79,7 +79,7 @@
       left: 0;
       right: 0;
       height: 8pt;
-      background: linear-gradient(90deg, #e8603c, #f59e0b);
+      background: linear-gradient(90deg, #2a55a0, #f59e0b);
     }
 
     .cover-top {
@@ -149,7 +149,7 @@
     .toc-grid { display: table; width: 100%; }
     .toc-col { display: table-cell; width: 50%; vertical-align: top; padding-right: 10pt; }
     .toc-item { font-size: 9pt; color: #e2e8f0; margin-bottom: 5pt; }
-    .toc-num { display: inline-block; width: 18pt; font-weight: 700; color: #fb923c; }
+    .toc-num { display: inline-block; width: 18pt; font-weight: 700; color: #8fb0ec; }
 
     .cover-footer {
       border-top: 0.75pt solid rgba(255, 255, 255, 0.14);
@@ -169,7 +169,7 @@
       color: #111827;
       margin: 0 0 7pt;
       padding-bottom: 4pt;
-      border-bottom: 2pt solid #e8603c;
+      border-bottom: 2pt solid #2a55a0;
     }
 
     .chapter-tag {
@@ -177,7 +177,7 @@
       font-weight: 700;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: #e8603c;
+      color: #2a55a0;
       margin-bottom: 2pt;
     }
 
@@ -216,7 +216,7 @@
 
     .key-amber { background: #fef3c7; border-color: #f59e0b; color: #b45309; }
     .key-dark { background: #1f2937; border-color: #111827; color: #ffffff; }
-    .key-coral { background: #fff1ed; border-color: #e8603c; color: #c2410c; }
+    .key-coral { background: #e8eef8; border-color: #2a55a0; color: #1f4686; }
 
     code {
       font-family: "SF Mono", Menlo, Consolas, monospace;
@@ -230,7 +230,7 @@
     /* Callout Boxes */
     .callout {
       background: #f8fafc;
-      border-left: 3pt solid #e8603c;
+      border-left: 3pt solid #2a55a0;
       border-radius: 0 6pt 6pt 0;
       padding: 7pt 10pt;
       margin: 6pt 0 8pt;
@@ -285,7 +285,7 @@
       background: #ffffff;
       page-break-inside: avoid;
     }
-    .example-title { font-weight: 700; font-size: 8.7pt; color: #e8603c; margin-bottom: 3pt; }
+    .example-title { font-weight: 700; font-size: 8.7pt; color: #2a55a0; margin-bottom: 3pt; }
 
     .two-col { display: table; width: 100%; margin-top: 3pt; }
     .two-col > div { display: table-cell; width: 50%; vertical-align: top; padding-right: 9pt; }
@@ -301,7 +301,7 @@
       <div class="cover-top">
         <img class="cover-icon" src="../Website/assets/app-icon.png" alt="Coral RPN Icon" />
         <div>
-          <div class="cover-badge">Official User Manual · Version 1.0</div>
+          <div class="cover-badge">Official User Manual · Version 1.0.1</div>
           <div style="font-size: 10pt; color: #cbd5e1;">iPhone (iOS 17+) · Free · 100% On-Device · Zero Ads</div>
         </div>
       </div>
@@ -570,6 +570,7 @@
     </thead>
     <tbody>
       <tr><td><span class="key">xʸ</span> / <span class="key key-amber">ʸ√x</span></td><td><code>Y^X</code> &nbsp;/&nbsp; <code>Y^(1/X)</code></td><td><code>27 ENTER 3 2nd xʸ</code> ⇒ <strong>3</strong> (cube root of 27)</td></tr>
+      <tr><td><span class="key key-amber">logᵧx</span></td><td><code>ln(X) / ln(Y)</code> (base Y)</td><td><code>2 ENTER 8 2nd 9</code> ⇒ <strong>3</strong> (log base 2 of 8)</td></tr>
       <tr><td><span class="key key-amber">nCr</span> / <span class="key key-amber">nPr</span></td><td><code>Y! / (X!(Y−X)!)</code> &nbsp;/&nbsp; <code>Y! / (Y−X)!</code></td><td><code>52 ENTER 5 2nd 5</code> ⇒ <strong>2,598,960</strong> poker hands</td></tr>
       <tr><td><span class="key key-amber">mod</span></td><td>Remainder of <code>Y ÷ X</code></td><td><code>17 ENTER 5 2nd 6</code> ⇒ <strong>2</strong></td></tr>
       <tr><td><span class="key key-amber">%</span> / <span class="key key-amber">Δ%</span></td><td><code>Y × X / 100</code> (keeps Y) / <code>100(X−Y)/Y</code></td><td><code>250 ENTER 15 2nd EE</code> ⇒ <strong>37.5</strong> (then <code>+</code> ⇒ <strong>287.5</strong>)</td></tr>
@@ -991,6 +992,7 @@
       <tr><td><strong>Loans &amp; Finance</strong></td><td><em>"Monthly payment on 400000 at 6.5% for 30 years"</em></td><td><code>$2528.27 / mo</code> (computed by the TVM formula)</td></tr>
       <tr><td><strong>Unit Conversions</strong></td><td><em>"Convert 100 km to miles"</em> / <em>"72 F to C"</em></td><td><code>62.137119 mi</code> / <code>22.2222 °C</code></td></tr>
       <tr><td><strong>Exact &amp; Number Theory</strong></td><td><em>"3*pi/2 + 4/5"</em> / <em>"GCD of 48 and 18"</em></td><td><code>(15π + 8)/10</code> / <code>6</code></td></tr>
+      <tr><td><strong>Logarithms, Any Base</strong></td><td><em>"Log base 3 of 81"</em> / <em>"log of 50 to base 2"</em> (also <em>"log₃ 81"</em>)</td><td><code>4</code> / <code>5.64385618977</code>, with keystrokes <code>3 ENTER 81 2nd 9</code></td></tr>
     </tbody>
   </table>
 
