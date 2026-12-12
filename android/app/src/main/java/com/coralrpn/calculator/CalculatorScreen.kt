@@ -33,6 +33,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.min
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.remember
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
@@ -59,10 +65,15 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
         "history" -> { HistoryScreen(vm) { screen = "calculator" }; return }
     }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ModeBar(state, vm, onHistory = { screen = "history" }, onSettings = { screen = "settings" })
-            Lcd(state, Modifier.weight(1f), vm::perform)
-            Keypad(state, vm)
+        BoxWithConstraints(Modifier.safeDrawingPadding().padding(12.dp)) {
+            // Full-size keys where they fit; on short phones the keypad shrinks to 68% of the
+            // height so the LCD keeps room for X.
+            val keypadHeight = min(KeypadFullHeight, maxHeight * 0.68f)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ModeBar(state, vm, onHistory = { screen = "history" }, onSettings = { screen = "settings" })
+                Lcd(state, Modifier.weight(1f), vm::perform)
+                Keypad(state, vm, Modifier.height(keypadHeight))
+            }
         }
     }
 }
@@ -71,7 +82,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
 private fun ModeBar(state: DisplayState, vm: CalculatorViewModel, onHistory: () -> Unit, onSettings: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Segments(listOf("RPN", "ALG"), state.mode, vm::setInputMode, Modifier.weight(1f))
-        Segments(listOf("DEG", "RAD", "GRAD"), state.angle, vm::setAngleMode, Modifier.weight(1.4f))
+        Segments(listOf("DEG", "RAD", "GRAD"), state.angle, vm::setAngleMode, Modifier.weight(1.6f))
         TextButton(
             onClick = vm::undo, enabled = state.canUndo, contentPadding = PaddingValues(0.dp),
             modifier = Modifier.width(40.dp).semantics { contentDescription = "Undo" },
@@ -99,7 +110,7 @@ private fun Segments(options: List<String>, selected: String, onSelect: (String)
                 onClick = { onSelect(option) },
                 shape = SegmentedButtonDefaults.itemShape(i, options.size),
                 icon = {},
-            ) { Text(option, fontSize = 12.sp, maxLines = 1, softWrap = false) }
+            ) { Text(option, maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp)) }
         }
     }
 }
@@ -110,9 +121,11 @@ private fun Lcd(state: DisplayState, modifier: Modifier, onCursor: (String) -> U
         modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
+        // Bottom-anchored: when the LCD is short, upper stack levels scroll off, never X.
+        Box(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.BottomCenter) {
         Column(
-            Modifier.fillMaxSize().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom),
+            Modifier.verticalScroll(rememberScrollState(), reverseScrolling = true),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             if (state.isRpn) {
                 state.stack.forEach { (label, value) ->
@@ -133,12 +146,8 @@ private fun Lcd(state: DisplayState, modifier: Modifier, onCursor: (String) -> U
                     LcdLine("=", state.preview ?: " ", big = true)
                 }
             }
-            Text(
-                state.error ?: "",
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.semantics { contentDescription = state.error ?: "" },
-            )
+            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+        }
         }
     }
 }
@@ -157,6 +166,9 @@ private fun LcdLine(label: String, value: String, big: Boolean) {
         )
     }
 }
+
+/** Four 42 dp and four 50 dp rows plus the divider and gaps, the divider and gaps: the keypad's height on a roomy phone. */
+private val KeypadFullHeight = (4 * 42 + 4 * 50 + 8 * 5 + 5).dp
 
 internal enum class KeyStyle { Digit, Function, Operator, Primary, Shift, Clear }
 
@@ -178,7 +190,7 @@ internal data class KeypadLayout(val scientific: List<List<Key>>, val numeric: L
 }
 
 @Composable
-private fun Keypad(state: DisplayState, vm: CalculatorViewModel) {
+private fun Keypad(state: DisplayState, vm: CalculatorViewModel, modifier: Modifier) {
     // 2nd applies to one key press, as on iOS.
     var shifted by rememberSaveable { mutableStateOf(false) }
     val prefs by vm.prefs.values.collectAsStateWithLifecycle()
@@ -193,24 +205,24 @@ private fun Keypad(state: DisplayState, vm: CalculatorViewModel) {
             else -> vm.perform(key.action)
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        layout.scientific.forEach { row -> KeyRow(row, shifted, 42.dp, press) }
+    // Row heights keep the iOS proportions (number rows taller) at any keypad height.
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        layout.scientific.forEach { row -> KeyRow(row, shifted, Modifier.weight(42f), press) }
         HorizontalDivider(Modifier.padding(vertical = 2.dp))
-        layout.numeric.forEach { row -> KeyRow(row, shifted, 50.dp, press) }
+        layout.numeric.forEach { row -> KeyRow(row, shifted, Modifier.weight(50f), press) }
     }
 }
 
 @Composable
-private fun KeyRow(row: List<Key>, shifted: Boolean, height: Dp, press: (Key) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        row.forEach { key -> KeyButton(key, shifted, height) { press(key) } }
+private fun KeyRow(row: List<Key>, shifted: Boolean, modifier: Modifier, press: (Key) -> Unit) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        row.forEach { key -> KeyButton(key, shifted) { press(key) } }
     }
 }
 
 @Composable
-private fun RowScope.KeyButton(key: Key, shifted: Boolean, height: Dp, onClick: () -> Unit) {
-    // Spanning keys also cover the 5 dp gap they replace.
-    val modifier = Modifier.weight(key.span.toFloat()).height(height)
+private fun RowScope.KeyButton(key: Key, shifted: Boolean, onClick: () -> Unit) {
+    val modifier = Modifier.weight(key.span.toFloat()).fillMaxHeight()
     val enabled = !(shifted && key.shiftLabel != null && key.shiftAction == null)
     val padding = PaddingValues(horizontal = 2.dp)
     val showShift = shifted && key.shiftLabel != null
