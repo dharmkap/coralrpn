@@ -75,6 +75,13 @@ struct MathScannerView: View {
                         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
 
+                    if !Self.modelCanRead {
+                        Label("This iPhone can't use Apple Intelligence to read photos (it needs iOS 27 or later with Apple Intelligence turned on), so Coral uses basic text recognition. Symbols such as π, √, exponents and stacked fractions often won't be recognized: type or fix them in the expression below.", systemImage: "info.circle")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
                     if isScanning {
                         ProgressView("Recognizing math…")
                     }
@@ -227,14 +234,23 @@ struct MathScannerView: View {
         }
     }
 
+    /// True when the on-device Apple Intelligence model can read images (iOS 27+, Apple Intelligence on).
+    nonisolated private static var modelCanRead: Bool {
+        #if canImport(FoundationModels)
+        if #available(iOS 27.0, *) {
+            let model = SystemLanguageModel.default
+            if case .available = model.availability, model.capabilities.contains(.vision) { return true }
+        }
+        #endif
+        return false
+    }
+
     /// Apple Intelligence reads the image itself, so stacked fractions, π and √ survive.
     /// Returns nil when the on-device model can't see images or gives no answer.
     nonisolated private static func readWithModel(_ cgImage: CGImage, _ orientation: CGImagePropertyOrientation) async -> String? {
         #if canImport(FoundationModels)
-        guard #available(iOS 27.0, *) else { return nil }
-        let model = SystemLanguageModel.default
-        guard case .available = model.availability, model.capabilities.contains(.vision) else { return nil }
-        let session = LanguageModelSession(model: model, instructions: "You transcribe handwritten or printed math from images into LaTeX, exactly as written.")
+        guard #available(iOS 27.0, *), modelCanRead else { return nil }
+        let session = LanguageModelSession(model: .default, instructions: "You transcribe handwritten or printed math from images into LaTeX, exactly as written.")
         guard let reply = try? await session.respond(to: Prompt {
             // LaTeX is the model's native form and comes back stable; asking for calculator syntax didn't.
             "Transcribe the expression in this image as LaTeX. Copy it exactly: do not simplify, evaluate or rewrite it. Leave out a trailing =. Output only the LaTeX."
