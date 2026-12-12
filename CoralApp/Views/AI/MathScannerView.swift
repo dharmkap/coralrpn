@@ -65,7 +65,7 @@ struct MathScannerView: View {
                             Image(systemName: "camera.viewfinder")
                                 .font(.system(size: 36))
                                 .foregroundStyle(.secondary)
-                            Text("Scan a printed or handwritten equation on-device with Apple Vision OCR.")
+                            Text("Scan a printed or handwritten equation. Recognition runs on your device.")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
@@ -96,6 +96,10 @@ struct MathScannerView: View {
                             .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
+
+                        Label("Recognition can misread symbols, especially handwriting, and how far a √ or fraction bar reaches. Check the expression before you use the result.", systemImage: "exclamationmark.triangle")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
 
                         if let val = evaluatedPreview {
                             HStack {

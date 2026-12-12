@@ -105,7 +105,7 @@ struct HelpView: View {
                     }
 
                     Label {
-                        Text("Tap the **camera icon** inside **AI** to scan printed or handwritten equations on-device with Apple Vision OCR.")
+                        Text("Tap the **camera icon** inside **AI** to scan printed or handwritten equations on-device. Check the recognized expression before using it: handwriting can be misread.")
                             .font(.subheadline)
                     } icon: {
                         Image(systemName: "camera.viewfinder")
