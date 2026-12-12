@@ -17,21 +17,20 @@
   --radius: 16px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1115;
-    --surface: #181b22;
-    --surface-muted: #21252f;
-    --ink: #f3f5f8;
-    --ink-secondary: #b0b7c4;
-    --ink-muted: #848c9c;
-    --border: rgba(255, 255, 255, 0.10);
-    --coral: #ee6857;
-    --coral-hover: #ff7a69;
-    --amber: #f6b338;
-    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
-    --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.45);
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --surface: #181b22;
+  --surface-muted: #21252f;
+  --ink: #f3f5f8;
+  --ink-secondary: #b0b7c4;
+  --ink-muted: #848c9c;
+  --border: rgba(255, 255, 255, 0.10);
+  --coral: #ee6857;
+  --coral-hover: #ff7a69;
+  --amber: #f6b338;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.45);
 }
 
 * {
@@ -87,6 +86,7 @@ a:hover {
 
 .brand {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: 10px;
   color: var(--ink);
@@ -109,6 +109,7 @@ a:hover {
 .nav-links {
   display: flex;
   align-items: center;
+  margin-left: auto;
   gap: 22px;
   font-size: 0.94rem;
   font-weight: 500;
@@ -116,6 +117,35 @@ a:hover {
 
 .nav-links a {
   color: var(--ink-secondary);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  color: var(--ink);
+  background: var(--surface-muted);
+}
+
+.theme-toggle .icon-sun,
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: block;
 }
 
 .nav-links a:hover,
@@ -642,8 +672,18 @@ textarea.form-control {
   .doc-card {
     padding: 24px 20px;
   }
+  .nav-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    row-gap: 2px;
+  }
   .nav-links {
-    gap: 14px;
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 4px 16px;
     font-size: 0.88rem;
   }
 }
