@@ -69,6 +69,7 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
     fun save() {
         viewModelScope.launch(engineThread) {
             val json = CoralBridge.snapshot()
+            LastResultWidget.publish(getApplication(), HistoryItem.parseList(CoralBridge.history()).firstOrNull())
             val out = stateFile.startWrite()
             try {
                 out.write(json.toByteArray())

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget in CoralTheme's light titanium (values-night: dark graphite). -->
+<resources>
+    <color name="widget_background">#FFE4E7EB</color>
+    <color name="widget_primary">#FF15181F</color>
+    <color name="widget_secondary">#FF4F5663</color>
+    <color name="widget_tertiary">#FF7D8490</color>
+</resources>
