@@ -1,5 +1,6 @@
 // FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
-#if canImport(FoundationEssentials)
+// Elsewhere this file needs full Foundation for Bundle.module (the key help JSON).
+#if os(Android)
 import FoundationEssentials
 #else
 import Foundation
