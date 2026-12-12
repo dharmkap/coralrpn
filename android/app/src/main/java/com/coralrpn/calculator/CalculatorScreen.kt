@@ -1,5 +1,8 @@
 package com.coralrpn.calculator
 
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.History
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -84,6 +87,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
     when (screen) {
         "settings" -> { SettingsScreen(vm) { screen = "calculator" }; return }
         "history" -> { HistoryScreen(vm) { screen = "calculator" }; return }
+        "variables" -> { VariablesScreen(vm) { screen = "calculator" }; return }
         "units" -> { UnitsScreen(vm) { screen = "calculator" }; return }
         "stats" -> { StatsScreen(vm) { screen = "calculator" }; return }
         "matrix" -> { MatrixScreen(vm) { screen = "calculator" }; return }
@@ -109,7 +113,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
         BoxWithConstraints(Modifier.safeDrawingPadding().padding(12.dp)) {
             // Full-size keys where they fit; on short phones the keypad shrinks to 68% of the
             // height so the LCD keeps room for X.
-            val modeBar = @Composable { ModeBar(state, vm, onHistory = { screen = "history" }, onSettings = { screen = "settings" }) }
+            val modeBar = @Composable { ModeBar(state, vm) { screen = it } }
             if (maxWidth > maxHeight) {
                 // Landscape, as on iOS: display on the left 37%, compact keypad on the right.
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -132,7 +136,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
 }
 
 @Composable
-private fun ModeBar(state: DisplayState, vm: CalculatorViewModel, onHistory: () -> Unit, onSettings: () -> Unit) {
+private fun ModeBar(state: DisplayState, vm: CalculatorViewModel, onOpen: (String) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Segments(listOf("RPN", "ALG"), state.mode, vm::setInputMode, Modifier.weight(1f))
         Segments(listOf("DEG", "RAD", "GRAD"), state.angle, vm::setAngleMode, Modifier.weight(1.6f))
@@ -145,8 +149,9 @@ private fun ModeBar(state: DisplayState, vm: CalculatorViewModel, onHistory: () 
                 Icon(Icons.Default.MoreVert, contentDescription = "More")
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text("History") }, onClick = { menu = false; onHistory() })
-                DropdownMenuItem(text = { Text("Settings") }, onClick = { menu = false; onSettings() })
+                DropdownMenuItem(text = { Text("History") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { menu = false; onOpen("history") })
+                DropdownMenuItem(text = { Text("Variables & Memory") }, leadingIcon = { Icon(Icons.Default.Memory, null) }, onClick = { menu = false; onOpen("variables") })
+                DropdownMenuItem(text = { Text("Settings") }, leadingIcon = { Icon(Icons.Default.Settings, null) }, onClick = { menu = false; onOpen("settings") })
             }
         }
     }

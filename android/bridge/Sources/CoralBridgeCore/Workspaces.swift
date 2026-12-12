@@ -35,6 +35,8 @@ public enum BridgeQuery: Decodable {
     case backupExport
     /** AI: answer a plain-English question with the shared NaturalLanguageSolver. */
     case solve(prompt: String)
+    /** Variables & Memory: the current value (what Store saves) and stored variables by name. */
+    case variables
 }
 
 public enum BridgeCommand: Decodable {
@@ -99,6 +101,11 @@ extension BridgeSession {
             let data = (try? CoralBackup(formulas: engine.userFormulas, programs: engine.keystrokePrograms).encoded()) ?? Data()
             return Self.encode(["json": String(decoding: data, as: UTF8.self)])
         case .solve(let prompt): return Self.encode(AnswerReply(prompt, engine: engine))
+        case .variables:
+            struct Item: Encodable { let name, value: String }
+            struct Reply: Encodable { let current: String; let items: [Item] }
+            return Self.encode(Reply(current: engine.format(engine.currentValue),
+                                     items: engine.variables.keys.sorted().map { Item(name: $0, value: engine.format(engine.variables[$0]!)) }))
         }
     }
 

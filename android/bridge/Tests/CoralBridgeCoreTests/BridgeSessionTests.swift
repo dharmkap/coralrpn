@@ -303,3 +303,18 @@ func aiSolver() {
     _ = s.performJSON(#"{"pushAnswer":{"prompt":"15% of 240"}}"#)
     #expect(s.state.stack.last?.value == "36")
 }
+
+@Test("Variables: list, store, recall, clear")
+func variables() {
+    var s = BridgeSession()
+    #expect(s.queryJSON(#"{"variables":{}}"#) == #"{"current":"0","items":[]}"#)
+    _ = s.performJSON(#"{"pushNumber":{"value":9.81}}"#)
+    _ = s.performJSON(#"{"storeVariable":{"_0":"g"}}"#)
+    _ = s.performJSON(#"{"pushNumber":{"value":2}}"#)
+    _ = s.performJSON(#"{"storeVariable":{"_0":"M"}}"#)
+    #expect(s.queryJSON(#"{"variables":{}}"#) == #"{"current":"2","items":[{"name":"M","value":"2"},{"name":"g","value":"9.81"}]}"#)
+    _ = s.performJSON(#"{"recallVariable":{"_0":"g"}}"#)
+    #expect(s.state.stack.last?.value == "9.81")
+    _ = s.performJSON(#"{"memoryClear":{"_0":"g"}}"#)
+    #expect(!s.queryJSON(#"{"variables":{}}"#).contains(#""g""#))
+}
