@@ -1,5 +1,7 @@
 package com.coralrpn.calculator
 
+import androidx.compose.foundation.shape.CircleShape
+
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -22,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.IconButton
@@ -81,8 +82,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.remember
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.platform.LocalView
 import android.view.HapticFeedbackConstants
@@ -166,28 +165,28 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
 
 @Composable
 private fun ModeBar(state: DisplayState, vm: CalculatorViewModel, helpMode: Boolean, onHelp: () -> Unit, onOpen: (String) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Segments(listOf("RPN", "ALG"), state.mode, vm::setInputMode, Modifier.weight(1f))
-        Segments(listOf("DEG", "RAD", "GRAD"), state.angle, vm::setAngleMode, Modifier.weight(1.6f))
-        IconButton(
-            onClick = onHelp, modifier = Modifier.width(36.dp),
-            colors = if (helpMode) IconButtonDefaults.filledIconButtonColors(containerColor = ShiftAmber, contentColor = Color.White) else IconButtonDefaults.iconButtonColors(),
+    // As iOS: RPN/ALG on the left, the tools in one capsule on the right; the angle mode is the LCD's chip.
+    val colors = CoralColors.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Segments(listOf("RPN", "ALG"), state.mode, vm::setInputMode, Modifier.width(116.dp))
+        Spacer(Modifier.weight(1f))
+        Row(
+            Modifier.clip(CircleShape).background(colors.pillTrack).border(1.dp, colors.keyBorder, CircleShape).padding(horizontal = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = if (helpMode) "Finish key help" else "Key help")
-        }
-        IconButton(onClick = vm::undo, enabled = state.canUndo, modifier = Modifier.width(36.dp)) {
-            Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Undo")
-        }
-        Box {
-            var menu by remember { mutableStateOf(false) }
-            IconButton(onClick = { menu = true }, modifier = Modifier.width(36.dp)) {
-                Icon(Icons.Default.MoreVert, contentDescription = "More")
+            val tool = Modifier.size(40.dp)
+            IconButton(onClick = vm::undo, enabled = state.canUndo, modifier = tool) {
+                Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Undo")
             }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text("History") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { menu = false; onOpen("history") })
-                DropdownMenuItem(text = { Text("Variables & Memory") }, leadingIcon = { Icon(Icons.Default.Memory, null) }, onClick = { menu = false; onOpen("variables") })
-                DropdownMenuItem(text = { Text("Settings") }, leadingIcon = { Icon(Icons.Default.Settings, null) }, onClick = { menu = false; onOpen("settings") })
+            IconButton(onClick = { onOpen("history") }, modifier = tool) { Icon(Icons.Default.History, contentDescription = "History") }
+            IconButton(onClick = { onOpen("variables") }, modifier = tool) { Icon(Icons.Default.Memory, contentDescription = "Variables & Memory") }
+            IconButton(
+                onClick = onHelp, modifier = tool,
+                colors = if (helpMode) IconButtonDefaults.filledIconButtonColors(containerColor = ShiftAmber, contentColor = Color.White) else IconButtonDefaults.iconButtonColors(),
+            ) {
+                Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = if (helpMode) "Finish key help" else "Key help")
             }
+            IconButton(onClick = { onOpen("settings") }, modifier = tool) { Icon(Icons.Default.Settings, contentDescription = "Settings") }
         }
     }
 }
