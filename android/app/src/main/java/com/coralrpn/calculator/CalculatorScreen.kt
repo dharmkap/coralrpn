@@ -1,5 +1,14 @@
 package com.coralrpn.calculator
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -126,16 +135,14 @@ private fun ModeBar(state: DisplayState, vm: CalculatorViewModel, onHistory: () 
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Segments(listOf("RPN", "ALG"), state.mode, vm::setInputMode, Modifier.weight(1f))
         Segments(listOf("DEG", "RAD", "GRAD"), state.angle, vm::setAngleMode, Modifier.weight(1.6f))
-        TextButton(
-            onClick = vm::undo, enabled = state.canUndo, contentPadding = PaddingValues(0.dp),
-            modifier = Modifier.width(40.dp).semantics { contentDescription = "Undo" },
-        ) { Text("↶", fontSize = 24.sp) }
+        IconButton(onClick = vm::undo, enabled = state.canUndo, modifier = Modifier.width(40.dp)) {
+            Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Undo")
+        }
         Box {
             var menu by remember { mutableStateOf(false) }
-            TextButton(
-                onClick = { menu = true }, contentPadding = PaddingValues(0.dp),
-                modifier = Modifier.width(32.dp).semantics { contentDescription = "More" },
-            ) { Text("⋮", fontSize = 24.sp) }
+            IconButton(onClick = { menu = true }, modifier = Modifier.width(36.dp)) {
+                Icon(Icons.Default.MoreVert, contentDescription = "More")
+            }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(text = { Text("History") }, onClick = { menu = false; onHistory() })
                 DropdownMenuItem(text = { Text("Settings") }, onClick = { menu = false; onSettings() })
@@ -184,8 +191,8 @@ private fun Lcd(state: DisplayState, modifier: Modifier, onCursor: (String) -> U
                     LcdLine("ANS", state.ans, big = true)
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { onCursor(Action.op("cursorLeft")) }) { Text("◀") }
-                        TextButton(onClick = { onCursor(Action.op("cursorRight")) }) { Text("▶") }
+                        IconButton(onClick = { onCursor(Action.op("cursorLeft")) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Cursor left") }
+                        IconButton(onClick = { onCursor(Action.op("cursorRight")) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Cursor right") }
                         Spacer(Modifier.weight(1f))
                         Text(state.beforeCursor + "│" + state.afterCursor, fontFamily = FontFamily.Monospace, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.StartEllipsis)
                     }
@@ -205,7 +212,9 @@ private fun RecordingBar(name: String, steps: Int, perform: (String) -> Unit) {
         Modifier.fillMaxWidth().background(Color(0xFFD32F2F)).padding(horizontal = 12.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("● REC $name ($steps)", color = Color.White, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
+        Icon(Icons.Default.FiberManualRecord, null, tint = Color.White, modifier = Modifier.size(12.dp))
+        Spacer(Modifier.width(6.dp))
+        Text("REC $name ($steps)", color = Color.White, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         TextButton({ perform("""{"finishRecording":{}}""") }) { Text("Save", color = Color.White, fontWeight = FontWeight.Bold) }
         TextButton({ perform("""{"cancelRecording":{}}""") }) { Text("Cancel", color = Color.White) }

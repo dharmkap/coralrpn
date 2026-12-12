@@ -1,5 +1,10 @@
 package com.coralrpn.calculator
 
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,6 +78,7 @@ fun UnitsScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
         OutlinedTextField(
             search, { search = it }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             placeholder = { Text(if (tab == 0) "Search units" else "Search constants") },
+            leadingIcon = { Icon(Icons.Default.Search, null) },
         )
         if (tab == 0) UnitsTab(vm, data, search, onClose) else ConstantsTab(vm, data, search, onClose)
     }
@@ -127,7 +133,7 @@ private fun QuickConverter(vm: CalculatorViewModel, units: List<UnitItem>, x: St
                     textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
                 )
                 UnitPicker(units, from) { from = it }
-                TextButton(onClick = { val t = from; from = to; to = t }) { Text("⇄") }
+                IconButton(onClick = { val t = from; from = to; to = t }) { Icon(Icons.Default.SwapHoriz, "Swap units") }
                 UnitPicker(units, to) { to = it }
             }
             result?.let { r ->

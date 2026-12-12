@@ -1,5 +1,17 @@
 package com.coralrpn.calculator
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Upload
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -107,10 +119,10 @@ fun ProgramsScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
     Workspace("Programs & Formulas", onClose, help = WorkspaceHelp.Programs, actions = {
         var open by remember { mutableStateOf(false) }
         Box {
-            TextButton({ open = true }, Modifier.semantics { contentDescription = "Share or Import" }) { Text("⋮") }
+            IconButton({ open = true }) { Icon(Icons.Default.MoreVert, "Share or Import") }
             DropdownMenu(open, { open = false }) {
-                DropdownMenuItem({ Text("Export Formulas & Programs") }, { open = false; exporter.launch("Coral Formulas & Programs.json") })
-                DropdownMenuItem({ Text("Import…") }, { open = false; importer.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) })
+                DropdownMenuItem({ Text("Export Formulas & Programs") }, leadingIcon = { Icon(Icons.Default.Upload, null) }, onClick =  { open = false; exporter.launch("Coral Formulas & Programs.json") })
+                DropdownMenuItem({ Text("Import…") }, leadingIcon = { Icon(Icons.Default.Download, null) }, onClick =  { open = false; importer.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) })
             }
         }
     }) {
@@ -155,7 +167,7 @@ private fun FormulasTab(vm: CalculatorViewModel, formulas: List<Formula>, messag
                 }
             },
             enabled = describe.isNotBlank(),
-        ) { Text("✦ Fill") }
+        ) { Icon(Icons.Default.AutoAwesome, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Fill") }
     }
     if (summary.isNotEmpty()) Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
     CodeField("Name (e.g. area)", name) { name = it }
@@ -188,12 +200,12 @@ private fun KeystrokeTab(vm: CalculatorViewModel, programs: List<Program>, messa
             onClick = { vm.perform(command("startRecording", "name" to name)); name = ""; onClose() },
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F), contentColor = Color.White),
             modifier = Modifier.weight(1f),
-        ) { Text("● Record Live") }
+        ) { Icon(Icons.Default.FiberManualRecord, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Record Live") }
         FilledTonalButton(
             onClick = { vm.perform(command("addTemplate", "description" to name)); name = "" },
             enabled = name.isNotBlank(),
             modifier = Modifier.weight(1f),
-        ) { Text("✦ Generate") }
+        ) { Icon(Icons.Default.AutoAwesome, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Generate") }
     }
     message?.let { StatusCard(it) }
 
@@ -213,7 +225,7 @@ private fun ItemCard(title: String, detail: String, actionLabel: String, onActio
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-                TextButton(onDelete, Modifier.semantics { contentDescription = "Delete $title" }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                IconButton(onDelete) { Icon(Icons.Outlined.Delete, "Delete $title", tint = MaterialTheme.colorScheme.error) }
                 Button(onAction) { Text(actionLabel) }
             }
             Text(detail, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

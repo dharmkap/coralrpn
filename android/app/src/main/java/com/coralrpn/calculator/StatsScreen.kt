@@ -1,5 +1,9 @@
 package com.coralrpn.calculator
 
+import androidx.compose.material.icons.filled.NorthEast
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -131,7 +135,7 @@ internal fun ResultLine(row: ResultRow, push: (Double) -> Unit) {
         Text(row.label, Modifier.weight(1f))
         Text(row.value, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
         row.push?.let { v ->
-            TextButton(onClick = { push(v) }, modifier = Modifier.semantics { contentDescription = "Push ${row.label}" }) { Text("↗", fontSize = 20.sp) }
+            IconButton(onClick = { push(v) }) { Icon(Icons.Default.NorthEast, contentDescription = "Push ${row.label}", tint = MaterialTheme.colorScheme.primary) }
         }
     }
 }

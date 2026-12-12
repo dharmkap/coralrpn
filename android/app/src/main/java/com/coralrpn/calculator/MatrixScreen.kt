@@ -1,5 +1,10 @@
 package com.coralrpn.calculator
 
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -68,7 +73,7 @@ fun MatrixScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
                     }
                 }
                 OutlinedButton(onClick = { val t = a; a = b; b = t },
-                    modifier = Modifier.semantics { contentDescription = "Swap matrices A and B" }) { Text("⇄") }
+                    modifier = Modifier.semantics { contentDescription = "Swap matrices A and B" }) { Icon(Icons.Default.SwapHoriz, null) }
             }
             val grid = if (editingB) b else a
             val set = { g: List<List<String>> -> if (editingB) b = g else a = g }
@@ -127,8 +132,8 @@ private fun Stepper(label: String, value: Int, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("$label: $value")
         OutlinedButton(onClick = { onChange(value - 1) }, enabled = value > 1,
-            modifier = Modifier.padding(start = 6.dp).semantics { contentDescription = "Fewer ${label.lowercase()}" }) { Text("−") }
+            modifier = Modifier.padding(start = 6.dp).semantics { contentDescription = "Fewer ${label.lowercase()}" }) { Icon(Icons.Default.Remove, null) }
         OutlinedButton(onClick = { onChange(value + 1) }, enabled = value < 4,
-            modifier = Modifier.semantics { contentDescription = "More ${label.lowercase()}" }) { Text("+") }
+            modifier = Modifier.semantics { contentDescription = "More ${label.lowercase()}" }) { Icon(Icons.Default.Add, null) }
     }
 }

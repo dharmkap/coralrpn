@@ -1,6 +1,9 @@
 package com.coralrpn.calculator
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +21,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -116,9 +118,8 @@ enum class WorkspaceHelp(
 @Composable
 fun WorkspaceHelpButton(help: WorkspaceHelp) {
     var open by rememberSaveable { mutableStateOf(false) }
-    OutlinedIconButton({ open = true }, Modifier.size(36.dp).semantics { contentDescription = help.title },
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f))) {
-        Text("?", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+    IconButton({ open = true }, Modifier.size(40.dp)) {
+        Icon(Icons.AutoMirrored.Outlined.HelpOutline, contentDescription = help.title, tint = MaterialTheme.colorScheme.primary)
     }
     if (!open) return
     ModalBottomSheet({ open = false }) {

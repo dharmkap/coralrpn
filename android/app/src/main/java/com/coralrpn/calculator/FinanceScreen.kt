@@ -1,5 +1,9 @@
 package com.coralrpn.calculator
 
+import androidx.compose.material.icons.filled.NorthEast
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -81,14 +85,11 @@ private fun TvmTab(vm: CalculatorViewModel, onClose: () -> Unit) {
                 textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace, textAlign = TextAlign.End),
             )
             Button(onClick = { solve(key) }) { Text("Solve") }
-            TextButton(
-                onClick = {
-                    fields.value.getValue(key).trim().toDoubleOrNull()?.let {
-                        vm.perform(JSONObject().put("pushNumber", JSONObject().put("value", it)).toString()); onClose()
-                    }
-                },
-                modifier = Modifier.semantics { contentDescription = "Push $label to stack" },
-            ) { Text("↗", fontSize = 20.sp) }
+            IconButton(onClick = {
+                fields.value.getValue(key).trim().toDoubleOrNull()?.let {
+                    vm.perform(JSONObject().put("pushNumber", JSONObject().put("value", it)).toString()); onClose()
+                }
+            }) { Icon(Icons.Default.NorthEast, contentDescription = "Push $label to stack", tint = MaterialTheme.colorScheme.primary) }
         }
     }
     SectionTitle("Compounding")

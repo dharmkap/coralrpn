@@ -1,5 +1,16 @@
 package com.coralrpn.calculator
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.ZoomOut
+import androidx.compose.material.icons.filled.ZoomIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -157,15 +168,15 @@ private fun GraphTab(vm: CalculatorViewModel) {
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
             }
         }
-        Row(Modifier.align(Alignment.TopEnd).padding(8.dp)) {
+        Row(Modifier.align(Alignment.TopEnd).padding(8.dp).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f), CircleShape)) {
             fun zoom(k: Double) {
                 val (x0, x1, y0, y1) = bounds
                 val cx = (x0 + x1) / 2; val rx = (x1 - x0) / 2 * k; val cy = (y0 + y1) / 2; val ry = (y1 - y0) / 2 * k
                 bounds = listOf(cx - rx, cx + rx, cy - ry, cy + ry)
             }
-            TextButton({ zoom(0.7) }, Modifier.semantics { contentDescription = "Zoom in" }) { Text("＋") }
-            TextButton({ zoom(1.4) }, Modifier.semantics { contentDescription = "Zoom out" }) { Text("－") }
-            TextButton({ bounds = DefaultBounds; traceX = null }, Modifier.semantics { contentDescription = "Reset view" }) { Text("⟲") }
+            IconButton({ zoom(0.7) }) { Icon(Icons.Default.ZoomIn, "Zoom in") }
+            IconButton({ zoom(1.4) }) { Icon(Icons.Default.ZoomOut, "Zoom out") }
+            IconButton({ bounds = DefaultBounds; traceX = null }) { Icon(Icons.Default.RestartAlt, "Reset view") }
         }
     }
     traceX?.let { tx ->
@@ -188,18 +199,17 @@ private fun GraphTab(vm: CalculatorViewModel) {
                     textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
                 )
                 Switch(on, { v -> functions = functions.toMutableList().also { it[i] = expr to v } })
-                TextButton(
-                    onClick = { functions = functions.filterIndexed { j, _ -> j != i }.ifEmpty { listOf("" to true) } },
-                    modifier = Modifier.semantics { contentDescription = "Delete f${i + 1}" },
-                ) { Text("✕") }
+                IconButton({ functions = functions.filterIndexed { j, _ -> j != i }.ifEmpty { listOf("" to true) } }) {
+                    Icon(Icons.Default.Close, "Delete f${i + 1}")
+                }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton({ functions = functions + ("" to true) }) { Text("⊕ Add Function") }
+            TextButton({ functions = functions + ("" to true) }) { Icon(Icons.Default.AddCircleOutline, null); Spacer(Modifier.width(6.dp)); Text("Add Function") }
             Box(Modifier.weight(1f))
             var open by remember { mutableStateOf(false) }
             Box {
-                TextButton({ open = true }) { Text("✦ Examples") }
+                TextButton({ open = true }) { Icon(Icons.Default.AutoAwesome, null); Spacer(Modifier.width(6.dp)); Text("Examples") }
                 DropdownMenu(open, { open = false }) {
                     listOf(
                         "sin(x) & 0.25x² − 1" to listOf("sin(x)", "0.25*x^2 - 1"),
