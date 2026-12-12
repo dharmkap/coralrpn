@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: what Auto Backup (Google Drive) and device-to-device transfer carry over.
+     Only the calculator state (stack, settings, history, variables, formulas, programs) and the
+     app preferences; not the widget's per-device state or engine-state.unreadable-*.json files. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="engine-state.json" />
+        <include domain="sharedpref" path="coral.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="engine-state.json" />
+        <include domain="sharedpref" path="coral.xml" />
+    </device-transfer>
+</data-extraction-rules>

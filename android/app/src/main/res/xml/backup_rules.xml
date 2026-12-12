@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8–11: the same as data_extraction_rules.xml. -->
+<full-backup-content>
+    <include domain="file" path="engine-state.json" />
+    <include domain="sharedpref" path="coral.xml" />
+</full-backup-content>
