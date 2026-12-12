@@ -1,0 +1,16 @@
+package com.coralrpn.bridge
+
+/**
+ * The Swift engine (android/bridge). Every call returns the display state as JSON.
+ * Not thread-safe: call from one thread only.
+ */
+object CoralBridge {
+    init { System.loadLibrary("CoralBridge") }
+
+    @JvmStatic external fun reset()
+    @JvmStatic external fun perform(actionJson: String): String
+    @JvmStatic external fun undo(): String
+    @JvmStatic external fun setInputMode(mode: String): String
+    @JvmStatic external fun setAngleMode(mode: String): String
+    @JvmStatic external fun state(): String
+}

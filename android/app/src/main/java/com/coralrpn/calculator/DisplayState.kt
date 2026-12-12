@@ -1,0 +1,53 @@
+package com.coralrpn.calculator
+
+import org.json.JSONObject
+
+/** The LCD as the Swift engine formats it (BridgeSession.DisplayState). */
+data class DisplayState(
+    val mode: String = "RPN",
+    val angle: String = "DEG",
+    val stack: List<Pair<String, String>> = emptyList(),
+    val entry: String? = null,
+    val expression: String = "",
+    val beforeCursor: String = "",
+    val afterCursor: String = "",
+    val lastExpression: String = "",
+    val ans: String = "0",
+    val preview: String? = null,
+    val error: String? = null,
+    val canUndo: Boolean = false,
+) {
+    val isRpn get() = mode == "RPN"
+
+    companion object {
+        fun parse(json: String): DisplayState {
+            val o = JSONObject(json)
+            // A refused action leaves the display as it was.
+            if (o.has("bridgeError")) error("bridge: ${o.getString("bridgeError")}")
+            val levels = o.getJSONArray("stack")
+            return DisplayState(
+                mode = o.getString("mode"),
+                angle = o.getString("angle"),
+                stack = List(levels.length()) { i ->
+                    levels.getJSONObject(i).let { it.getString("label") to it.getString("value") }
+                },
+                entry = o.optString("entry").takeIf { o.has("entry") },
+                expression = o.getString("expression"),
+                beforeCursor = o.getString("beforeCursor"),
+                afterCursor = o.getString("afterCursor"),
+                lastExpression = o.getString("lastExpression"),
+                ans = o.getString("ans"),
+                preview = o.optString("preview").takeIf { o.has("preview") },
+                error = o.optString("error").takeIf { o.has("error") },
+                canUndo = o.getBoolean("canUndo"),
+            )
+        }
+    }
+}
+
+/** CalcAction in Swift's Codable JSON form. */
+object Action {
+    fun digit(d: String) = """{"digit":{"_0":${JSONObject.quote(d)}}}"""
+    fun constant(name: String) = """{"constant":{"_0":${JSONObject.quote(name)}}}"""
+    fun op(name: String) = """{"$name":{}}"""
+}

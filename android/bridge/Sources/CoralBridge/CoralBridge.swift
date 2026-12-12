@@ -1,48 +1,11 @@
+#if os(Android)
 import CJNI
-import CoralEngine
-import Foundation
+import CoralBridgeCore
 
-// One engine per process. JNI calls arrive on whatever thread Kotlin uses, and
-// the engine is a plain struct with no actor, so Kotlin must call from one thread.
-// ponytail: single global engine, guarded only by the one-thread rule; add a lock if Kotlin ever calls from two threads.
-nonisolated(unsafe) private var engine = CalculatorEngine()
-
-/// What the LCD needs: every string already formatted by the engine.
-struct DisplayState: Encodable {
-    struct Level: Encodable { let label: String; let value: String }
-    let mode: String
-    let stack: [Level]          // top to bottom, X last
-    let entry: String?          // digits being typed into X, if any
-    let expression: String      // algebraic input line
-    let preview: String?        // algebraic live result
-    let error: String?
-}
-
-func displayStateJSON() -> String {
-    let state = DisplayState(
-        mode: engine.inputMode.rawValue,
-        stack: engine.rpn.displayLevelsTopToBottom.map { .init(label: $0.label, value: engine.format($0.value)) },
-        entry: engine.rpn.entryBuffer,
-        expression: engine.algebraic.expressionText,
-        preview: engine.algebraicLivePreviewText,
-        error: engine.lastErrorMessage
-    )
-    let data = (try? JSONEncoder().encode(state)) ?? Data("{}".utf8)
-    return String(decoding: data, as: UTF8.self)
-}
-
-/// Applies one action given in CalcAction's Codable form, e.g. {"digit":{"_0":"5"}}.
-func performJSON(_ json: String) -> String {
-    do {
-        let action = try JSONDecoder().decode(CalcAction.self, from: Data(json.utf8))
-        _ = engine.perform(action)
-        return displayStateJSON()
-    } catch {
-        return #"{"bridgeError":"unknown action"}"#
-    }
-}
-
-// MARK: - JNI exports for com.coralrpn.bridge.CoralBridge
+// One session per process. The engine is a plain struct with no actor, so Kotlin
+// must make every call from one thread (the app uses a single-thread dispatcher).
+// ponytail: global session guarded only by the one-thread rule; add a lock if Kotlin ever calls from two threads.
+nonisolated(unsafe) private var session = BridgeSession()
 
 // UTF-16 (GetStringChars/NewString), not "modified UTF-8", so characters outside
 // the Basic Multilingual Plane, such as emoji in a variable name, survive both ways.
@@ -60,16 +23,34 @@ private func swiftToJstring(_ env: UnsafeMutablePointer<JNIEnv?>, _ s: String) -
 
 @_cdecl("Java_com_coralrpn_bridge_CoralBridge_reset")
 public func jniReset(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?) {
-    engine = CalculatorEngine()
+    session = BridgeSession()
 }
 
 @_cdecl("Java_com_coralrpn_bridge_CoralBridge_perform")
 public func jniPerform(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?, _ actionJSON: jstring?) -> jstring? {
-    swiftToJstring(env, performJSON(jstringToSwift(env, actionJSON)))
+    swiftToJstring(env, session.performJSON(jstringToSwift(env, actionJSON)))
+}
+
+@_cdecl("Java_com_coralrpn_bridge_CoralBridge_undo")
+public func jniUndo(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?) -> jstring? {
+    session.undo()
+    return swiftToJstring(env, session.stateJSON)
+}
+
+@_cdecl("Java_com_coralrpn_bridge_CoralBridge_setInputMode")
+public func jniSetInputMode(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?, _ mode: jstring?) -> jstring? {
+    _ = session.setInputMode(jstringToSwift(env, mode))
+    return swiftToJstring(env, session.stateJSON)
+}
+
+@_cdecl("Java_com_coralrpn_bridge_CoralBridge_setAngleMode")
+public func jniSetAngleMode(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?, _ mode: jstring?) -> jstring? {
+    _ = session.setAngleMode(jstringToSwift(env, mode))
+    return swiftToJstring(env, session.stateJSON)
 }
 
 @_cdecl("Java_com_coralrpn_bridge_CoralBridge_state")
 public func jniState(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?) -> jstring? {
-    swiftToJstring(env, displayStateJSON())
+    swiftToJstring(env, session.stateJSON)
 }
-
+#endif

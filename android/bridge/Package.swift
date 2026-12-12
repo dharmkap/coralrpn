@@ -1,9 +1,12 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
-// JNI bridge: Kotlin passes CalcAction JSON in and gets display state JSON back.
+// Kotlin talks to the Swift engine through this package.
+// CoralBridgeCore: the JSON API (actions in, display state out); builds and tests on macOS.
+// CoralBridge: the JNI exports for com.coralrpn.bridge.CoralBridge; Android only.
 let package = Package(
     name: "CoralBridge",
+    platforms: [.macOS(.v14)],
     products: [
         .library(name: "CoralBridge", type: .dynamic, targets: ["CoralBridge"])
     ],
@@ -13,8 +16,17 @@ let package = Package(
     targets: [
         .target(name: "CJNI"),
         .target(
+            name: "CoralBridgeCore",
+            dependencies: [.product(name: "CoralEngine", package: "CoralCore")]
+        ),
+        .target(
             name: "CoralBridge",
-            dependencies: ["CJNI", .product(name: "CoralEngine", package: "CoralCore")]
-        )
+            dependencies: ["CJNI", "CoralBridgeCore"],
+            linkerSettings: [
+                // Google Play requires 16 KB page alignment for native code.
+                .unsafeFlags(["-Xlinker", "-z", "-Xlinker", "max-page-size=16384"], .when(platforms: [.android]))
+            ]
+        ),
+        .testTarget(name: "CoralBridgeCoreTests", dependencies: ["CoralBridgeCore"])
     ]
 )
