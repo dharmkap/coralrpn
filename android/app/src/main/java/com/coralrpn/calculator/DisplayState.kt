@@ -1,5 +1,6 @@
 package com.coralrpn.calculator
 
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** The LCD as the Swift engine formats it (BridgeSession.DisplayState). */
@@ -43,6 +44,18 @@ data class DisplayState(
                 canUndo = o.getBoolean("canUndo"),
                 settings = EngineSettings.parse(o.getJSONObject("settings")),
             )
+        }
+    }
+}
+
+data class HistoryItem(val id: String, val mode: String, val expression: String, val result: String) {
+    companion object {
+        fun parseList(json: String): List<HistoryItem> {
+            val a = JSONArray(json)
+            return (0 until a.length()).map { i ->
+                val o = a.getJSONObject(i)
+                HistoryItem(o.getString("id"), o.getString("mode"), o.getString("expression"), o.getString("result"))
+            }
         }
     }
 }

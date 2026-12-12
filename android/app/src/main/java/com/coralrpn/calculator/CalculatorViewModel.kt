@@ -30,6 +30,18 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
     fun setAngleMode(mode: String) = call { CoralBridge.setAngleMode(mode) }
     fun configure(settings: EngineSettings) = call { CoralBridge.configure(settings.toJson()) }
 
+    private val _history = MutableStateFlow<List<HistoryItem>>(emptyList())
+    val history: StateFlow<List<HistoryItem>> = _history
+
+    fun refreshHistory() {
+        viewModelScope.launch { _history.value = HistoryItem.parseList(withContext(engineThread) { CoralBridge.history() }) }
+    }
+    fun useHistory(id: String) = call { CoralBridge.useHistory(id) }
+    fun clearHistory() {
+        _history.value = emptyList()
+        call { CoralBridge.clearHistory() }
+    }
+
     /** Android-only preferences: haptics, key click and theme. */
     val prefs = AppPrefs(app)
 

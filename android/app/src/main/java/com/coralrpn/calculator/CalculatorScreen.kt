@@ -33,6 +33,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.remember
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.platform.LocalView
 import android.view.HapticFeedbackConstants
 import android.view.SoundEffectConstants
@@ -49,14 +53,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
-    var showSettings by rememberSaveable { mutableStateOf(false) }
-    if (showSettings) {
-        SettingsScreen(vm) { showSettings = false }
-        return
+    var screen by rememberSaveable { mutableStateOf("calculator") }
+    when (screen) {
+        "settings" -> { SettingsScreen(vm) { screen = "calculator" }; return }
+        "history" -> { HistoryScreen(vm) { screen = "calculator" }; return }
     }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ModeBar(state, vm) { showSettings = true }
+            ModeBar(state, vm, onHistory = { screen = "history" }, onSettings = { screen = "settings" })
             Lcd(state, Modifier.weight(1f), vm::perform)
             Keypad(state, vm)
         }
@@ -64,7 +68,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
 }
 
 @Composable
-private fun ModeBar(state: DisplayState, vm: CalculatorViewModel, onSettings: () -> Unit) {
+private fun ModeBar(state: DisplayState, vm: CalculatorViewModel, onHistory: () -> Unit, onSettings: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Segments(listOf("RPN", "ALG"), state.mode, vm::setInputMode, Modifier.weight(1f))
         Segments(listOf("DEG", "RAD", "GRAD"), state.angle, vm::setAngleMode, Modifier.weight(1.4f))
@@ -72,10 +76,17 @@ private fun ModeBar(state: DisplayState, vm: CalculatorViewModel, onSettings: ()
             onClick = vm::undo, enabled = state.canUndo, contentPadding = PaddingValues(0.dp),
             modifier = Modifier.width(40.dp).semantics { contentDescription = "Undo" },
         ) { Text("↶", fontSize = 24.sp) }
-        TextButton(
-            onClick = onSettings, contentPadding = PaddingValues(0.dp),
-            modifier = Modifier.width(32.dp).semantics { contentDescription = "Settings" },
-        ) { Text("⋮", fontSize = 24.sp) }
+        Box {
+            var menu by remember { mutableStateOf(false) }
+            TextButton(
+                onClick = { menu = true }, contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.width(32.dp).semantics { contentDescription = "More" },
+            ) { Text("⋮", fontSize = 24.sp) }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(text = { Text("History") }, onClick = { menu = false; onHistory() })
+                DropdownMenuItem(text = { Text("Settings") }, onClick = { menu = false; onSettings() })
+            }
+        }
     }
 }
 

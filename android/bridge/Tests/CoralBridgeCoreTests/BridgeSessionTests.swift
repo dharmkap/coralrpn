@@ -131,3 +131,22 @@ func exactDecimal() {
     _ = s.performJSON(op("toggleExactDecimal"))
     #expect(s.state.stack.last?.value == "√2")
 }
+
+@Test("History lists results newest first; using one pushes it, undoably; clear empties it")
+func history() {
+    var s = BridgeSession()
+    for json in [digit("2"), op("enter"), digit("3"), op("add"), digit("4"), op("enter"), digit("5"), op("multiply")] {
+        _ = s.performJSON(json)
+    }
+    #expect(s.history.map(\.result) == ["20", "5"])
+    let five = s.history[1]
+    let used = s.useHistory(id: five.id)
+    #expect(used)
+    #expect(s.state.stack.last?.value == "5")
+    s.undo()
+    #expect(s.state.stack.last?.value == "20")
+    let missing = s.useHistory(id: "nope")
+    #expect(!missing)
+    s.clearHistory()
+    #expect(s.history.isEmpty)
+}

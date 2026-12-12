@@ -73,6 +73,36 @@ public struct BridgeSession {
         return settings.apply(to: &engine)
     }
 
+    // MARK: History
+
+    public struct HistoryItem: Codable, Equatable, Sendable {
+        public var id: String
+        public var mode: String
+        public var expression: String
+        public var result: String
+    }
+
+    /// Newest first, as the engine keeps it (at most 200).
+    public var history: [HistoryItem] {
+        engine.recentHistory.map {
+            HistoryItem(id: $0.id.uuidString, mode: $0.mode.rawValue, expression: $0.expression, result: $0.formattedResult)
+        }
+    }
+
+    public var historyJSON: String { Self.encode(history) }
+
+    /// Pushes a past result, as tapping a History row does on iOS; undoable.
+    @discardableResult
+    public mutating func useHistory(id: String) -> Bool {
+        guard let record = engine.recentHistory.first(where: { $0.id.uuidString == id }) else { return false }
+        perform(.pushValue(record.result))
+        return true
+    }
+
+    public mutating func clearHistory() {
+        engine.recentHistory.removeAll()
+    }
+
     // MARK: JSON in, JSON out (what JNI passes across)
 
     /// Keys that aren't CalcActions, keyed by the JSON the keypad sends.
@@ -92,10 +122,12 @@ public struct BridgeSession {
         return stateJSON
     }
 
-    public var stateJSON: String {
+    public var stateJSON: String { Self.encode(state) }
+
+    static func encode(_ value: some Encodable) -> String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys  // byte-for-byte comparable across platforms
-        let data = (try? encoder.encode(state)) ?? Data("{}".utf8)
+        let data = (try? encoder.encode(value)) ?? Data("{}".utf8)
         return String(decoding: data, as: UTF8.self)
     }
 }

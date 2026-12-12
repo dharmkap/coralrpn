@@ -13,6 +13,11 @@ object CoralBridge {
     @JvmStatic external fun setInputMode(mode: String): String
     @JvmStatic external fun setAngleMode(mode: String): String
     @JvmStatic external fun state(): String
+    /** Past results, newest first: JSON array of {id, mode, expression, result}. */
+    @JvmStatic external fun history(): String
+    /** Pushes the result of the history entry with this id (undoable). */
+    @JvmStatic external fun useHistory(id: String): String
+    @JvmStatic external fun clearHistory(): String
     /** Applies EngineSettings JSON; an invalid value changes nothing. */
     @JvmStatic external fun configure(settingsJson: String): String
     /** Everything worth keeping between launches, as JSON (EngineSnapshot). */

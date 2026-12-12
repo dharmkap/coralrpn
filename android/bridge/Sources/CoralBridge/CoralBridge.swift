@@ -55,6 +55,23 @@ public func jniConfigure(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?, _
     return swiftToJstring(env, session.stateJSON)
 }
 
+@_cdecl("Java_com_coralrpn_bridge_CoralBridge_history")
+public func jniHistory(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?) -> jstring? {
+    swiftToJstring(env, session.historyJSON)
+}
+
+@_cdecl("Java_com_coralrpn_bridge_CoralBridge_useHistory")
+public func jniUseHistory(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?, _ id: jstring?) -> jstring? {
+    session.useHistory(id: jstringToSwift(env, id))
+    return swiftToJstring(env, session.stateJSON)
+}
+
+@_cdecl("Java_com_coralrpn_bridge_CoralBridge_clearHistory")
+public func jniClearHistory(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?) -> jstring? {
+    session.clearHistory()
+    return swiftToJstring(env, session.stateJSON)
+}
+
 @_cdecl("Java_com_coralrpn_bridge_CoralBridge_snapshot")
 public func jniSnapshot(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?) -> jstring? {
     swiftToJstring(env, session.snapshotJSON)
