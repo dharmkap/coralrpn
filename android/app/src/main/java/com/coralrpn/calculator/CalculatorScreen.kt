@@ -231,7 +231,7 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, vm: 
         }
         Annunciators(state, vm, helpMode, inspect)
         // iOS's hairline under the strip.
-        Box(Modifier.fillMaxWidth().padding(top = 5.dp).height(0.75.dp).background(colors.lcdDivider))
+        Box(Modifier.fillMaxWidth().padding(top = 4.dp).height(0.75.dp).background(colors.lcdDivider))
         // Bottom-anchored: when the LCD is short, upper stack levels scroll off, never X. The classic
         // four-level stack instead shrinks to fit, so T stays on screen whatever the banners leave.
         FitHeight(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 6.dp), enabled = state.isRpn && state.stack.size <= 4) { scale ->
@@ -322,18 +322,18 @@ private fun Annunciators(state: DisplayState, vm: CalculatorViewModel, helpMode:
     @Composable
     fun Chip(text: String, helpKey: String, highlighted: Boolean = false, action: () -> Unit) {
         Text(
-            text, fontFamily = FontFamily.Monospace, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp,
+            text, fontFamily = FontFamily.Monospace, fontSize = 10.sp, lineHeight = 1.2.em, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp,
             color = if (highlighted) colors.lcdAccentInk else colors.lcdSecondaryInk,
             modifier = Modifier.clip(RoundedCornerShape(4.dp))
                 .background(if (highlighted) colors.lcdAccentInk.copy(alpha = 0.14f) else colors.lcdChipFill)
                 .clickable { if (helpMode) inspect(helpKey, null) else action() }
-                .padding(horizontal = 6.dp, vertical = 2.dp),
+                .padding(horizontal = 5.dp, vertical = 2.dp),
         )
     }
     fun next(all: List<String>, cur: String) = all[(all.indexOf(cur) + 1) % all.size]
     val bases = listOf(10 to "DEC", 16 to "HEX", 8 to "OCT", 2 to "BIN")
     val base = bases.firstOrNull { it.first == state.base }?.second ?: "DEC"
-    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 5.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Chip(state.angle, state.angle) { vm.setAngleMode(next(listOf("DEG", "RAD", "GRAD"), state.angle)) }
         Chip(if (s.format == "NORM") "NORM" else "${s.format} ${s.places}", "FMT_${s.format}") {
             vm.configure(s.copy(format = next(listOf("NORM", "FIX", "SCI", "ENG"), s.format)))
@@ -343,7 +343,7 @@ private fun Annunciators(state: DisplayState, vm: CalculatorViewModel, helpMode:
             vm.perform(Action.convertBase(bases[(bases.indexOfFirst { it.first == state.base } + 1) % bases.size].first))
         }
         Spacer(Modifier.weight(1f))
-        Text(if (state.isRpn) "STACK" else "EXPR", fontFamily = FontFamily.Monospace, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = colors.lcdMutedInk)
+        Text(if (state.isRpn) "STACK" else "EXPR", fontFamily = FontFamily.Monospace, fontSize = 10.sp, lineHeight = 1.2.em, fontWeight = FontWeight.SemiBold, color = colors.lcdMutedInk)
     }
 }
 
