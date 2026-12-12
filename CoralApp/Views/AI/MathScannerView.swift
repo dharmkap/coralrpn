@@ -3,6 +3,9 @@ import PhotosUI
 import Vision
 import CoralMath
 import CoralEngine
+#if canImport(FoundationModels)
+import FoundationModels
+#endif
 
 struct MathScannerView: View {
     @Bindable var vm: CalculatorViewModel
@@ -188,20 +191,22 @@ struct MathScannerView: View {
             scanError = "Could not read image."
             return
         }
+        // Camera photos are stored sideways and tagged with an orientation; cgImage drops the tag.
+        let orientation = CGImagePropertyOrientation(image.imageOrientation)
         isScanning = true
         scanError = nil
 
         Task.detached(priority: .userInitiated) {
-            let request = VNRecognizeTextRequest()
-            request.recognitionLevel = .accurate
-            request.usesLanguageCorrection = false
-
-            let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
             do {
-                try handler.perform([request])
-                let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-                let joined = lines.joined(separator: " ")
-                let cleaned = Self.normalizeMathOCR(joined)
+                // Prefer whichever read evaluates, model first; otherwise keep the model's text to edit.
+                let model = await Self.readWithModel(cgImage, orientation)
+                let cleaned: String
+                if let model, Self.evaluates(model) {
+                    cleaned = model
+                } else {
+                    let vision = try Self.readWithVision(cgImage, orientation)
+                    cleaned = Self.evaluates(vision) || (model ?? "").isEmpty ? vision : model!
+                }
                 await MainActor.run {
                     recognizedText = cleaned
                     isScanning = false
@@ -218,15 +223,60 @@ struct MathScannerView: View {
         }
     }
 
-    nonisolated private static func normalizeMathOCR(_ raw: String) -> String {
-        raw
-            .replacingOccurrences(of: "×", with: "*")
-            .replacingOccurrences(of: "÷", with: "/")
-            .replacingOccurrences(of: "−", with: "-")
-            .replacingOccurrences(of: "–", with: "-")
-            .replacingOccurrences(of: "—", with: "-")
-            .replacingOccurrences(of: "=", with: "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+    /// Apple Intelligence reads the image itself, so stacked fractions, π and √ survive.
+    /// Returns nil when the on-device model can't see images or gives no answer.
+    nonisolated private static func readWithModel(_ cgImage: CGImage, _ orientation: CGImagePropertyOrientation) async -> String? {
+        #if canImport(FoundationModels)
+        guard #available(iOS 27.0, *) else { return nil }
+        let model = SystemLanguageModel.default
+        guard case .available = model.availability, model.capabilities.contains(.vision) else { return nil }
+        let session = LanguageModelSession(model: model, instructions: "You transcribe handwritten or printed math from images into LaTeX, exactly as written.")
+        guard let reply = try? await session.respond(to: Prompt {
+            // LaTeX is the model's native form and comes back stable; asking for calculator syntax didn't.
+            "Transcribe the expression in this image as LaTeX. Copy it exactly: do not simplify, evaluate or rewrite it. Leave out a trailing =. Output only the LaTeX."
+            Attachment(cgImage, orientation: orientation)
+        }) else { return nil }
+        let expr = ScannedMath.cleanModelOutput(reply.content)
+        return expr.isEmpty ? nil : expr
+        #else
+        return nil
+        #endif
+    }
+
+    nonisolated private static func evaluates(_ expr: String) -> Bool {
+        if case .error = AlgebraicEvaluator.evaluateString(expr, angleMode: .rad, ans: CalcValue(0), variables: [:]) { return false }
+        return true
+    }
+
+    /// Text OCR: reads lines of text only (π comes back as "т", √ as "V"), so it is the fallback.
+    nonisolated private static func readWithVision(_ cgImage: CGImage, _ orientation: CGImagePropertyOrientation) throws -> String {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = false
+        try VNImageRequestHandler(cgImage: cgImage, orientation: orientation, options: [:]).perform([request])
+        // Vision's boxes are in the upright (oriented) image's space, origin bottom-left.
+        let lines = (request.results ?? []).compactMap { obs -> ScannedMath.Line? in
+            guard let text = obs.topCandidates(1).first?.string else { return nil }
+            let b = obs.boundingBox
+            return ScannedMath.Line(text: text, minX: b.minX, maxX: b.maxX, minY: b.minY, maxY: b.maxY)
+        }
+        return ScannedMath.expression(from: lines)
+    }
+}
+
+private extension CGImagePropertyOrientation {
+    init(_ o: UIImage.Orientation) {
+        switch o {
+        case .up: self = .up
+        case .upMirrored: self = .upMirrored
+        case .down: self = .down
+        case .downMirrored: self = .downMirrored
+        case .left: self = .left
+        case .leftMirrored: self = .leftMirrored
+        case .right: self = .right
+        case .rightMirrored: self = .rightMirrored
+        @unknown default: self = .up
+        }
     }
 }
 

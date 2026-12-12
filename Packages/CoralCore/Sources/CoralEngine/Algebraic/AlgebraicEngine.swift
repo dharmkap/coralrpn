@@ -309,7 +309,8 @@ public enum AlgebraicEvaluator {
                     ident.append(chars[i])
                     i += 1
                 }
-                if i < chars.count && chars[i] == "(" {
+                // A constant before "(" multiplies ("2pi(1 - sqrt(5))"); it is never a function call.
+                if i < chars.count && chars[i] == "(" && !["pi", "e", "phi", "i", "ANS", "ans"].contains(ident) {
                     result.append(.function(ident))
                     i += 1 // consume '(' because .function includes '('
                 } else {
