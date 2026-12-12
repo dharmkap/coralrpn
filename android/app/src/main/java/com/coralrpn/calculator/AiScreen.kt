@@ -1,5 +1,7 @@
 package com.coralrpn.calculator
 
+import androidx.compose.material.icons.filled.DocumentScanner
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -88,7 +90,7 @@ private val SamplePrompts = listOf(
 
 /** Coral AI, as on iOS: plain-English questions answered by Coral's own solver, with RPN keystrokes. */
 @Composable
-fun AiScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
+fun AiScreen(vm: CalculatorViewModel, onClose: () -> Unit, onScan: () -> Unit = {}) {
     val answers by vm.aiAnswers.collectAsState()
     val recent by vm.prefs.recentPrompts.collectAsState()
     var input by rememberSaveable { mutableStateOf("") }
@@ -97,6 +99,7 @@ fun AiScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
 
     Workspace("Coral AI", onClose, help = WorkspaceHelp.Ai, actions = {
         if (answers.isNotEmpty()) TextButton(vm::clearAnswers) { Text("Clear") }
+        IconButton(onScan) { Icon(Icons.Default.DocumentScanner, contentDescription = "Scan an equation") }
     }) {
         Row(
             Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 8.dp),

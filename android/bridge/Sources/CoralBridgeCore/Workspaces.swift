@@ -45,6 +45,10 @@ public enum BridgeQuery: Decodable {
     case solve(prompt: String)
     /** Variables & Memory: the current value (what Store saves) and stored variables by name. */
     case variables
+    /// The scanner: OCR lines (boxes normalized 0...1, origin bottom left) as calculator syntax.
+    case scan(lines: [ScanLine])
+    /// The scanner's live result for its (editable) expression; no result when it doesn't evaluate.
+    case scanPreview(expression: String)
 }
 
 public enum BridgeCommand: Decodable {
@@ -67,6 +71,9 @@ public enum BridgeCommand: Decodable {
     case importBackup(json: String)
     /** AI: push a question's verified answer (solved again, so the value never crosses JNI as text). */
     case pushAnswer(prompt: String)
+    /// The scanner's Push Result to X and Load in ALG.
+    case pushExpression(expression: String)
+    case loadExpression(expression: String)
 }
 
 extension BridgeSession {
@@ -109,6 +116,12 @@ extension BridgeSession {
             let data = (try? CoralBackup(formulas: engine.userFormulas, programs: engine.keystrokePrograms).encoded()) ?? Data()
             return Self.encode(["json": String(decoding: data, as: UTF8.self)])
         case .solve(let prompt): return Self.encode(AnswerReply(prompt, engine: engine))
+        case .scan(let lines):
+            return Self.encode(["expression": ScannedMath.expression(from: lines.map {
+                ScannedMath.Line(text: $0.text, minX: $0.minX, maxX: $0.maxX, minY: $0.minY, maxY: $0.maxY)
+            })])
+        case .scanPreview(let expression):
+            return Self.encode(["result": scannedValue(expression).map(engine.format)])
         case .variables:
             struct Item: Encodable { let name, value: String }
             struct Reply: Encodable { let current: String; let items: [Item] }
@@ -151,8 +164,25 @@ extension BridgeSession {
         case .pushAnswer(let prompt):
             let q = prompt.trimmed()
             if let v = NaturalLanguageSolver.solve(q, engine: engine)?.verifiedValue { perform(.pushValue(v)) }
+        case .pushExpression(let expression):
+            if let v = scannedValue(expression) { perform(.pushValue(v)) }
+        case .loadExpression(let expression):
+            // As iOS's Load in ALG: switch to ALG and type the expression in.
+            undoHistory.record(engine)
+            engine.switchMode(to: .algebraic)
+            engine.algebraic.clear()
+            for token in AlgebraicEvaluator.tokenize(expression) { engine.algebraic.insertToken(token) }
         }
         return true
+    }
+
+    /// The scanner's expression evaluated as iOS's MathScannerView does; nil when it doesn't.
+    func scannedValue(_ expression: String) -> CalcValue? {
+        let text = expression.trimmed()
+        guard !text.isEmpty else { return nil }
+        let v = AlgebraicEvaluator.evaluateString(text, angleMode: engine.angleMode, ans: engine.currentValue, variables: engine.variables)
+        if case .error = v { return nil }
+        return v
     }
 
     /// The MAT screen's operations, as MatrixView computes them; nil for a mismatch or singular matrix.
@@ -288,4 +318,10 @@ struct AnswerReply: Encodable {
         explanation = a.explanation
         canPush = a.verifiedValue != nil
     }
+}
+
+/// One OCR line from the Android scanner (ML Kit), in ScannedMath's coordinates.
+public struct ScanLine: Codable, Sendable {
+    public var text: String
+    public var minX, maxX, minY, maxY: Double
 }

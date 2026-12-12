@@ -318,3 +318,19 @@ func variables() {
     _ = s.performJSON(#"{"memoryClear":{"_0":"g"}}"#)
     #expect(!s.queryJSON(#"{"variables":{}}"#).contains(#""g""#))
 }
+
+@Test("Scanner: OCR lines to an expression, preview, push, load in ALG")
+func scanner() {
+    var s = BridgeSession()
+    // A stacked fraction: "3π + 1" over "4", as two OCR lines.
+    let lines = #"{"scan":{"lines":[{"text":"3+1","minX":0.3,"maxX":0.7,"minY":0.55,"maxY":0.7},{"text":"4","minX":0.45,"maxX":0.55,"minY":0.3,"maxY":0.45}]}}"#
+    #expect(s.queryJSON(lines) == #"{"expression":"(3+1)\/(4)"}"#)
+    #expect(s.queryJSON(#"{"scanPreview":{"expression":"(3+1)/(4)"}}"#) == #"{"result":"1"}"#)
+    #expect(s.queryJSON(#"{"scanPreview":{"expression":"(3+"}}"#) == #"{"result":null}"#)
+    _ = s.performJSON(#"{"pushExpression":{"expression":"2^10"}}"#)
+    #expect(s.state.stack.last?.value == "1,024")
+    _ = s.performJSON(#"{"loadExpression":{"expression":"sin(30)+1"}}"#)
+    #expect(s.state.mode == "ALG" && s.state.expression == "sin(30)+1")
+    s.undo()  // the engine's undo restores the entry, not the mode
+    #expect(s.state.expression.isEmpty)
+}
