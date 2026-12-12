@@ -120,3 +120,14 @@ func settings() {
     #expect(!refused && !garbage)
     #expect(s.state.settings == fix)
 }
+
+@Test("S↔D switches between exact and decimal display")
+func exactDecimal() {
+    var s = BridgeSession()
+    _ = s.performJSON(digit("2"))
+    _ = s.performJSON(op("sqrt"))
+    _ = s.performJSON(op("toggleExactDecimal"))
+    #expect(s.state.stack.last?.value != "√2")
+    _ = s.performJSON(op("toggleExactDecimal"))
+    #expect(s.state.stack.last?.value == "√2")
+}

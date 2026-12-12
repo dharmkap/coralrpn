@@ -5645,6 +5645,17 @@
   },
   {
     "actions" : [
+      "{\"digit\":{\"_0\":\"2\"}}",
+      "{\"sqrt\":{}}",
+      "{\"toggleExactDecimal\":{}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":false,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1.41421356237\"}]}",
+    "mode" : "RPN",
+    "name" : "rpn S↔D"
+  },
+  {
+    "actions" : [
       "{\"digit\":{\"_0\":\"1\"}}",
       "{\"enter\":{}}",
       "{\"digit\":{\"_0\":\"2\"}}",

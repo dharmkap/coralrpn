@@ -16,6 +16,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
@@ -38,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -144,7 +147,7 @@ private fun LcdLine(label: String, value: String, big: Boolean) {
     }
 }
 
-internal enum class KeyStyle { Digit, Function, Operator, Primary, Shift }
+internal enum class KeyStyle { Digit, Function, Operator, Primary, Shift, Clear }
 
 /** A key and its optional 2nd function. */
 internal data class Key(
@@ -152,8 +155,16 @@ internal data class Key(
     val action: String,
     val style: KeyStyle = KeyStyle.Function,
     val shiftLabel: String? = null,
+    /** Null with a [shiftLabel]: the 2nd function opens a workspace that isn't on Android yet. */
     val shiftAction: String? = null,
+    /** Columns the key spans (ENTER spans two, as on iOS). */
+    val span: Int = 1,
 )
+
+/** The keypad as on iOS: four 6-column scientific rows, a divider, four 5-column number rows. */
+internal data class KeypadLayout(val scientific: List<List<Key>>, val numeric: List<List<Key>>) {
+    val allKeys get() = (scientific + numeric).flatten()
+}
 
 @Composable
 private fun Keypad(state: DisplayState, vm: CalculatorViewModel) {
@@ -161,28 +172,35 @@ private fun Keypad(state: DisplayState, vm: CalculatorViewModel) {
     var shifted by rememberSaveable { mutableStateOf(false) }
     val prefs by vm.prefs.values.collectAsStateWithLifecycle()
     val view = LocalView.current
-    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        keypadRows(state.isRpn).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                row.forEach { key ->
-                    KeyButton(key, shifted) {
-                        if (prefs.haptics) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                        if (prefs.keyClick) view.playSoundEffect(SoundEffectConstants.CLICK)
-                        when {
-                            key.style == KeyStyle.Shift -> shifted = !shifted
-                            shifted && key.shiftAction != null -> { vm.perform(key.shiftAction); shifted = false }
-                            else -> { vm.perform(key.action); shifted = false }
-                        }
-                    }
-                }
-            }
+    val layout = keypadLayout(state.isRpn)
+    val press = { key: Key ->
+        if (prefs.haptics) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        if (prefs.keyClick) view.playSoundEffect(SoundEffectConstants.CLICK)
+        when {
+            key.style == KeyStyle.Shift -> shifted = !shifted
+            shifted -> { key.shiftAction?.let(vm::perform); shifted = false }
+            else -> vm.perform(key.action)
         }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        layout.scientific.forEach { row -> KeyRow(row, shifted, 42.dp, press) }
+        HorizontalDivider(Modifier.padding(vertical = 2.dp))
+        layout.numeric.forEach { row -> KeyRow(row, shifted, 50.dp, press) }
     }
 }
 
 @Composable
-private fun RowScope.KeyButton(key: Key, shifted: Boolean, onClick: () -> Unit) {
-    val modifier = Modifier.weight(1f).height(48.dp)
+private fun KeyRow(row: List<Key>, shifted: Boolean, height: Dp, press: (Key) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        row.forEach { key -> KeyButton(key, shifted, height) { press(key) } }
+    }
+}
+
+@Composable
+private fun RowScope.KeyButton(key: Key, shifted: Boolean, height: Dp, onClick: () -> Unit) {
+    // Spanning keys also cover the 5 dp gap they replace.
+    val modifier = Modifier.weight(key.span.toFloat()).height(height)
+    val enabled = !(shifted && key.shiftLabel != null && key.shiftAction == null)
     val padding = PaddingValues(horizontal = 2.dp)
     val showShift = shifted && key.shiftLabel != null
     val label: @Composable () -> Unit = {
@@ -195,18 +213,20 @@ private fun RowScope.KeyButton(key: Key, shifted: Boolean, onClick: () -> Unit) 
         }
     }
     when {
-        key.style == KeyStyle.Shift && shifted -> Button(onClick, modifier, contentPadding = padding) { label() }
-        key.style == KeyStyle.Shift -> OutlinedButton(onClick, modifier, contentPadding = padding) { label() }
-        showShift -> FilledTonalButton(onClick, modifier, contentPadding = padding) { label() }
-        key.style == KeyStyle.Primary -> Button(onClick, modifier, contentPadding = padding) { label() }
-        key.style == KeyStyle.Operator -> FilledTonalButton(onClick, modifier, contentPadding = padding) { label() }
-        key.style == KeyStyle.Digit -> OutlinedButton(onClick, modifier, contentPadding = padding) { label() }
-        else -> TextButton(onClick, modifier, contentPadding = padding) { label() }
+        key.style == KeyStyle.Shift && shifted -> Button(onClick, modifier, enabled = enabled, contentPadding = padding) { label() }
+        key.style == KeyStyle.Shift -> OutlinedButton(onClick, modifier, enabled = enabled, contentPadding = padding) { label() }
+        showShift -> FilledTonalButton(onClick, modifier, enabled = enabled, contentPadding = padding) { label() }
+        key.style == KeyStyle.Primary -> Button(onClick, modifier, enabled = enabled, contentPadding = padding) { label() }
+        key.style == KeyStyle.Operator -> FilledTonalButton(onClick, modifier, enabled = enabled, contentPadding = padding) { label() }
+        key.style == KeyStyle.Clear -> OutlinedButton(onClick, modifier, enabled = enabled, contentPadding = padding,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { label() }
+        key.style == KeyStyle.Digit -> OutlinedButton(onClick, modifier, enabled = enabled, contentPadding = padding) { label() }
+        else -> TextButton(onClick, modifier, enabled = enabled, contentPadding = padding) { label() }
     }
 }
 
-private fun fn(label: String, op: String, shiftLabel: String? = null, shiftOp: String? = null) =
-    Key(label, Action.op(op), KeyStyle.Function, shiftLabel, shiftOp?.let(Action::op))
+private fun fn(label: String, op: String, shiftLabel: String? = null, shiftOp: String? = null, style: KeyStyle = KeyStyle.Function) =
+    Key(label, Action.op(op), style, shiftLabel, shiftOp?.let(Action::op))
 
 private fun digit(n: String, shiftLabel: String? = null, shiftAction: String? = null) =
     Key(n, Action.digit(n), KeyStyle.Digit, shiftLabel, shiftAction)
@@ -214,54 +234,59 @@ private fun digit(n: String, shiftLabel: String? = null, shiftAction: String? = 
 /** The 2nd key itself; it has no action of its own. */
 internal val ShiftKey = Key("2nd", "", KeyStyle.Shift)
 
-/** Every key, top row first, with the same 2nd functions as the iOS keypad. Some keys differ by mode. */
-internal fun keypadRows(isRpn: Boolean): List<List<Key>> = listOf(
-    listOf(
-        fn("sinh", "sinh", "sinh⁻¹", "asinh"), fn("cosh", "cosh", "cosh⁻¹", "acosh"), fn("tanh", "tanh", "tanh⁻¹", "atanh"),
-        fn("|x|", "abs", "%", "percent"),
-        Key("i", Action.constant("i"), KeyStyle.Function, "φ", Action.constant("φ")),
-    ),
-    listOf(
-        fn("GCD", "gcd", "LCM", "lcm"), fn("HYP", "hypot", "Δ%", "percentChange"), fn("FIB", "fibonacci", "P≥x", "nextPrime"),
-        fn("FLR", "floor", "CEIL", "ceil"), fn("FP", "fracPart", "IP", "intPart"),
-    ),
-    listOf(
-        ShiftKey, fn("sin", "sin", "sin⁻¹", "asin"), fn("cos", "cos", "cos⁻¹", "acos"), fn("tan", "tan", "tan⁻¹", "atan"),
-        Key("π", Action.constant("π"), KeyStyle.Function, "e", Action.constant("e")),
-    ),
-    listOf(
-        fn("ln", "ln", "eˣ", "exp"), fn("log", "log10", "10ˣ", "pow10"), fn("x²", "square", "√x", "sqrt"),
-        fn("yˣ", "power", "ʸ√x", "nthRoot"), fn("1/x", "reciprocal", "x!", "factorial"),
-    ),
-    if (isRpn) {
+/** Same keys, positions and 2nd functions as the iOS keypad (KeypadView.swift). */
+internal fun keypadLayout(isRpn: Boolean): KeypadLayout {
+    val pi = Key("π", Action.constant("π"), KeyStyle.Function, "e", Action.constant("e"))
+    val sto = Key("STO", Action.store("M"), KeyStyle.Function, "RCL", Action.recall("M"))
+    val exactDecimal = Key("S↔D", Action.op("toggleExactDecimal"), KeyStyle.Function, "φ", Action.constant("φ"))
+    val scientific = listOf(
         listOf(
-            fn("x⇄y", "swapXY", "R↑", "rollUp"), fn("R↓", "rollDown", "DROP", "drop"),
-            Key("STO", Action.store("M"), KeyStyle.Function, "RCL", Action.recall("M")),
-            fn("RND", "round", "RAN", "random"), fn("⌫", "backspace", "LASTx", "lastX"),
-        )
-    } else {
+            fn("GCD", "gcd", "LCM", "lcm"), fn("HYP", "hypot", "Δ%", "percentChange"), fn("FIB", "fibonacci", "P≥x", "nextPrime"),
+            fn("FLR", "floor", "CEIL", "ceil"), fn("FP", "fracPart", "IP", "intPart"), fn("RND", "round", "RAN", "random"),
+        ),
         listOf(
-            fn("(", "leftParen", ",", "comma"), fn(")", "rightParen"),
-            Key("STO", Action.store("M"), KeyStyle.Function, "RCL", Action.recall("M")),
-            fn("RND", "round", "RAN", "random"),
-            Key("⌫", Action.op("backspace"), KeyStyle.Function, "ANS", Action.constant("ANS")),
-        )
-    },
-    listOf(
-        digit("7", "x³", Action.op("cube")), digit("8", "∛x", Action.op("cbrt")), digit("9", "logᵧx", Action.op("logBase")),
-        Key("÷", Action.op("divide"), KeyStyle.Operator), fn("C", "clearEntry"),
-    ),
-    listOf(
-        digit("4", "nPr", Action.op("nPr")), digit("5", "nCr", Action.op("nCr")), digit("6", "mod", Action.op("modulo")),
-        Key("×", Action.op("multiply"), KeyStyle.Operator), fn("AC", "clearAll"),
-    ),
-    listOf(
-        digit("1", "M+", Action.memoryAdd("M")), digit("2", "M−", Action.memorySubtract("M")), digit("3", "R↔P", Action.op("togglePolarRect")),
-        Key("−", Action.op("subtract"), KeyStyle.Operator), fn("EE", "exponent"),
-    ),
-    listOf(
-        digit("0"), digit("."), fn("±", "toggleSign"),
-        Key("+", Action.op("add"), KeyStyle.Operator),
-        if (isRpn) Key("ENTER", Action.op("enter"), KeyStyle.Primary) else Key("=", Action.op("evaluate"), KeyStyle.Primary),
-    ),
-)
+            fn("sinh", "sinh", "sinh⁻¹", "asinh"), fn("cosh", "cosh", "cosh⁻¹", "acosh"), fn("tanh", "tanh", "tanh⁻¹", "atanh"),
+            fn("sin", "sin", "sin⁻¹", "asin"), fn("cos", "cos", "cos⁻¹", "acos"), fn("tan", "tan", "tan⁻¹", "atan"),
+        ),
+        listOf(
+            ShiftKey, fn("ln", "ln", "eˣ", "exp"), fn("log", "log10", "10ˣ", "pow10"), fn("x²", "square", "√x", "sqrt"),
+            fn("xʸ", "power", "ʸ√x", "nthRoot"), fn("1/x", "reciprocal", "x!", "factorial"),
+        ),
+        if (isRpn) {
+            listOf(
+                Key("ENTER", Action.op("enter"), KeyStyle.Primary, "LASTx", Action.op("lastX"), span = 2),
+                fn("x↔y", "swapXY", "R↑", "rollUp"), fn("R↓", "rollDown", "DROP", "drop"), pi, sto,
+            )
+        } else {
+            listOf(
+                fn("(", "leftParen"), fn(")", "rightParen", ",", "comma"),
+                Key("ANS", Action.constant("ANS"), KeyStyle.Function, "AC", Action.op("clearAll")),
+                pi, sto, exactDecimal,
+            )
+        },
+    )
+    val numeric = listOf(
+        listOf(
+            digit("7", "x³", Action.op("cube")), digit("8", "∛x", Action.op("cbrt")), digit("9", "logᵧx", Action.op("logBase")),
+            fn("÷", "divide", "2ˣ", "pow2", KeyStyle.Operator), fn("⌫", "backspace", "AC", "clearAll", KeyStyle.Clear),
+        ),
+        listOf(
+            digit("4", "nPr", Action.op("nPr")), digit("5", "nCr", Action.op("nCr")), digit("6", "mod", Action.op("modulo")),
+            Key("×", Action.op("multiply"), KeyStyle.Operator, "i", Action.constant("i")),
+            Key(if (isRpn) "CLx" else "C", Action.op("clearEntry"), KeyStyle.Clear, "MC", Action.memoryClear("M")),
+        ),
+        listOf(
+            digit("1", "M+", Action.memoryAdd("M")), digit("2", "M−", Action.memorySubtract("M")), digit("3", "R↔P", Action.op("togglePolarRect")),
+            // HEX waits for the base-N row (A–F, DEC) so there is a way back.
+            Key("−", Action.op("subtract"), KeyStyle.Operator, "HEX", null),
+            fn("EE", "exponent", "%", "percent"),
+        ),
+        listOf(
+            Key("±", Action.op("toggleSign"), KeyStyle.Digit, "|x|", Action.op("abs")),
+            digit("0", "MAT"), digit(".", "UNIT"),
+            Key("+", Action.op("add"), KeyStyle.Operator, "STAT", null),
+            if (isRpn) exactDecimal else Key("=", Action.op("evaluate"), KeyStyle.Primary, "ANS", Action.constant("ANS")),
+        ),
+    )
+    return KeypadLayout(scientific, numeric)
+}

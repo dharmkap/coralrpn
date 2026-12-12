@@ -95,6 +95,7 @@ public enum GoldenVectors {
         for f in ["swapXY", "rollDown", "rollUp", "drop", "lastX", "clearEntry", "clearAll", "backspace", "enter", "toggleSign"] {
             out.append(Case(name: "rpn stack \(f)", mode: "RPN", angle: "DEG", actions: three + [op(f)]))
         }
+        out.append(Case(name: "rpn S↔D", mode: "RPN", angle: "DEG", actions: number("2") + [op("sqrt"), op("toggleExactDecimal")]))
         out.append(Case(name: "rpn lastX after add", mode: "RPN", angle: "DEG", actions: three + [op("add"), op("lastX")]))
         out.append(Case(name: "rpn typing in progress", mode: "RPN", angle: "DEG", actions: number("12.5E-3")))
         // Constants and variables.

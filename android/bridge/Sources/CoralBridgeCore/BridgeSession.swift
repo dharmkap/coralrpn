@@ -75,7 +75,16 @@ public struct BridgeSession {
 
     // MARK: JSON in, JSON out (what JNI passes across)
 
+    /// Keys that aren't CalcActions, keyed by the JSON the keypad sends.
+    static let extraActions: [String: @Sendable (inout CalculatorEngine) -> Void] = [
+        #"{"toggleExactDecimal":{}}"#: { $0.toggleExactDecimal() },  // S↔D, as on iOS (not undoable there either)
+    ]
+
     public mutating func performJSON(_ json: String) -> String {
+        if let extra = Self.extraActions[json] {
+            extra(&engine)
+            return stateJSON
+        }
         guard let action = try? JSONDecoder().decode(CalcAction.self, from: Data(json.utf8)) else {
             return #"{"bridgeError":"unknown action"}"#
         }
