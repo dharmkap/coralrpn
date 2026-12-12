@@ -1,4 +1,11 @@
 {
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/assets/Coral-RPN-User-Manual-v1.0.0.pdf",
+      "destination": "/assets/Coral-RPN-User-Manual-v1.0.1.pdf",
+      "permanent": false
+    }
+  ]
 }
