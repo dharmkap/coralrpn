@@ -215,7 +215,7 @@ struct ContentView: View {
         case "ai":
             vm.activeSheet = .ai
             Task {
-                let q = "What is 27% of the speed of light."
+                let q = UserDefaults.standard.string(forKey: "coralAIQuery") ?? "What is 27% of the speed of light."  // -coralAIQuery "…"
                 let reply = await CoralAIService.shared.solveNaturalLanguage(q, engine: vm.engine)
                 vm.aiResponses = [reply]
             }

@@ -22,6 +22,26 @@ struct NaturalLanguageSolverTests {
         #expect(answer("tell me a joke") == nil)
     }
 
+    @Test("Logarithms to any base, with logᵧx keystrokes")
+    func logsAnyBase() {
+        for q in ["log base 3 of 81", "What is the log base 3 of 81?", "logarithm to base 3 of 81",
+                  "log of 81 to base 3", "log of 81 in base 3", "log of 81 base 3",
+                  "log3 81", "log₃ 81", "log_3(81)", "log_3 of 81"] {
+            #expect(answer(q) == "4", "\(q)")
+        }
+        #expect(answer("log base 8 of 2") == "1/3")
+        #expect(answer("log base 2 of 1024") == "10")
+        #expect(answer("log base 10 of 1000") == "3")
+        #expect(answer("log base 1.5 of 2.25") == "2")
+        #expect(answer("log base e of 1") == "0")
+        #expect(answer("log of 100") == "2")              // plain log stays base 10
+        #expect(answer("log base 1 of 5") == nil)        // domain error: no answer
+
+        let a = NaturalLanguageSolver.solve("log base 3 of 81", engine: engine)
+        #expect(a?.expression == "logb(3, 81)")
+        #expect(a?.rpnSteps == ["3", "ENTER", "81", "2nd → 9 (logᵧx)"])
+    }
+
     @Test("Loans answer what was asked")
     func loans() {
         #expect(answer("What are the interest payments on a 30 year loan of $550000 at 7%") == "$767298.94 total interest")

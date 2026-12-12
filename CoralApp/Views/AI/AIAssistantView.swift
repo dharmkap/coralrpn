@@ -16,6 +16,7 @@ struct AIAssistantView: View {
         "Convert 100 km to mi",
         "Monthly payment on 400000 at 6.5% for 30 years",
         "GCD of 48 and 18",
+        "Log base 3 of 81",
         "Hypotenuse of 5 and 12",
         "15% of 240"
     ]

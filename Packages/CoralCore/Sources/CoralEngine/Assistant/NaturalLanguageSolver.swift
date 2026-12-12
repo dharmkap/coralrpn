@@ -401,8 +401,6 @@ public enum NaturalLanguageSolver {
             ("cbrt of ", "cbrt("),
             ("natural log of ", "ln("),
             ("ln of ", "ln("),
-            ("log base 2 of ", "log2("),
-            ("log2 of ", "log2("),
             ("log of ", "log("),
             ("sine of ", "sin("),
             ("sin of ", "sin("),
@@ -433,6 +431,40 @@ public enum NaturalLanguageSolver {
             (" plus ", "+"),
             (" minus ", "-")
         ]
+
+        // Logarithms to any base → logb(base, x), the logᵧx key: "log base 3 of 81",
+        // "logarithm to base 3 of 81", "log of 81 to/in base 3", "log of 81 base 3", "log3 81", "log₃ 81", "log_3(81)".
+        var logParts: (base: String, arg: String)? = nil
+        // Subscript bases: "log₃81" → "log_3 81".
+        let subscripts = Array("₀₁₂₃₄₅₆₇₈₉")
+        var sub = "", inSubscript = false
+        for ch in s {
+            if let d = subscripts.firstIndex(of: ch) {
+                sub += (inSubscript ? "" : "_") + String(d)
+                inSubscript = true
+            } else {
+                if inSubscript { sub += " " }
+                inSubscript = false
+                sub.append(ch)
+            }
+        }
+        s = sub
+        let base = #"(e|π|pi|\d+(?:\.\d+)?)"#
+        let logPatterns: [(pattern: String, base: Int, arg: Int)] = [
+            (#"^log(?:arithm)?\s+(?:to\s+|in\s+)?base\s+"# + base + #"\s+(?:of\s+)?(.+)$"#, 1, 2),
+            (#"^log(?:arithm)?\s+of\s+(.+?)\s+(?:(?:to|in)\s+)?base\s+"# + base + "$", 2, 1),
+            (#"^log_?"# + base + #"\s*(?:of\s+)?(.+)$"#, 1, 2),
+        ]
+        for lp in logPatterns {
+            guard let re = try? NSRegularExpression(pattern: lp.pattern, options: .caseInsensitive),
+                  let m = re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)),
+                  let b = Range(m.range(at: lp.base), in: s), let a = Range(m.range(at: lp.arg), in: s) else { continue }
+            var arg = s[a].trimmingCharacters(in: .whitespaces)
+            if arg.hasPrefix("("), arg.hasSuffix(")") { arg = String(arg.dropFirst().dropLast()) }
+            logParts = (String(s[b]).lowercased(), arg)
+            s = "logb(\(logParts!.base), \(arg))"
+            break
+        }
 
         var matchedFn: String? = nil
         for (phrase, repl) in replacements {
@@ -475,7 +507,6 @@ public enum NaturalLanguageSolver {
                 case "atan": return "2nd → tan (tan⁻¹)"
                 case "ln": return "ln"
                 case "log": return "log"
-                case "log2": return "2nd → 9 (logᵧx)"
                 case "abs": return "2nd → ± (|x|)"
                 case "floor": return "⌊x⌋"
                 case "ceil": return "2nd → ⌊x⌋ (⌈x⌉)"
@@ -484,12 +515,17 @@ public enum NaturalLanguageSolver {
                 }
             }()
             if let keyHint {
-                // logᵧx takes the base from Y: key in 2, ENTER, then the argument.
-                rpnSteps = (fn == "log2" ? ["2", "ENTER"] : []) + argSteps + [keyHint]
+                rpnSteps = argSteps + [keyHint]
             }
             if fn == "sqrt", let num = Double(arg), num < 0 {
                 note = "The square root of a negative number promotes automatically to a complex number: √(\(arg)) = \(arg == "-1" ? "i" : "imaginary root")."
             }
+        }
+
+        // logᵧx: base into Y, argument into X (only when the argument is a plain number).
+        if let lp = logParts, Double(lp.arg) != nil {
+            let baseKey = lp.base == "e" ? "2nd → π (e)" : (lp.base == "pi" ? "π" : lp.base)
+            rpnSteps = [baseKey, "ENTER", lp.arg, "2nd → 9 (logᵧx)"]
         }
 
         return (s, rpnSteps, note)
