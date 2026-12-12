@@ -126,4 +126,24 @@ struct AlgebraicEngineTests {
         calc.switchMode(to: .rpn)
         #expect(calc.rpn.x == CalcValue(50))
     }
+
+    @Test("logᵧx: base from Y, argument from X; exact when the answer is n or 1/n")
+    func logBaseYofX() {
+        var calc = CalculatorEngine(inputMode: .rpn, stackMode: .classic4, angleMode: .deg)
+        calc.perform(.digit("2")); calc.perform(.enter); calc.perform(.digit("8"))
+        calc.perform(.logBase)
+        #expect(calc.rpn.x == CalcValue(3))
+
+        #expect(AlgebraicEvaluator.evaluateString("logb(2, 1024)") == CalcValue(10))
+        #expect(AlgebraicEvaluator.evaluateString("logb(10, 0.001)") == CalcValue(-3))
+        #expect(AlgebraicEvaluator.evaluateString("logb(8, 2)") == .real(.rational(Rational(1, 3))))
+        #expect(AlgebraicEvaluator.evaluateString("logb(3, 1)") == .zero)
+        let log3of10 = AlgebraicEvaluator.evaluateString("logb(3, 10)").decimalValue!
+        #expect((log3of10 - BigDecimal("2.0959032742893846")!).magnitude < BigDecimal("1e-15")!)
+
+        #expect(AlgebraicEvaluator.evaluateString("logb(1, 5)").isError)
+        #expect(AlgebraicEvaluator.evaluateString("logb(-2, 8)").isError)
+        #expect(AlgebraicEvaluator.evaluateString("logb(2, 0)").isError)
+        #expect(AlgebraicEvaluator.evaluateString("logb(2)").isError)
+    }
 }

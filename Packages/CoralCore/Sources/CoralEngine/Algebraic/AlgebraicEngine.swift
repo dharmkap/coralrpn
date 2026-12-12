@@ -603,6 +603,9 @@ public enum AlgebraicEvaluator {
             case "nCr":
                 guard args.count == 2 else { return .error(.syntaxError("nCr requires 2 arguments")) }
                 return MathOperations.combinations(args[0], args[1])
+            case "logb":
+                guard args.count == 2 else { return .error(.syntaxError("logb requires 2 arguments: logb(base, x)")) }
+                return MathOperations.logBase(args[1], base: args[0])
             case "nPr":
                 guard args.count == 2 else { return .error(.syntaxError("nPr requires 2 arguments")) }
                 return MathOperations.permutations(args[0], args[1])

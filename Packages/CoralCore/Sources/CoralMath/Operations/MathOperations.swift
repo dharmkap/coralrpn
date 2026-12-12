@@ -518,6 +518,32 @@ public enum MathOperations {
         return .real(ExactReal(res))
     }
 
+    /// Logarithm of `x` to `base`. Exact when the answer is an integer n or 1/n
+    /// (log₂ 8 = 3, log₈ 2 = 1/3, log₁₀ 0.001 = −3); otherwise ln x / ln base to full precision.
+    public static func logBase(_ x: CalcValue, base: CalcValue) -> CalcValue {
+        if case .error = x { return x }
+        if case .error = base { return base }
+        guard case .real(let xr) = x, case .real(let br) = base else {
+            return .error(.domainError("logᵧx needs real numbers"))
+        }
+        let xd = xr.decimalValue, bd = br.decimalValue
+        guard xd > .zero, bd > .zero, bd != .one,
+              let lx = xd.ln(), let lb = bd.ln() else {
+            return .error(.domainError("Logarithm domain error"))
+        }
+        if lx.isZero { return .zero }
+        // Exactness checks: raise back with power(), which is exact for rationals up to |n| = 50.
+        if let n = (lx / lb).rounded(toDecimalPlaces: 0).intValue, Swift.abs(n) <= 50,
+           power(base, CalcValue(n)) == x {
+            return CalcValue(n)
+        }
+        if let m = (lb / lx).rounded(toDecimalPlaces: 0).intValue, m != 0, Swift.abs(m) <= 50,
+           power(x, CalcValue(m)) == base {
+            return .real(.rational(Rational(1, m)))
+        }
+        return .real(ExactReal(lx / lb))
+    }
+
     // MARK: - Trig & Inverse Trig
 
     public static func sin(_ x: CalcValue, angleMode: AngleMode) -> CalcValue {

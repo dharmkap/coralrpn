@@ -475,7 +475,7 @@ public enum NaturalLanguageSolver {
                 case "atan": return "2nd → tan (tan⁻¹)"
                 case "ln": return "ln"
                 case "log": return "log"
-                case "log2": return "2nd → 9 (log₂)"
+                case "log2": return "2nd → 9 (logᵧx)"
                 case "abs": return "2nd → ± (|x|)"
                 case "floor": return "⌊x⌋"
                 case "ceil": return "2nd → ⌊x⌋ (⌈x⌉)"
@@ -484,7 +484,8 @@ public enum NaturalLanguageSolver {
                 }
             }()
             if let keyHint {
-                rpnSteps = argSteps + [keyHint]
+                // logᵧx takes the base from Y: key in 2, ENTER, then the argument.
+                rpnSteps = (fn == "log2" ? ["2", "ENTER"] : []) + argSteps + [keyHint]
             }
             if fn == "sqrt", let num = Double(arg), num < 0 {
                 note = "The square root of a negative number promotes automatically to a complex number: √(\(arg)) = \(arg == "-1" ? "i" : "imaginary root")."

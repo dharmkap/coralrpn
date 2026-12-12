@@ -799,13 +799,13 @@
     "summary" : "Computes the base-10 logarithm log₁₀(x).",
     "title" : "Common Logarithm (Base 10)"
   },
-  "log₂" : {
-    "algUsage" : "log2(x)",
-    "example" : "RPN: 1024 → 2nd → 9 = 10",
-    "label" : "log₂",
-    "rpnUsage" : "X → log₂(X)",
-    "summary" : "Computes log₂(x) — essential for computer science and information theory.",
-    "title" : "Binary Logarithm (Base 2)"
+  "logᵧx" : {
+    "algUsage" : "logb(base, x)",
+    "example" : "RPN: 2 → ENTER → 8 → 2nd → 9 = 3",
+    "label" : "logᵧx",
+    "rpnUsage" : "Y (base), X → log base Y of X",
+    "summary" : "Computes the logarithm of X to base Y, i.e. ln X ÷ ln Y. Exact when the answer is a whole number or 1/n (log₂ 8 = 3, log₈ 2 = 1/3). Use 2 for binary logs, e for ln, 10 for log.",
+    "title" : "Logarithm, Any Base"
   },
   "mod" : {
     "algUsage" : "a mod b",

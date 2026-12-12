@@ -15,7 +15,7 @@ struct KeyHelpCatalogTests {
         let keysToVerify = [
             // Shift & Trig & Logs
             "2nd", "sin", "sin⁻¹", "cos", "cos⁻¹", "tan", "tan⁻¹",
-            "ln", "eˣ", "log", "10ˣ", "log₂", "2ˣ", "sinh", "cosh", "tanh",
+            "ln", "eˣ", "log", "10ˣ", "logᵧx", "2ˣ", "sinh", "cosh", "tanh",
             // Powers, Roots, Fractions, Number Theory & Engineering
             "x²", "√x", "x³", "∛x", "xʸ", "ʸ√x", "1/x", "x!",
             "GCD", "LCM", "HYP", "Δ%", "FIB", "P≥x",

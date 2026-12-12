@@ -41,7 +41,8 @@ public enum CalcAction: Sendable, Hashable, Codable {
     case square, cube, sqrt, cbrt, reciprocal, abs, factorial, percent
     case sin, cos, tan, asin, acos, atan
     case sinh, cosh, tanh, asinh, acosh, atanh
-    case ln, log10, log2, exp, pow10, pow2
+    case ln, log10, log2, exp, pow10, pow2  // log2 left off the keypad in 1.0.1; kept so recorded macros still decode
+    case logBase                  // logᵧx: log base Y of X
     case fibonacci, nextPrime, floor, ceil, fracPart, intPart, round, random
 
     // Complex, Base-N, Units
@@ -427,6 +428,7 @@ public struct CalculatorEngine: Sendable {
         case .modulo: return applyRPNBinary("mod", MathOperations.modulo)
         case .nCr: return applyRPNBinary("nCr", MathOperations.combinations)
         case .nPr: return applyRPNBinary("nPr", MathOperations.permutations)
+        case .logBase: return applyRPNBinary("logb", { y, x in MathOperations.logBase(x, base: y) })
         case .gcd: return applyRPNBinary("gcd", MathOperations.gcd)
         case .lcm: return applyRPNBinary("lcm", MathOperations.lcm)
         case .hypot: return applyRPNBinary("hypot", MathOperations.hypot)
@@ -551,6 +553,7 @@ public struct CalculatorEngine: Sendable {
         case .nCr: algebraic.insertToken(.binaryOp("nCr")); return nil
         case .nPr: algebraic.insertToken(.binaryOp("nPr")); return nil
         case .gcd: algebraic.insertFunction("gcd"); return nil
+        case .logBase: algebraic.insertFunction("logb"); return nil
         case .lcm: algebraic.insertFunction("lcm"); return nil
         case .hypot: algebraic.insertFunction("hypot"); return nil
         case .percentChange: algebraic.insertFunction("chg"); return nil

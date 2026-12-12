@@ -10,7 +10,7 @@ EXACT SYMBOLIC MATH & NATURAL PRETTY-PRINT
 • Tap EXACT / DEC at any time to toggle between exact symbolic form and high-precision decimal output.
 
 DEEP SCIENTIFIC, NUMBER THEORY & ENGINEERING TOOLKIT
-• Scientific & Hyperbolic: Full trig/inverse trig (DEG, RAD, GRAD), hyperbolic functions, ln/e^x, log/10^x, log2/2^x, squares and square roots, cubes and cube roots, powers and roots, 1/x, and arbitrary-precision x!.
+• Scientific & Hyperbolic: Full trig/inverse trig (DEG, RAD, GRAD), hyperbolic functions, ln/e^x, log/10^x, log to any base, 2^x, squares and square roots, cubes and cube roots, powers and roots, 1/x, and arbitrary-precision x!.
 • Number Theory & Utility: GCD, LCM (LCD), HYP, percent change, exact Fibonacci (up to F1000), next prime, FLR, CEIL, FP, IP, RND, RAN, nCr, nPr, and mod.
 • Engineering Formats: NORM, FIX, SCI, and ENG with optional SI prefixes (f, p, n, µ, m, k, M, G, T, P).
 

@@ -381,11 +381,11 @@ struct KeypadView: View {
 
     private func numericPadGrid(rowHeight: CGFloat) -> some View {
         VStack(spacing: rowSpacing) {
-            // Row: 7(x³) 8(∛x) 9(log₂) ÷(2ˣ) ⌫(AC)
+            // Row: 7(x³) 8(∛x) 9(logᵧx) ÷(2ˣ) ⌫(AC)
             HStack(spacing: colSpacing) {
                 digitDualKey("7", shifted: "x³", shiftedAction: { vm.perform(.cube) })
                 digitDualKey("8", shifted: "∛x", shiftedAction: { vm.perform(.cbrt) })
-                digitDualKey("9", shifted: "log₂", shiftedAction: { vm.perform(.log2) })
+                digitDualKey("9", shifted: "logᵧx", shiftedAction: { vm.perform(.logBase) })
                 opDualKey("÷", action: .divide, shifted: "2ˣ", shiftedAction: { vm.perform(.pow2) })
                 dualKey(
                     primary: "⌫",
