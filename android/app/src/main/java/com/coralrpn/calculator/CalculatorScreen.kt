@@ -1,6 +1,16 @@
 package com.coralrpn.calculator
 
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.History
 import androidx.compose.foundation.layout.size
@@ -159,6 +169,11 @@ private fun ModeBar(state: DisplayState, vm: CalculatorViewModel, onOpen: (Strin
 
 @Composable
 private fun Segments(options: List<String>, selected: String, onSelect: (String) -> Unit, modifier: Modifier) {
+    val colors = CoralColors.current
+    val segmentColors = SegmentedButtonDefaults.colors(
+        activeContainerColor = colors.pillSelected, activeContentColor = colors.pillInk, activeBorderColor = colors.keyBorder,
+        inactiveContainerColor = colors.pillTrack, inactiveContentColor = colors.pillInk.copy(alpha = 0.65f), inactiveBorderColor = colors.keyBorder,
+    )
     SingleChoiceSegmentedButtonRow(modifier) {
         options.forEachIndexed { i, option ->
             SegmentedButton(
@@ -166,6 +181,7 @@ private fun Segments(options: List<String>, selected: String, onSelect: (String)
                 onClick = { onSelect(option) },
                 shape = SegmentedButtonDefaults.itemShape(i, options.size),
                 icon = {},
+                colors = segmentColors,
                 contentPadding = PaddingValues(horizontal = 4.dp),
             ) { Text(option, maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp)) }
         }
@@ -174,10 +190,12 @@ private fun Segments(options: List<String>, selected: String, onSelect: (String)
 
 @Composable
 private fun Lcd(state: DisplayState, modifier: Modifier, onCursor: (String) -> Unit) {
-    Card(
-        modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-    ) {
+    val colors = CoralColors.current
+    val shape = RoundedCornerShape(10.dp)
+    Column(
+        modifier.fillMaxWidth().clip(shape).background(Brush.verticalGradient(listOf(colors.lcdTop, colors.lcdBottom)))
+            .border(2.dp, colors.lcdBezel, shape),
+    ) { CompositionLocalProvider(LocalContentColor provides colors.lcdInk) {
         state.recording?.let { (name, steps) -> RecordingBar(name, steps, onCursor) }
         StatusBanner(state)
         // Bottom-anchored: when the LCD is short, upper stack levels scroll off, never X.
@@ -205,10 +223,10 @@ private fun Lcd(state: DisplayState, modifier: Modifier, onCursor: (String) -> U
                     LcdLine("=", state.preview ?: " ", big = true)
                 }
             }
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+            state.error?.let { Text(it, color = colors.lcdAccentInk, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) }
         }
         }
-    }
+    } }
 }
 
 /** iOS's red REC strip: the macro being recorded, its step count, Save and Cancel. */
@@ -242,7 +260,9 @@ private fun StatusBanner(state: DisplayState) {
 @Composable
 private fun LcdLine(label: String, value: String, big: Boolean) {
     Row(verticalAlignment = Alignment.Bottom) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val colors = CoralColors.current
+        Text(label, style = MaterialTheme.typography.labelLarge, fontFamily = FontFamily.Monospace,
+            color = if (label == "X" || label == "ANS") colors.lcdAccentInk else colors.lcdSecondaryInk)
         Spacer(Modifier.weight(1f))
         Text(
             value,
@@ -257,7 +277,8 @@ private fun LcdLine(label: String, value: String, big: Boolean) {
 /** Four 42 dp and four 50 dp rows plus the divider and gaps, the divider and gaps: the keypad's height on a roomy phone. */
 private val KeypadFullHeight = (PaletteStripHeight + 34 + 4 * 42 + 4 * 50 + 10 * 5 + 5).dp
 
-internal enum class KeyStyle { Digit, Function, Operator, Primary, Shift, Clear }
+/** iOS's keycap groups (KeypadKeyStyle); Primary is the black ENTER / = key. */
+internal enum class KeyStyle { Digit, Function, Trig, Power, Memory, Operator, Primary, Shift, Clear }
 
 /** A key and its optional 2nd function. */
 internal data class Key(
@@ -319,7 +340,7 @@ private fun Keypad(state: DisplayState, vm: CalculatorViewModel, modifier: Modif
             else -> KeyRow(soft, false, compact, Modifier.weight(34f)) { press(it) }
         }
         layout.scientific.forEach { row -> KeyRow(row, shifted, compact, Modifier.weight(42f), press) }
-        HorizontalDivider(Modifier.padding(vertical = if (compact) 0.dp else 2.dp))
+        HorizontalDivider(Modifier.padding(vertical = if (compact) 0.dp else 2.dp), color = CoralColors.current.deckDivider)
         layout.numeric.forEach { row -> KeyRow(row, shifted, compact, Modifier.weight(50f), press) }
     }
 }
@@ -332,13 +353,19 @@ private const val PaletteStripHeight = 30
 
 @Composable
 private fun PaletteStrip(selected: String, onSelect: (String) -> Unit) {
-    Row(Modifier.height(PaletteStripHeight.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    val colors = CoralColors.current
+    Row(
+        Modifier.height(PaletteStripHeight.dp).fillMaxWidth().background(colors.pillTrack, RoundedCornerShape(8.dp)).padding(2.dp)
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
         Palettes.forEach { p ->
             val opens = p in PaletteScreens || p == "SCI" || p == "CPLX" || p == "BASE"
             TextButton(
-                onClick = { onSelect(p) }, enabled = opens, contentPadding = PaddingValues(horizontal = 10.dp),
-                colors = if (p == selected) ButtonDefaults.textButtonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else ButtonDefaults.textButtonColors(),
-            ) { Text(p, fontFamily = FontFamily.Monospace, fontSize = 12.sp) }
+                onClick = { onSelect(p) }, enabled = opens, contentPadding = PaddingValues(horizontal = 10.dp), shape = RoundedCornerShape(6.dp),
+                modifier = Modifier.fillMaxHeight(),
+                colors = ButtonDefaults.textButtonColors(containerColor = if (p == selected) colors.pillSelected else Color.Transparent, contentColor = colors.pillInk),
+            ) { Text(p, fontFamily = FontFamily.Monospace, fontSize = 12.sp, fontWeight = if (p == selected) FontWeight.Bold else FontWeight.Medium) }
         }
     }
 }
@@ -366,47 +393,77 @@ internal fun softRow(palette: String, base: Int, wordSize: Int, signed: Boolean)
 
 @Composable
 private fun BlankSoftRow(modifier: Modifier) {
+    val colors = CoralColors.current
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         repeat(6) {
-            Surface(Modifier.weight(1f).fillMaxHeight(), shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)) {}
+            Box(Modifier.weight(1f).fillMaxHeight().alpha(0.5f).background(Brush.verticalGradient(colors.cap(KeyStyle.Function).gradient), RoundedCornerShape(5.dp))
+                .border(0.75.dp, colors.keyBorder, RoundedCornerShape(5.dp)))
         }
     }
 }
 
 @Composable
 private fun KeyRow(row: List<Key>, shifted: Boolean, compact: Boolean, modifier: Modifier, press: (Key) -> Unit) {
+    // As on iOS, a row with any 2nd legend reserves legend space above every key, so the caps line up.
+    val legends = row.any { it.shiftLabel != null }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        row.forEach { key -> KeyButton(key, shifted, compact) { press(key) } }
+        row.forEach { key -> KeyButton(key, shifted, compact, legends) { press(key) } }
     }
 }
 
+/** Upper-deck caps (the scientific rows) are a little squarer, as on iOS. */
+private val UpperDeck = setOf(KeyStyle.Function, KeyStyle.Trig, KeyStyle.Power, KeyStyle.Memory, KeyStyle.Shift)
+
+/** iOS's HardwareKeyButton: the amber 2nd legend above a sculpted, colour-grouped cap. */
 @Composable
-private fun RowScope.KeyButton(key: Key, shifted: Boolean, compact: Boolean, onClick: () -> Unit) {
-    val modifier = Modifier.weight(key.span.toFloat()).fillMaxHeight()
+private fun RowScope.KeyButton(key: Key, shifted: Boolean, compact: Boolean, reserveLegend: Boolean = key.shiftLabel != null, onClick: () -> Unit) {
+    val colors = CoralColors.current
     val enabled = !(shifted && key.shiftLabel != null && key.shiftAction == null && key.shiftScreen == null)
-    val padding = PaddingValues(horizontal = 2.dp)
-    val showShift = shifted && key.shiftLabel != null
-    val label: @Composable () -> Unit = {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            if (key.shiftLabel != null && !showShift) {
-                Text(key.shiftLabel, fontSize = if (compact) 9.sp else 10.sp, lineHeight = if (compact) 9.sp else 11.sp, maxLines = 1, color = MaterialTheme.colorScheme.primary)
+    val cap = colors.cap(key.style)
+    val shape = RoundedCornerShape(if (key.style in UpperDeck) 5.dp else 6.dp)
+    Column(
+        Modifier.weight(key.span.toFloat()).fillMaxHeight().alpha(if (enabled) 1f else 0.4f),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(if (compact) 1.dp else 2.dp),
+    ) {
+        if (reserveLegend) {
+            Box(Modifier.height(if (compact) 13.dp else 16.dp), contentAlignment = Alignment.Center) {
+                key.shiftLabel?.let {
+                    // While 2nd is armed every legend lights up, as on iOS.
+                    Text(it, fontSize = if (compact) 11.sp else 13.sp, lineHeight = if (compact) 12.sp else 14.sp, maxLines = 1,
+                        fontWeight = FontWeight.Bold, color = if (shifted) colors.amberBright else colors.amber)
+                }
             }
-            val text = if (showShift) key.shiftLabel!! else key.label
-            val size = if (text.length > 3) 13 else 17
-            Text(text, fontSize = (if (compact) size - 2 else size).sp, lineHeight = if (compact) 15.sp else 18.sp, maxLines = 1)
         }
-    }
-    when {
-        key.style == KeyStyle.Shift && shifted -> Button(onClick, modifier, enabled = enabled, contentPadding = padding) { label() }
-        key.style == KeyStyle.Shift -> OutlinedButton(onClick, modifier, enabled = enabled, contentPadding = padding) { label() }
-        showShift -> FilledTonalButton(onClick, modifier, enabled = enabled, contentPadding = padding) { label() }
-        key.style == KeyStyle.Primary -> Button(onClick, modifier, enabled = enabled, contentPadding = padding) { label() }
-        key.style == KeyStyle.Operator -> FilledTonalButton(onClick, modifier, enabled = enabled, contentPadding = padding) { label() }
-        key.style == KeyStyle.Clear -> OutlinedButton(onClick, modifier, enabled = enabled, contentPadding = padding,
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { label() }
-        key.style == KeyStyle.Digit -> OutlinedButton(onClick, modifier, enabled = enabled, contentPadding = padding) { label() }
-        else -> TextButton(onClick, modifier, enabled = enabled, contentPadding = padding) { label() }
+        Box(
+            Modifier.fillMaxWidth().weight(1f).shadow(if (enabled) 1.5.dp else 0.dp, shape).clip(shape)
+                .background(Brush.verticalGradient(cap.gradient)).border(0.75.dp, colors.keyBorder, shape)
+                .clickable(enabled = enabled, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            val size = when (key.style) {
+                KeyStyle.Digit -> 22
+                KeyStyle.Operator -> if (key.label.length > 1) 16 else 24
+                KeyStyle.Primary -> 16
+                else -> 16
+            }
+            val text: @Composable () -> Unit = {
+                Text(key.label, color = cap.glyph, maxLines = 1, softWrap = false,
+                    fontWeight = if (key.style == KeyStyle.Shift || key.style == KeyStyle.Primary) FontWeight.ExtraBold else FontWeight.SemiBold,
+                    fontFamily = if (key.style == KeyStyle.Primary) FontFamily.Monospace else FontFamily.Default,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = (if (compact) size - 3 else size).sp),
+                    modifier = Modifier.padding(horizontal = 3.dp))
+            }
+            if (key.label == "ENTER") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    text(); Icon(Icons.Default.ArrowUpward, null, Modifier.size(if (compact) 14.dp else 16.dp), tint = cap.glyph)
+                }
+            } else text()
+            // The 2nd key's white LED while armed.
+            if (key.style == KeyStyle.Shift && shifted) {
+                Box(Modifier.align(Alignment.TopCenter).padding(top = 3.dp).size(14.dp, 2.dp).background(Color.White.copy(alpha = 0.95f), RoundedCornerShape(1.dp)))
+            }
+        }
     }
 }
 
@@ -421,9 +478,9 @@ internal val ShiftKey = Key("2nd", "", KeyStyle.Shift)
 
 /** Same keys, positions and 2nd functions as the iOS keypad (KeypadView.swift). */
 internal fun keypadLayout(isRpn: Boolean): KeypadLayout {
-    val pi = Key("π", Action.constant("π"), KeyStyle.Function, "e", Action.constant("e"))
-    val sto = Key("STO", Action.store("M"), KeyStyle.Function, "RCL", Action.recall("M"))
-    val exactDecimal = Key("S↔D", Action.op("toggleExactDecimal"), KeyStyle.Function, "φ", Action.constant("φ"))
+    val pi = Key("π", Action.constant("π"), KeyStyle.Memory, "e", Action.constant("e"))
+    val sto = Key("STO", Action.store("M"), KeyStyle.Memory, "RCL", Action.recall("M"))
+    val exactDecimal = Key("S↔D", Action.op("toggleExactDecimal"), KeyStyle.Memory, "φ", Action.constant("φ"))
     val scientific = listOf(
         listOf(
             fn("GCD", "gcd", "LCM", "lcm"), fn("HYP", "hypot", "Δ%", "percentChange"), fn("FIB", "fibonacci", "P≥x", "nextPrime"),
@@ -431,21 +488,21 @@ internal fun keypadLayout(isRpn: Boolean): KeypadLayout {
         ),
         listOf(
             fn("sinh", "sinh", "sinh⁻¹", "asinh"), fn("cosh", "cosh", "cosh⁻¹", "acosh"), fn("tanh", "tanh", "tanh⁻¹", "atanh"),
-            fn("sin", "sin", "sin⁻¹", "asin"), fn("cos", "cos", "cos⁻¹", "acos"), fn("tan", "tan", "tan⁻¹", "atan"),
+            fn("sin", "sin", "sin⁻¹", "asin", KeyStyle.Trig), fn("cos", "cos", "cos⁻¹", "acos", KeyStyle.Trig), fn("tan", "tan", "tan⁻¹", "atan", KeyStyle.Trig),
         ),
         listOf(
-            ShiftKey, fn("ln", "ln", "eˣ", "exp"), fn("log", "log10", "10ˣ", "pow10"), fn("x²", "square", "√x", "sqrt"),
-            fn("xʸ", "power", "ʸ√x", "nthRoot"), fn("1/x", "reciprocal", "x!", "factorial"),
+            ShiftKey, fn("ln", "ln", "eˣ", "exp"), fn("log", "log10", "10ˣ", "pow10"), fn("x²", "square", "√x", "sqrt", KeyStyle.Power),
+            fn("xʸ", "power", "ʸ√x", "nthRoot", KeyStyle.Power), fn("1/x", "reciprocal", "x!", "factorial", KeyStyle.Power),
         ),
         if (isRpn) {
             listOf(
                 Key("ENTER", Action.op("enter"), KeyStyle.Primary, "LASTx", Action.op("lastX"), span = 2),
-                fn("x↔y", "swapXY", "R↑", "rollUp"), fn("R↓", "rollDown", "DROP", "drop"), pi, sto,
+                fn("x↔y", "swapXY", "R↑", "rollUp", KeyStyle.Memory), fn("R↓", "rollDown", "DROP", "drop", KeyStyle.Memory), pi, sto,
             )
         } else {
             listOf(
-                fn("(", "leftParen"), fn(")", "rightParen", ",", "comma"),
-                Key("ANS", Action.constant("ANS"), KeyStyle.Function, "AC", Action.op("clearAll")),
+                fn("(", "leftParen", style = KeyStyle.Memory), fn(")", "rightParen", ",", "comma", KeyStyle.Memory),
+                Key("ANS", Action.constant("ANS"), KeyStyle.Memory, "AC", Action.op("clearAll")),
                 pi, sto, exactDecimal,
             )
         },
@@ -463,7 +520,7 @@ internal fun keypadLayout(isRpn: Boolean): KeypadLayout {
         listOf(
             digit("1", "M+", Action.memoryAdd("M")), digit("2", "M−", Action.memorySubtract("M")), digit("3", "R↔P", Action.op("togglePolarRect")),
             Key("−", Action.op("subtract"), KeyStyle.Operator, "HEX", Action.convertBase(16)),
-            fn("EE", "exponent", "%", "percent"),
+            fn("EE", "exponent", "%", "percent", KeyStyle.Operator),
         ),
         listOf(
             Key("±", Action.op("toggleSign"), KeyStyle.Digit, "|x|", Action.op("abs")),
