@@ -13,6 +13,8 @@ object CoralBridge {
     @JvmStatic external fun setInputMode(mode: String): String
     @JvmStatic external fun setAngleMode(mode: String): String
     @JvmStatic external fun state(): String
+    /** Read-only workspace data (BridgeQuery JSON in, JSON out); changes nothing. */
+    @JvmStatic external fun query(json: String): String
     /** Past results, newest first: JSON array of {id, mode, expression, result}. */
     @JvmStatic external fun history(): String
     /** Pushes the result of the history entry with this id (undoable). */

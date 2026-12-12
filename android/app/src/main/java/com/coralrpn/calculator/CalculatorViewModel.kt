@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.coralrpn.bridge.CoralBridge
 import java.io.File
+import org.json.JSONObject
 import java.util.concurrent.Executors
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +33,9 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _history = MutableStateFlow<List<HistoryItem>>(emptyList())
     val history: StateFlow<List<HistoryItem>> = _history
+
+    /** Workspace data from the engine; see BridgeQuery in the bridge. */
+    suspend fun query(json: String): JSONObject = JSONObject(withContext(engineThread) { CoralBridge.query(json) })
 
     fun refreshHistory() {
         viewModelScope.launch { _history.value = HistoryItem.parseList(withContext(engineThread) { CoralBridge.history() }) }

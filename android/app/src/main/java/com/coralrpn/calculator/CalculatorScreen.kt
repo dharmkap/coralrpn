@@ -70,6 +70,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
     when (screen) {
         "settings" -> { SettingsScreen(vm) { screen = "calculator" }; return }
         "history" -> { HistoryScreen(vm) { screen = "calculator" }; return }
+        "units" -> { UnitsScreen(vm) { screen = "calculator" }; return }
     }
     // Hardware keyboard (Chromebooks, Bluetooth keyboards) while the calculator is showing.
     val focus = remember { FocusRequester() }
@@ -96,14 +97,14 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
                         modeBar()
                         Lcd(state, Modifier.weight(1f), vm::perform)
                     }
-                    Keypad(state, vm, Modifier.weight(0.63f).fillMaxHeight(), compact = true)
+                    Keypad(state, vm, Modifier.weight(0.63f).fillMaxHeight(), compact = true, onOpen = { screen = it })
                 }
             } else {
                 val keypadHeight = min(KeypadFullHeight, maxHeight * 0.68f)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     modeBar()
                     Lcd(state, Modifier.weight(1f), vm::perform)
-                    Keypad(state, vm, Modifier.height(keypadHeight), compact = keypadHeight < KeypadFullHeight * 0.85f)
+                    Keypad(state, vm, Modifier.height(keypadHeight), compact = keypadHeight < KeypadFullHeight * 0.85f, onOpen = { screen = it })
                 }
             }
         }
@@ -213,6 +214,8 @@ internal data class Key(
     val shiftLabel: String? = null,
     /** Null with a [shiftLabel]: the 2nd function opens a workspace that isn't on Android yet. */
     val shiftAction: String? = null,
+    /** A workspace the 2nd function opens instead of performing an action (UNIT, STAT, …). */
+    val shiftScreen: String? = null,
     /** Columns the key spans (ENTER spans two, as on iOS). */
     val span: Int = 1,
 )
@@ -223,7 +226,7 @@ internal data class KeypadLayout(val scientific: List<List<Key>>, val numeric: L
 }
 
 @Composable
-private fun Keypad(state: DisplayState, vm: CalculatorViewModel, modifier: Modifier, compact: Boolean) {
+private fun Keypad(state: DisplayState, vm: CalculatorViewModel, modifier: Modifier, compact: Boolean, onOpen: (String) -> Unit) {
     // 2nd applies to one key press, as on iOS.
     var shifted by rememberSaveable { mutableStateOf(false) }
     val prefs by vm.prefs.values.collectAsStateWithLifecycle()
@@ -234,7 +237,10 @@ private fun Keypad(state: DisplayState, vm: CalculatorViewModel, modifier: Modif
         if (prefs.keyClick) view.playSoundEffect(SoundEffectConstants.CLICK)
         when {
             key.style == KeyStyle.Shift -> shifted = !shifted
-            shifted -> { key.shiftAction?.let(vm::perform); shifted = false }
+            shifted -> {
+                key.shiftScreen?.let(onOpen) ?: key.shiftAction?.let(vm::perform)
+                shifted = false
+            }
             else -> vm.perform(key.action)
         }
     }
@@ -257,7 +263,7 @@ private fun KeyRow(row: List<Key>, shifted: Boolean, compact: Boolean, modifier:
 @Composable
 private fun RowScope.KeyButton(key: Key, shifted: Boolean, compact: Boolean, onClick: () -> Unit) {
     val modifier = Modifier.weight(key.span.toFloat()).fillMaxHeight()
-    val enabled = !(shifted && key.shiftLabel != null && key.shiftAction == null)
+    val enabled = !(shifted && key.shiftLabel != null && key.shiftAction == null && key.shiftScreen == null)
     val padding = PaddingValues(horizontal = 2.dp)
     val showShift = shifted && key.shiftLabel != null
     val label: @Composable () -> Unit = {
@@ -341,7 +347,7 @@ internal fun keypadLayout(isRpn: Boolean): KeypadLayout {
         ),
         listOf(
             Key("±", Action.op("toggleSign"), KeyStyle.Digit, "|x|", Action.op("abs")),
-            digit("0", "MAT"), digit(".", "UNIT"),
+            digit("0", "MAT"), Key(".", Action.digit("."), KeyStyle.Digit, "UNIT", shiftScreen = "units"),
             Key("+", Action.op("add"), KeyStyle.Operator, "STAT", null),
             if (isRpn) exactDecimal else Key("=", Action.op("evaluate"), KeyStyle.Primary, "ANS", Action.constant("ANS")),
         ),

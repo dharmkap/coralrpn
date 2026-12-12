@@ -72,6 +72,11 @@ public func jniClearHistory(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?
     return swiftToJstring(env, session.stateJSON)
 }
 
+@_cdecl("Java_com_coralrpn_bridge_CoralBridge_query")
+public func jniQuery(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?, _ json: jstring?) -> jstring? {
+    swiftToJstring(env, session.queryJSON(jstringToSwift(env, json)))
+}
+
 @_cdecl("Java_com_coralrpn_bridge_CoralBridge_snapshot")
 public func jniSnapshot(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?) -> jstring? {
     swiftToJstring(env, session.snapshotJSON)

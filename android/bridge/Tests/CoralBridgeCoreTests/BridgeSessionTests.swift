@@ -150,3 +150,19 @@ func history() {
     s.clearHistory()
     #expect(s.history.isEmpty)
 }
+
+@Test("UNIT: catalog, conversion preview, push conversion and constant (undoable)")
+func units() {
+    var s = BridgeSession()
+    let catalog = s.queryJSON(#"{"units":{}}"#)
+    #expect(catalog.contains(#""symbol":"km""#) && catalog.contains(#""name":"Speed of light""#))
+    #expect(s.queryJSON(#"{"convert":{"value":"1","from":"km","to":"m"}}"#) == #"{"result":"1,000 m"}"#)
+    #expect(s.queryJSON(#"{"convert":{"value":"1","from":"km","to":"s"}}"#) == #"{"result":null}"#)
+    _ = s.performJSON(#"{"pushConversion":{"value":"2","from":"km","to":"m"}}"#)
+    #expect(s.state.stack.last?.value == "2,000 m")
+    _ = s.performJSON(#"{"pushConstant":{"symbol":"c"}}"#)
+    #expect(s.state.stack.last?.value.contains("299") == true)
+    s.undo()
+    #expect(s.state.stack.last?.value == "2,000 m")
+    #expect(s.queryJSON("{}").contains("bridgeError"))
+}

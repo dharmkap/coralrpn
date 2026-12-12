@@ -115,6 +115,7 @@ public struct BridgeSession {
             extra(&engine)
             return stateJSON
         }
+        if performCommand(json) { return stateJSON }
         guard let action = try? JSONDecoder().decode(CalcAction.self, from: Data(json.utf8)) else {
             return #"{"bridgeError":"unknown action"}"#
         }

@@ -93,6 +93,7 @@ object Action {
     fun op(name: String) = """{"$name":{}}"""
     fun store(name: String) = """{"storeVariable":{"_0":${JSONObject.quote(name)}}}"""
     fun recall(name: String) = """{"recallVariable":{"_0":${JSONObject.quote(name)}}}"""
+    fun applyUnit(symbol: String) = """{"applyUnit":{"_0":${JSONObject.quote(symbol)}}}"""
     fun memoryClear(name: String) = """{"memoryClear":{"_0":${JSONObject.quote(name)}}}"""
     fun memoryAdd(name: String) = """{"memoryAdd":{"_0":${JSONObject.quote(name)}}}"""
     fun memorySubtract(name: String) = """{"memorySubtract":{"_0":${JSONObject.quote(name)}}}"""
