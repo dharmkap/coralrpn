@@ -26,6 +26,18 @@ Words already in the app name or subtitle (rpn, exact, math, graph, units, ai) a
 
 ---
 
+## What's New in This Version (max 4,000 chars)
+1.0.0 is being withdrawn without release, so 1.0.1 is the first version on the App Store, and App Store Connect has no What's New field for an app's first version. Kept here for reference: it lists what changed since the 1.0.0 build reviewers saw.
+
+```
+• logᵧx: 2nd + 9 is now the logarithm of X to any base Y (it was log₂). Coral AI understands "log base 3 of 81" too.
+• Pinch to zoom the graph.
+• Matrices: swap A and B with one tap, and help that explains every button.
+• The math scanner reads handwritten equations with Apple Intelligence (iOS 27 and later).
+• History explanations show readable math.
+• New ink-blue accent with better contrast.
+```
+
 ## Description
 Paste-ready plain text (no Markdown) is in `AppStore/app_store_description.txt`; regenerate it if you edit this section.
 
