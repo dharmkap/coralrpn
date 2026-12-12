@@ -44,7 +44,12 @@ jobs:
           ./swiftly init --quiet-shell-followup --assume-yes --skip-install
           . "$HOME/.local/share/swiftly/env.sh"
           swiftly install "$SWIFT_VERSION"
-          swiftly run swift sdk install "$SWIFT_ANDROID_SDK_URL" --checksum "$SWIFT_ANDROID_SDK_SHA256" +"$SWIFT_VERSION"
+          # Download with curl and check the hash ourselves: swift's own downloader sometimes
+          # crashes after the download (SIGABRT, "_MultiHandle deallocated").
+          curl -fsSL --retry 3 -o android-sdk.artifactbundle.tar.gz "$SWIFT_ANDROID_SDK_URL"
+          echo "$SWIFT_ANDROID_SDK_SHA256  android-sdk.artifactbundle.tar.gz" | sha256sum -c -
+          swiftly run swift sdk install "$PWD/android-sdk.artifactbundle.tar.gz" +"$SWIFT_VERSION"
+          rm android-sdk.artifactbundle.tar.gz
           echo "SWIFTLY_HOME_DIR=$SWIFTLY_HOME_DIR" >> "$GITHUB_ENV"
           echo "SWIFTLY_BIN_DIR=$SWIFTLY_BIN_DIR" >> "$GITHUB_ENV"
           echo "$SWIFTLY_BIN_DIR" >> "$GITHUB_PATH"
