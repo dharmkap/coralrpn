@@ -1,6 +1,14 @@
 import CoralEngine
 import CoralMath
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 // Workspaces (UNIT, STAT, MAT, …) talk to the engine through two JSON shapes, so JNI stays a
 // handful of functions: a Query reads data without changing anything, a Command changes the
@@ -141,7 +149,7 @@ extension BridgeSession {
         case .addTemplate(let description): addTemplate(description)
         case .importBackup(let json): importBackup(json)
         case .pushAnswer(let prompt):
-            let q = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+            let q = prompt.trimmed()
             if let v = NaturalLanguageSolver.solve(q, engine: engine)?.verifiedValue { perform(.pushValue(v)) }
         }
         return true
@@ -150,7 +158,7 @@ extension BridgeSession {
     /// The MAT screen's operations, as MatrixView computes them; nil for a mismatch or singular matrix.
     static func matrixResult(_ op: String, _ a: [[String]], _ b: [[String]]) -> CalcValue? {
         func parse(_ g: [[String]]) -> MatrixValue? {
-            MatrixValue(elements: g.map { $0.map { BigDecimal($0.trimmingCharacters(in: .whitespaces)) ?? .zero } })
+            MatrixValue(elements: g.map { $0.map { BigDecimal($0.trimmed(newlines: false)) ?? .zero } })
         }
         guard let ma = parse(a) else { return nil }
         let mb = parse(b)
@@ -178,7 +186,7 @@ extension BridgeSession {
     }
 
     static func conversion(_ value: String, _ from: String, _ to: String) -> UnitQuantity? {
-        guard let v = BigDecimal(value.trimmingCharacters(in: .whitespaces)),
+        guard let v = BigDecimal(value.trimmed(newlines: false)),
               let f = UnitCatalog.unit(symbol: from), let t = UnitCatalog.unit(symbol: to) else { return nil }
         return UnitQuantity(value: v, unit: f).converted(to: t)
     }
@@ -228,10 +236,10 @@ struct StatsReply: Encodable {
         }
     }
 
-    static func fmt(_ d: Double) -> String { String(format: "%.6g", d) }
+    static func fmt(_ d: Double) -> String { cFormat("%.6g", d) }
 
     static func list(_ s: String) -> [Double] {
-        s.split(whereSeparator: { $0 == "," || $0 == " " || $0 == "\n" }).compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+        s.split(whereSeparator: { $0 == "," || $0 == " " || $0 == "\n" }).compactMap { Double($0.trimmed(newlines: false)) }
     }
 
     static func distribution(_ kind: Int, _ x: String, _ p1: String, _ p2: String) -> [Row]? {
@@ -267,7 +275,7 @@ struct AnswerReply: Encodable {
     var canPush: Bool
 
     init(_ prompt: String, engine: CalculatorEngine) {
-        let q = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        let q = prompt.trimmed()
         self.prompt = q
         guard !q.isEmpty else { rpnSteps = []; explanation = NaturalLanguageSolver.emptyQuestion; canPush = false; return }
         guard let a = NaturalLanguageSolver.solve(q, engine: engine) else {

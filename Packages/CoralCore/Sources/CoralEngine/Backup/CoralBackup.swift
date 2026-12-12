@@ -1,4 +1,12 @@
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 import CoralMath
 
 /// Formulas and keystroke programs as a shareable JSON file. Both apps read and write this format;
@@ -40,31 +48,32 @@ public struct CoralBackup: Codable, Equatable, Sendable {
 
     public static func decode(_ data: Data) throws -> CoralBackup {
         guard data.count <= maxImportBytes else { throw ImportError.tooLarge }
-        guard let json = try? JSONSerialization.jsonObject(with: data) else { throw ImportError.unreadable }
+        guard let json = try? JSONDecoder().decode(JSONNode.self, from: data) else { throw ImportError.unreadable }
         // Programs can embed pushed values that skip text-entry limits: a decoded BigDecimal exponent
         // (arithmetic on 1e99999999 materializes 10^exponent) or a huge BigInt in a rational both hang.
         guard numbersInRange(json) else { throw ImportError.numberOutOfRange }
         // Checked before decoding: a newer program may use keys this version can't decode at all.
-        let programs = ((json as? [String: Any])?["programs"] as? [[String: Any]]) ?? []
-        if let v = programs.compactMap({ $0["stepsVersion"] as? Int }).max(), v > KeystrokeProgram.currentStepsVersion {
+        let programs = json["programs"]?.array ?? []
+        if let v = programs.compactMap({ $0["stepsVersion"]?.int }).max(), v > KeystrokeProgram.currentStepsVersion {
             throw ImportError.newerVersion(v)
         }
         guard let backup = try? JSONDecoder().decode(CoralBackup.self, from: data) else {
-            if let v = (json as? [String: Any])?["version"] as? Int, v > currentVersion { throw ImportError.newerVersion(v) }
+            if let v = json["version"]?.int, v > currentVersion { throw ImportError.newerVersion(v) }
             throw ImportError.unreadable
         }
         guard backup.version <= currentVersion else { throw ImportError.newerVersion(backup.version) }
         return backup
     }
 
-    private static func numbersInRange(_ node: Any) -> Bool {
-        if let dict = node as? [String: Any] {
-            if let e = dict["exponent"] as? Int, abs(e) > BigDecimal.maxEntryExponent { return false }
-            if let limbs = dict["limbs"] as? [Any], limbs.count > maxImportLimbs { return false }
+    private static func numbersInRange(_ node: JSONNode) -> Bool {
+        switch node {
+        case .object(let dict):
+            if case .number(let e) = dict["exponent"], abs(e) > Double(BigDecimal.maxEntryExponent) { return false }
+            if let limbs = dict["limbs"]?.array, limbs.count > maxImportLimbs { return false }
             return dict.values.allSatisfy(numbersInRange)
+        case .array(let arr): return arr.allSatisfy(numbersInRange)
+        default: return true
         }
-        if let arr = node as? [Any] { return arr.allSatisfy(numbersInRange) }
-        return true
     }
 
     /// Appends items whose id isn't already present; re-importing the same file adds nothing.

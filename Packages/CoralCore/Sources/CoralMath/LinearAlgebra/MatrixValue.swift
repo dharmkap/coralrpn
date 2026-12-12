@@ -1,4 +1,12 @@
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 /// First-class `rows × cols` matrix (also represents row/column vectors when `rows == 1` or `cols == 1`).
 public struct MatrixValue: Sendable, Hashable, Codable, CustomStringConvertible {

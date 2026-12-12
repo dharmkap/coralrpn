@@ -1,4 +1,12 @@
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 /// Arbitrary-precision signed integer stored in little-endian base 2^32 limbs.
 public struct BigInt: Sendable, Hashable, Comparable, Codable, CustomStringConvertible, ExpressibleByIntegerLiteral {
@@ -62,7 +70,7 @@ public struct BigInt: Sendable, Hashable, Comparable, Codable, CustomStringConve
 
     public init?(_ string: String, radix: Int = 10) {
         precondition(radix >= 2 && radix <= 36)
-        let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = string.trimmed()
         guard !trimmed.isEmpty else { return nil }
 
         var idx = trimmed.startIndex

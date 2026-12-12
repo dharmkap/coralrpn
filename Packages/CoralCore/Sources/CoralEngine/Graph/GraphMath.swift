@@ -1,5 +1,13 @@
 import CoralMath
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 /// The GRAPH workspace's math, shared by the iOS and Android apps: f(x) as a Double (radians, as
 /// the graph always uses), samples for plotting, and the numerical solver tab's results.
@@ -35,15 +43,15 @@ public enum GraphMath {
             guard let a = Double(aText), let b = Double(bText), a < b else { return nil }
             let roots = NumericalCalculus.findRoots(f, in: a...b)
             if roots.isEmpty { return ("No roots found in [\(a), \(b)]", nil) }
-            return (roots.map { String(format: "x = %.8g", $0) }.joined(separator: "\n"), roots.first)
+            return (roots.map { cFormat("x = %.8g", $0) }.joined(separator: "\n"), roots.first)
         case .integral:
             guard let a = Double(aText), let b = Double(bText) else { return nil }
             let v = NumericalCalculus.integrate(f, from: a, to: b)
-            return (String(format: "∫ f(x) dx = %.10g", v), v)
+            return (cFormat("∫ f(x) dx = %.10g", v), v)
         case .derivative:
             guard let x0 = Double(x0Text) else { return nil }
             let v = NumericalCalculus.derivative(f, at: x0)
-            return (String(format: "f'(\(x0)) = %.10g", v), v)
+            return (cFormat("f'(\(x0)) = %.10g", v), v)
         }
     }
 }

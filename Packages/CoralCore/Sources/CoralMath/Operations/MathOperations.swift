@@ -1,4 +1,12 @@
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 /// Core scientific unary and binary mathematical operations on `CalcValue`.
 public enum MathOperations {
@@ -293,7 +301,7 @@ public enum MathOperations {
         guard let dec = x.decimalValue else {
             return .error(.domainError("Floor requires a real number"))
         }
-        let v = Foundation.floor(dec.doubleValue)
+        let v = Libm.floor(dec.doubleValue)
         if v.isFinite, v >= Double(Int64.min / 2), v <= Double(Int64.max / 2) {
             return .real(.rational(Rational(BigInt(Int64(v)), .one)))
         }
@@ -304,7 +312,7 @@ public enum MathOperations {
         guard let dec = x.decimalValue else {
             return .error(.domainError("Ceil requires a real number"))
         }
-        let v = Foundation.ceil(dec.doubleValue)
+        let v = Libm.ceil(dec.doubleValue)
         if v.isFinite, v >= Double(Int64.min / 2), v <= Double(Int64.max / 2) {
             return .real(.rational(Rational(BigInt(Int64(v)), .one)))
         }
@@ -315,7 +323,7 @@ public enum MathOperations {
         guard let dec = x.decimalValue else {
             return .error(.domainError("IP requires a real number"))
         }
-        let v = Foundation.trunc(dec.doubleValue)
+        let v = Libm.trunc(dec.doubleValue)
         if v.isFinite, v >= Double(Int64.min / 2), v <= Double(Int64.max / 2) {
             return .real(.rational(Rational(BigInt(Int64(v)), .one)))
         }
@@ -326,7 +334,7 @@ public enum MathOperations {
         guard let dec = x.decimalValue else {
             return .error(.domainError("FP requires a real number"))
         }
-        let truncated = BigDecimal(Foundation.trunc(dec.doubleValue))
+        let truncated = BigDecimal(Libm.trunc(dec.doubleValue))
         return .real(ExactReal(dec - truncated))
     }
 
@@ -334,7 +342,7 @@ public enum MathOperations {
         guard let dec = x.decimalValue else {
             return .error(.domainError("RND requires a real number"))
         }
-        let v = Foundation.round(dec.doubleValue)
+        let v = Libm.round(dec.doubleValue)
         if v.isFinite, v >= Double(Int64.min / 2), v <= Double(Int64.max / 2) {
             return .real(.rational(Rational(BigInt(Int64(v)), .one)))
         }

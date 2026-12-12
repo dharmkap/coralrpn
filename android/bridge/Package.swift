@@ -24,7 +24,12 @@ let package = Package(
             dependencies: ["CJNI", "CoralBridgeCore"],
             linkerSettings: [
                 // Google Play requires 16 KB page alignment for native code.
-                .unsafeFlags(["-Xlinker", "-z", "-Xlinker", "max-page-size=16384"], .when(platforms: [.android]))
+                .unsafeFlags(["-Xlinker", "-z", "-Xlinker", "max-page-size=16384"], .when(platforms: [.android])),
+                // The concurrency runtime needs libdispatch. Full Foundation used to bring it in; with
+                // FoundationEssentials (no ICU) it has to be linked explicitly, or loading fails on
+                // "_dispatch_main_q".
+                .linkedLibrary("dispatch", .when(platforms: [.android])),
+                .linkedLibrary("BlocksRuntime", .when(platforms: [.android]))
             ]
         ),
         // Golden vectors: fixed key sequences and the exact display the Swift engine gives.

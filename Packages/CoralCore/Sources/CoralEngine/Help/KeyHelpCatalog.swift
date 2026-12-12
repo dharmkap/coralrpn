@@ -1,4 +1,12 @@
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 public struct FunctionHelpDetail: Hashable, Identifiable, Codable, Sendable {
     public var id: String { "\(label)-\(title)" }
@@ -48,6 +56,9 @@ public enum KeyHelpCatalog {
 
     /// Every key's help text, from key-help.json: the same file the Android app reads.
     static let entries: [String: FunctionHelpDetail] = {
+        #if os(Android)
+        return [:]  // Android reads key-help.json from its assets; the bridge is built without the resource.
+        #else
         guard let url = Bundle.module.url(forResource: "key-help", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let decoded = try? JSONDecoder().decode([String: FunctionHelpDetail].self, from: data) else {
@@ -55,5 +66,6 @@ public enum KeyHelpCatalog {
             return [:]
         }
         return decoded
+        #endif
     }()
 }

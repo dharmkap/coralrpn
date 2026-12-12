@@ -1,4 +1,12 @@
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 extension CalcAction {
     /// Cursor moves only reposition the algebraic caret: they are neither undoable steps nor macro keystrokes.
@@ -53,7 +61,7 @@ public struct MacroRecorder: Sendable {
 
     /// Starts a recording; a blank name becomes "Macro N" where N follows the existing programs.
     public mutating func start(name: String, existingProgramCount: Int) {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = name.trimmed()
         self.name = trimmed.isEmpty ? "Macro \(existingProgramCount + 1)" : trimmed
         steps = []
         isRecording = true

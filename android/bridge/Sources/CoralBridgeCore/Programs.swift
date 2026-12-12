@@ -1,6 +1,14 @@
 import CoralEngine
 import CoralMath
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 // PROG: formulas, keystroke programs, live macro recording and backups, with the same rules and
 // messages as iOS's ProgramsView and view model. Persistence is the engine snapshot.
@@ -18,7 +26,7 @@ struct ProgramsReply: Encodable {
         // "01 LBL AREA  ·  02 x²  ·  …", as the iOS list shows a program.
         programs = engine.keystrokePrograms.map { p in
             .init(id: p.id.uuidString, name: p.name,
-                  steps: p.steps.enumerated().map { String(format: "%02d %@", $0.offset + 1, $0.element.description) }.joined(separator: "  ·  "))
+                  steps: p.steps.enumerated().map { cFormat("%02d ", $0.offset + 1) + $0.element.description }.joined(separator: "  ·  "))
         }
     }
 }
@@ -64,9 +72,9 @@ extension BridgeSession {
 
     /// Parameters as typed ("a, b"); ignored without a name and body, as iOS's disabled Save button.
     mutating func saveFormula(_ name: String, _ parameters: String, _ body: String) {
-        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let params = parameters.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        guard !cleanName.isEmpty, !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        let cleanName = name.trimmed()
+        let params = parameters.split(separator: ",").map { $0.trimmed(newlines: false) }.filter { !$0.isEmpty }
+        guard !cleanName.isEmpty, !body.trimmed().isEmpty else { return }
         engine.userFormulas.append(UserFormula(name: cleanName, parameters: params, body: body))
         message = "SAVED \(cleanName.uppercased())"
     }
@@ -84,7 +92,7 @@ extension BridgeSession {
     /// iOS's "Generate with AI" on the keystroke tab: a template becomes a program, or a formula
     /// when it has no keystrokes.
     mutating func addTemplate(_ description: String) {
-        let prompt = description.trimmingCharacters(in: .whitespacesAndNewlines)
+        let prompt = description.trimmed()
         guard !prompt.isEmpty else { return }
         guard let t = NaturalLanguageSolver.formulaTemplate(for: prompt) else {
             message = "No macro template matches \"\(prompt)\". Try compound interest, cylinder or sphere volume, Celsius ↔ Fahrenheit, BMI, or kinetic energy, or use Record Live."
@@ -106,7 +114,7 @@ extension BridgeSession {
             message = skipped == 0 ? "Imported \(added) item\(added == 1 ? "" : "s")."
                 : "Imported \(added), skipped \(skipped) already in Coral."
         } catch {
-            message = error.localizedDescription
+            message = (error as? LocalizedError)?.errorDescription ?? "\(error)"
         }
     }
 }

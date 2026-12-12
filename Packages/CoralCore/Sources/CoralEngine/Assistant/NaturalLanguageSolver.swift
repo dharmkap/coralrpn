@@ -1,4 +1,12 @@
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 import CoralMath
 
 /// An answer from Coral's own natural-language solver: every number is computed by CoralCore.
@@ -83,8 +91,8 @@ public enum NaturalLanguageSolver {
                 summary: "Sphere volume V = (4/3)πr³. In RPN: enter radius r, then XEQ."
             )
         }
-        let toF = lower.range(of: #"\b(?:c|celsius)\s*(?:to|→|->)\s*(?:f|fahrenheit)\b|\bto\s+(?:f|fahrenheit)\b"#, options: .regularExpression) != nil
-        let toC = lower.range(of: #"\b(?:f|fahrenheit)\s*(?:to|→|->)\s*(?:c|celsius)\b|\bto\s+(?:c|celsius)\b"#, options: .regularExpression) != nil
+        let toF = lower.containsPattern(#"\b(?:c|celsius)\s*(?:to|→|->)\s*(?:f|fahrenheit)\b|\bto\s+(?:f|fahrenheit)\b"#)
+        let toC = lower.containsPattern(#"\b(?:f|fahrenheit)\s*(?:to|→|->)\s*(?:c|celsius)\b|\bto\s+(?:c|celsius)\b"#)
         if toF || (lower.contains("celsius") && !toC) {
             return FormulaTemplate(
                 name: "c2f",
@@ -120,7 +128,7 @@ public enum NaturalLanguageSolver {
                 summary: "Body Mass Index = kg / m². In RPN: enter kg, ENTER, height in m, then XEQ."
             )
         }
-        if lower.contains("kinetic") || lower.range(of: #"\bke\b"#, options: .regularExpression) != nil {
+        if lower.contains("kinetic") || lower.containsPattern(#"\bke\b"#) {
             return FormulaTemplate(
                 name: "kineticE",
                 parameters: ["m", "v"],
@@ -174,7 +182,7 @@ public enum NaturalLanguageSolver {
                         let nStr = cleanNum(n)
                         let yStr = cleanNum(years)
                         let rStr = cleanNum(ratePct)
-                        let money = { (v: Double) in "$" + String(format: "%.2f", v) }
+                        let money = { (v: Double) in "$" + cFormat("%.2f", v) }
                         let pmtSteps = ["FIN", "PV: \(pStr)", "I/Y: \(rStr)", "N: \(nStr)", "Solve PMT"]
                         let intro = "For a \(money(principal)) loan at \(rStr)% APR over \(yStr) years (\(nStr) monthly payments), the monthly payment is \(money(pmt))"
                         let totalPaid = pmt * n
@@ -222,7 +230,7 @@ public enum NaturalLanguageSolver {
                 if constant.symbol == "c" {
                     let kms = scaled.value.doubleValue / 1000.0
                     let mis = scaled.value.doubleValue / 1609.344
-                    extra = String(format: " (≈ %.2f km/s or %.2f mi/s)", kms, mis)
+                    extra = cFormat(" (≈ %.2f km/s or %.2f mi/s)", kms, mis)
                 }
                 return SolverAnswer(
                     prompt: query,
@@ -256,7 +264,7 @@ public enum NaturalLanguageSolver {
             var extra = ""
             if constant.symbol == "c" {
                 let mis = constant.quantity.value.doubleValue / 1609.344
-                extra = String(format: " (≈ %.2f mi/s)", mis)
+                extra = cFormat(" (≈ %.2f mi/s)", mis)
             }
             return SolverAnswer(
                 prompt: query,
@@ -380,7 +388,7 @@ public enum NaturalLanguageSolver {
     /// Translates common English math phrasings (e.g. "What is the sqrt of -1?", "2 to the power of 10",
     /// "sine of 30", "5 times 6 plus 2") into clean `CoralCore` expressions and RPN keystroke hints.
     private static func translateEnglishMath(_ raw: String) -> (expr: String, rpnSteps: [String], note: String?) {
-        var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        var s = raw.trimmed()
 
         // Strip common conversational prefixes/punctuation
         let prefixes = [
@@ -395,8 +403,8 @@ public enum NaturalLanguageSolver {
             s = String(s.dropFirst(p.count))
             break
         }
-        s = s.replacingOccurrences(of: "?", with: "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        s = s.replacing("?", with: "")
+            .trimmed()
 
         // Normalize natural-language function & operator phrases
         let replacements: [(String, String)] = [
@@ -461,10 +469,8 @@ public enum NaturalLanguageSolver {
             (#"^log_?"# + base + #"\s*(?:of\s+)?(.+)$"#, 1, 2),
         ]
         for lp in logPatterns {
-            guard let re = try? NSRegularExpression(pattern: lp.pattern, options: .caseInsensitive),
-                  let m = re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)),
-                  let b = Range(m.range(at: lp.base), in: s), let a = Range(m.range(at: lp.arg), in: s) else { continue }
-            var arg = s[a].trimmingCharacters(in: .whitespaces)
+            guard let m = s.firstPatternMatch(lp.pattern, ignoreCase: true), let b = m[lp.base], let a = m[lp.arg] else { continue }
+            var arg = s[a].trimmed(newlines: false)
             if arg.hasPrefix("("), arg.hasSuffix(")") { arg = String(arg.dropFirst().dropLast()) }
             logParts = (String(s[b]).lowercased(), arg)
             s = "logb(\(logParts!.base), \(arg))"
@@ -473,7 +479,7 @@ public enum NaturalLanguageSolver {
 
         var matchedFn: String? = nil
         for (phrase, repl) in replacements {
-            if let range = s.range(of: phrase, options: .caseInsensitive) {
+            if let range = s.rangeIgnoringCase(of: phrase) {
                 if repl.hasSuffix("(") {
                     matchedFn = String(repl.dropLast())
                 }
@@ -492,13 +498,13 @@ public enum NaturalLanguageSolver {
         if s.lowercased().hasPrefix("the ") {
             s = String(s.dropFirst(4))
         }
-        s = s.trimmingCharacters(in: .whitespacesAndNewlines)
+        s = s.trimmed()
 
         // Build helpful RPN keystroke hints for single-argument unary phrases like sqrt(-1)
         var rpnSteps: [String] = []
         var note: String? = nil
         if let fn = matchedFn, let openIdx = s.firstIndex(of: "("), let closeIdx = s.lastIndex(of: ")") {
-            let arg = String(s[s.index(after: openIdx)..<closeIdx]).trimmingCharacters(in: .whitespaces)
+            let arg = String(s[s.index(after: openIdx)..<closeIdx]).trimmed(newlines: false)
             let argSteps: [String] = arg.hasPrefix("-") ? [String(arg.dropFirst()), "±"] : [arg]
             let keyHint: String? = {
                 switch fn {
@@ -538,11 +544,8 @@ public enum NaturalLanguageSolver {
 
     private static func tryUnitConversion(_ query: String, engine: CalculatorEngine) -> SolverAnswer? {
         let pattern = #"(-?\d+(?:\.\d+)?)\s*([a-zA-Z°/²³]+)\s+(?:to|in|into|->)\s+([a-zA-Z°/²³]+)"#
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
-              let match = regex.firstMatch(in: query, range: NSRange(query.startIndex..., in: query)),
-              let r1 = Range(match.range(at: 1), in: query),
-              let r2 = Range(match.range(at: 2), in: query),
-              let r3 = Range(match.range(at: 3), in: query) else {
+        guard let match = query.firstPatternMatch(pattern, ignoreCase: true),
+              let r1 = match[1], let r2 = match[2], let r3 = match[3] else {
             return nil
         }
         let numStr = String(query[r1])
@@ -575,11 +578,11 @@ public enum NaturalLanguageSolver {
 
     /// The model writes superscripts (r²) even when asked for ^; CoralCore parses ^ but not ².
     public static func normalizeModelMath(_ s: String) -> String {
-        s.replacingOccurrences(of: "²", with: "^2")
-         .replacingOccurrences(of: "³", with: "^3")
-         .replacingOccurrences(of: "×", with: "*")
-         .replacingOccurrences(of: "÷", with: "/")
-         .trimmingCharacters(in: .whitespacesAndNewlines)
+        s.replacing("²", with: "^2")
+         .replacing("³", with: "^3")
+         .replacing("×", with: "*")
+         .replacing("÷", with: "/")
+         .trimmed()
     }
 
     private static func evaluateExpr(_ expr: String, engine: CalculatorEngine) -> CalcValue? {
@@ -591,8 +594,17 @@ public enum NaturalLanguageSolver {
         )
     }
 
+    /// Drops a comma between a digit and exactly three more digits ("400,000" → "400000").
     private static func stripThousandsSeparators(_ s: String) -> String {
-        s.replacingOccurrences(of: #"(?<=\d),(?=\d{3}\b)"#, with: "", options: .regularExpression)
+        let chars = Array(s.unicodeScalars)
+        func isDigit(_ i: Int) -> Bool { i >= 0 && i < chars.count && ("0"..."9").contains(chars[i]) }
+        func isWord(_ i: Int) -> Bool { i < chars.count && (chars[i].properties.isAlphabetic || isDigit(i) || chars[i] == "_") }
+        var out = String.UnicodeScalarView()
+        for (i, c) in chars.enumerated() {
+            if c == ",", isDigit(i - 1), isDigit(i + 1), isDigit(i + 2), isDigit(i + 3), !isWord(i + 4) { continue }
+            out.append(c)
+        }
+        return String(out)
     }
 
     public enum LoanQuestion: Sendable { case monthlyPayment, totalInterest, totalPaid }
@@ -602,30 +614,24 @@ public enum NaturalLanguageSolver {
     public static func loanQuestion(_ query: String) -> LoanQuestion {
         var q = query.lowercased()
         for pattern in [#"\d+(?:\.\d+)?\s*%(?:\s*(?:apr|annual|yearly|fixed|interest|rate)\b)*"#, #"interest\s+rate"#, #"\bapr\b"#] {
-            q = q.replacingOccurrences(of: pattern, with: " ", options: .regularExpression)
+            q = q.replacingPattern(pattern, with: " ")
         }
-        if q.range(of: #"\binterest\b"#, options: .regularExpression) != nil { return .totalInterest }
-        if q.range(of: #"\btotal\s+(?:paid|payments?|cost|amount|repaid)\b|\b(?:pay|repay)\b.*\bin total\b|\bsum of (?:all )?(?:the )?payments\b"#,
-                   options: .regularExpression) != nil { return .totalPaid }
+        if q.containsPattern(#"\binterest\b"#) { return .totalInterest }
+        if q.containsPattern(#"\btotal\s+(?:paid|payments?|cost|amount|repaid)\b|\b(?:pay|repay)\b.*\bin total\b|\bsum of (?:all )?(?:the )?payments\b"#) { return .totalPaid }
         return .monthlyPayment
     }
 
     private static func parseLoanQuery(_ query: String) -> (principal: Double, ratePct: Double, years: Double)? {
         let cleaned = stripThousandsSeparators(query)
-        let nsRange = NSRange(cleaned.startIndex..., in: cleaned)
-
-        func firstMatchValue(_ pattern: String) -> (Double, NSRange)? {
-            guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
-                  let match = regex.firstMatch(in: cleaned, range: nsRange),
-                  match.numberOfRanges >= 2,
-                  let numRange = Range(match.range(at: 1), in: cleaned),
-                  let val = Double(cleaned[numRange]) else {
+        func firstMatchValue(_ pattern: String) -> (Double, Range<String.Index>)? {
+            guard let match = cleaned.firstPatternMatch(pattern, ignoreCase: true),
+                  let numRange = match[1], let val = Double(cleaned[numRange]) else {
                 return nil
             }
             return (val, match.range)
         }
 
-        var usedRanges: [NSRange] = []
+        var usedRanges: [Range<String.Index>] = []
 
         // Rate: number followed by %, percent, or APR
         let rateMatch = firstMatchValue(#"(\d+(?:\.\d+)?)\s*(?:%|percent\b|apr\b)"#)
@@ -642,18 +648,9 @@ public enum NaturalLanguageSolver {
         }
 
         // Remaining numbers; suffix `k` (thousand) or `m` (million) only when attached: 400k, $1.5m
-        guard let numRegex = try? NSRegularExpression(pattern: #"(?<![\d.])(\d++(?:\.\d++)?+)([km])?+(?![a-zA-Z\d])"#, options: [.caseInsensitive]) else {
-            return nil
-        }
         var remaining: [Double] = []
-        for m in numRegex.matches(in: cleaned, range: nsRange) {
-            let overlaps = usedRanges.contains { NSIntersectionRange($0, m.range).length > 0 }
-            if overlaps { continue }
-            guard let nr = Range(m.range(at: 1), in: cleaned), var v = Double(cleaned[nr]) else { continue }
-            if let sr = Range(m.range(at: 2), in: cleaned) {
-                v *= cleaned[sr].lowercased() == "m" ? 1_000_000.0 : 1000.0
-            }
-            remaining.append(v)
+        for n in standaloneNumbers(in: cleaned) where !usedRanges.contains(where: { $0.overlaps(n.range) }) {
+            remaining.append(n.value)
         }
 
         guard let ratePct = rateMatch?.0,
@@ -665,12 +662,39 @@ public enum NaturalLanguageSolver {
         return (principal, ratePct, years)
     }
 
+    /// Numbers not inside a word or another number, with an attached k (thousand) or m (million):
+    /// 400k, $1.5m. Whole runs only (as the possessive regex it replaces): "1.5x" is no number.
+    static func standaloneNumbers(in s: String) -> [(value: Double, range: Range<String.Index>)] {
+        let u = s.unicodeScalars
+        func isDigit(_ c: Unicode.Scalar) -> Bool { ("0"..."9").contains(c) }
+        func isASCIIAlnum(_ c: Unicode.Scalar) -> Bool { isDigit(c) || ("a"..."z").contains(c) || ("A"..."Z").contains(c) }
+        var found: [(Double, Range<String.Index>)] = []
+        var i = u.startIndex
+        while i < u.endIndex {
+            guard isDigit(u[i]), i == u.startIndex || !(isDigit(u[u.index(before: i)]) || u[u.index(before: i)] == ".") else {
+                i = u.index(after: i); continue
+            }
+            let start = i
+            while i < u.endIndex, isDigit(u[i]) { i = u.index(after: i) }
+            if i < u.endIndex, u[i] == ".", u.index(after: i) < u.endIndex, isDigit(u[u.index(after: i)]) {
+                i = u.index(after: i)
+                while i < u.endIndex, isDigit(u[i]) { i = u.index(after: i) }
+            }
+            let numberEnd = i
+            var scale = 1.0
+            if i < u.endIndex, "kKmM".unicodeScalars.contains(u[i]) {
+                scale = (u[i] == "m" || u[i] == "M") ? 1_000_000.0 : 1000.0
+                i = u.index(after: i)
+            }
+            if i < u.endIndex, isASCIIAlnum(u[i]) { continue }  // part of a word: not a number
+            if let v = Double(String(u[start..<numberEnd])) { found.append((v * scale, start..<i)) }
+        }
+        return found
+    }
+
     private static func extractNumbers(from s: String) -> [Double] {
         let cleaned = stripThousandsSeparators(s)
-        guard let regex = try? NSRegularExpression(pattern: #"-?\d+(?:\.\d+)?"#) else { return [] }
-        return regex.matches(in: cleaned, range: NSRange(cleaned.startIndex..., in: cleaned)).compactMap {
-            Range($0.range, in: cleaned).flatMap { Double(cleaned[$0]) }
-        }
+        return cleaned.patternMatches(#"-?\d+(?:\.\d+)?"#).compactMap { Double(cleaned[$0.range]) }
     }
 
     private static func matchPhysicalConstant(in lower: String) -> PhysicalConstant? {

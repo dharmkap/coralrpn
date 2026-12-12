@@ -1,4 +1,12 @@
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 /// Turns what the math scanner read (Vision OCR lines, or the on-device model's transcription)
 /// into one line the algebraic evaluator accepts. Shared with Android.
@@ -31,9 +39,14 @@ public enum ScannedMath {
 
     /// The model's transcription (it answers in LaTeX), as calculator syntax.
     public static func cleanModelOutput(_ s: String) -> String {
-        var out = s.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "`$")))
-        for wrapper in [#"\["#, #"\]"#, #"\("#, #"\)"#] { out = out.replacingOccurrences(of: wrapper, with: "") }
-        out = out.trimmingCharacters(in: .whitespacesAndNewlines)
+        var out = { () -> String in
+            // Trim whitespace and stray ` and $ from both ends.
+            let keep: (Character) -> Bool = { !($0.isWhitespace || $0 == "`" || $0 == "$") }
+            guard let a = s.firstIndex(where: keep), let b = s.lastIndex(where: keep) else { return "" }
+            return String(s[a...b])
+        }()
+        for wrapper in [#"\["#, #"\]"#, #"\("#, #"\)"#] { out = out.replacing(wrapper, with: "") }
+        out = out.trimmed()
         if out.hasSuffix("=") { out.removeLast() }
         var latex = LaTeX(Array(out))
         return clean(NaturalLanguageSolver.normalizeModelMath(latex.sequence(until: nil)))
@@ -65,12 +78,12 @@ public enum ScannedMath {
 
         /// Small enough to stand without brackets after / or √.
         static func bracketed(_ s: String) -> String {
-            let t = s.trimmingCharacters(in: .whitespaces)
+            let t = s.trimmed(newlines: false)
             return t.contains(where: { " +-−×÷/=".contains($0) }) ? "(" + t + ")" : t
         }
 
         static func mapped(_ s: String, _ table: [Character: Character]) -> String? {
-            let t = s.trimmingCharacters(in: .whitespaces)
+            let t = s.trimmed(newlines: false)
             guard !t.isEmpty else { return nil }
             var out = ""
             for ch in t { guard let m = table[ch] else { return nil }; out.append(m) }
@@ -187,12 +200,12 @@ public enum ScannedMath {
 
     static func clean(_ raw: String) -> String {
         String(raw.map { lookAlikes[$0] ?? $0 })
-            .replacingOccurrences(of: "×", with: "*")
-            .replacingOccurrences(of: "÷", with: "/")
-            .replacingOccurrences(of: "−", with: "-")
-            .replacingOccurrences(of: "–", with: "-")
-            .replacingOccurrences(of: "—", with: "-")
-            .replacingOccurrences(of: "=", with: "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacing("×", with: "*")
+            .replacing("÷", with: "/")
+            .replacing("−", with: "-")
+            .replacing("–", with: "-")
+            .replacing("—", with: "-")
+            .replacing("=", with: "")
+            .trimmed()
     }
 }

@@ -1,4 +1,12 @@
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 import CoralMath
 
 /// Named user formula or lightweight multi-line script.
@@ -49,8 +57,8 @@ public enum FormulaScriptEngine {
         }
 
         let lines = formula.body
-            .components(separatedBy: .newlines)
-            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+            .map { $0.trimmed(newlines: false) }
             .filter { !$0.isEmpty && !$0.hasPrefix("//") }
 
         guard !lines.isEmpty else { return .zero }
@@ -79,8 +87,8 @@ public enum FormulaScriptEngine {
                 guard let eqIdx = rest.firstIndex(of: "=") else {
                     return .error(.syntaxError("Expected '=' in let statement"))
                 }
-                let varName = String(rest[..<eqIdx]).trimmingCharacters(in: .whitespaces)
-                let expr = String(rest[rest.index(after: eqIdx)...]).trimmingCharacters(in: .whitespaces)
+                let varName = String(rest[..<eqIdx]).trimmed(newlines: false)
+                let expr = String(rest[rest.index(after: eqIdx)...]).trimmed(newlines: false)
                 let val = evalExpr(expr, env: env, angleMode: angleMode, allFormulas: allFormulas, depth: depth)
                 if val.isError { return val }
                 env[varName] = val
@@ -116,8 +124,8 @@ public enum FormulaScriptEngine {
                 if let eqIdx = line.firstIndex(of: "="),
                    !(eqIdx > line.startIndex && ["<", ">", "!", "="].contains(line[line.index(before: eqIdx)])),
                    !(line.index(after: eqIdx) < line.endIndex && line[line.index(after: eqIdx)] == "=") {
-                    let varName = String(line[..<eqIdx]).trimmingCharacters(in: .whitespaces)
-                    let expr = String(line[line.index(after: eqIdx)...]).trimmingCharacters(in: .whitespaces)
+                    let varName = String(line[..<eqIdx]).trimmed(newlines: false)
+                    let expr = String(line[line.index(after: eqIdx)...]).trimmed(newlines: false)
                     let val = evalExpr(expr, env: env, angleMode: angleMode, allFormulas: allFormulas, depth: depth)
                     if val.isError { return val }
                     env[varName] = val
@@ -166,7 +174,7 @@ public enum FormulaScriptEngine {
     ) -> Bool {
         let ops = ["<=", ">=", "==", "!=", "<", ">"]
         for op in ops {
-            if let range = cond.range(of: op) {
+            if let range = cond.firstRange(of: op) {
                 let lhsStr = String(cond[..<range.lowerBound])
                 let rhsStr = String(cond[range.upperBound...])
                 guard let a = evalExpr(lhsStr, env: env, angleMode: angleMode, allFormulas: allFormulas, depth: depth).decimalValue,

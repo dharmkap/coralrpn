@@ -1,4 +1,12 @@
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 public enum NumberBase: Int, Sendable, Hashable, Codable, CaseIterable {
     case bin = 2
@@ -70,7 +78,7 @@ public struct BaseNInteger: Sendable, Hashable, Codable, CustomStringConvertible
     }
 
     public init?(_ string: String, base: NumberBase, wordSize: WordSize = .bits64, isSigned: Bool = true) {
-        var clean = string.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "_", with: "")
+        var clean = string.trimmed().replacing("_", with: "")
         if clean.hasPrefix("0x") || clean.hasPrefix("0X") { clean.removeFirst(2) }
         else if clean.hasPrefix("0b") || clean.hasPrefix("0B") { clean.removeFirst(2) }
         else if clean.hasPrefix("0o") || clean.hasPrefix("0O") { clean.removeFirst(2) }

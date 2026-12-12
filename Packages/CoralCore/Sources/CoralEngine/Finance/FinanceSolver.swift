@@ -1,5 +1,13 @@
 import CoralMath
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 /// The FIN workspace's time-value-of-money solver. Inputs are the text fields as typed (an
 /// unreadable field counts as 0); the answer comes back formatted for its field (%.2f, or %.4f
@@ -25,7 +33,7 @@ public enum TVMSolver {
         let i = (Double(iyText) ?? 0) / 100.0 / ppy
         let k = begin ? (1.0 + i) : 1.0
         let money = { (label: String, v: Double) -> Answer in
-            let t = String(format: "%.2f", v)
+            let t = cFormat("%.2f", v)
             return Answer(text: t, status: "\(label) = \(t)")
         }
 
@@ -70,7 +78,7 @@ public enum TVMSolver {
                 if abs(next - r) < 1e-11 { r = next; break }
                 r = max(-0.99, min(10.0, next))
             }
-            let t = String(format: "%.4f", r * ppy * 100.0)
+            let t = cFormat("%.4f", r * ppy * 100.0)
             return Answer(text: t, status: "I/Y = \(t)%")
         }
     }

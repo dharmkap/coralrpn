@@ -1,4 +1,12 @@
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 /// The on-device model writes math in its prose as LaTeX ("\( \frac{4}{5} \)"), which SwiftUI's Markdown
 /// shows raw. This turns it into readable plain math ("4/5") and leaves everything else alone.
@@ -8,23 +16,25 @@ public enum LaTeXText {
         var out = text
         // $$…$$, \[…\], \(…\), then $…$ (no space just inside, so "$5 and $10" stays money).
         for pattern in [#"\$\$(.+?)\$\$"#, #"\\\[(.+?)\\\]"#, #"\\\((.+?)\\\)"#, #"\$([^\s$](?:[^$\n]*[^\s$])?)\$"#] {
-            guard let re = try? NSRegularExpression(pattern: pattern, options: .dotMatchesLineSeparators) else { continue }
-            for m in re.matches(in: out, range: NSRange(out.startIndex..., in: out)).reversed() {
-                guard let whole = Range(m.range, in: out), let inner = Range(m.range(at: 1), in: out) else { continue }
-                out.replaceSubrange(whole, with: math(String(out[inner])))
+            var rebuilt = "", cursor = out.startIndex
+            for m in out.patternMatches(pattern, dotAll: true) {
+                guard let inner = m[1] else { continue }
+                rebuilt += out[cursor..<m.range.lowerBound] + math(String(out[inner]))
+                cursor = m.range.upperBound
             }
+            out = rebuilt + out[cursor...]
         }
         // LaTeX commands written without delimiters.
-        if out.range(of: #"\\[A-Za-z]"#, options: .regularExpression) != nil {
+        if out.containsPattern(#"\\[A-Za-z]"#) {
             out = out.split(separator: "\n", omittingEmptySubsequences: false)
-                .map { line in line.range(of: #"\\[A-Za-z]"#, options: .regularExpression) == nil ? String(line) : tidy(parse(String(line))) }
+                .map { line in !String(line).containsPattern(#"\\[A-Za-z]"#) ? String(line) : tidy(parse(String(line))) }
                 .joined(separator: "\n")
         }
         return out
     }
 
     static func math(_ latex: String) -> String {
-        tidy(parse(latex)).trimmingCharacters(in: .whitespaces)
+        tidy(parse(latex)).trimmed(newlines: false)
     }
 
     static func parse(_ latex: String) -> String {
@@ -34,8 +44,20 @@ public enum LaTeXText {
 
     /// Collapses runs of spaces (not leading indentation) and spaces just inside brackets.
     static func tidy(_ s: String) -> String {
-        s.replacingOccurrences(of: #"(?<=\S) {2,}"#, with: " ", options: .regularExpression)
-            .replacingOccurrences(of: #"\( +"#, with: "(", options: .regularExpression)
-            .replacingOccurrences(of: #" +\)"#, with: ")", options: .regularExpression)
+        collapseSpaces(s).replacingPattern(#"\( +"#, with: "(").replacingPattern(#" +\)"#, with: ")")
+    }
+
+    /// Runs of two or more spaces after a non-space become one space; leading indentation stays.
+    private static func collapseSpaces(_ s: String) -> String {
+        var out = "", run = 0, afterText = false
+        for ch in s {
+            if ch == " " { run += 1; continue }
+            if run > 0 { out += afterText ? " " : String(repeating: " ", count: run) }
+            run = 0
+            out.append(ch)
+            afterText = !ch.isWhitespace
+        }
+        if run > 0 { out += afterText ? " " : String(repeating: " ", count: run) }
+        return out
     }
 }

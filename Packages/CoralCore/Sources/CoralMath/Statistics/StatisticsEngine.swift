@@ -1,4 +1,12 @@
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 public struct OneVarStats: Sendable, Hashable {
     public let count: Int
@@ -39,11 +47,11 @@ public struct RegressionResult: Sendable, Hashable {
         case .quadratic:
             return coefficients[0] + coefficients[1] * x + coefficients[2] * x * x
         case .exponential:
-            return coefficients[0] * Foundation.exp(coefficients[1] * x)
+            return coefficients[0] * Libm.exp(coefficients[1] * x)
         case .logarithmic:
-            return coefficients[0] + coefficients[1] * Foundation.log(x)
+            return coefficients[0] + coefficients[1] * Libm.log(x)
         case .power:
-            return coefficients[0] * Foundation.pow(x, coefficients[1])
+            return coefficients[0] * Libm.pow(x, coefficients[1])
         }
     }
 }
@@ -95,7 +103,7 @@ public enum StatisticsEngine {
         case .linear:
             guard let (a, b) = linearFit(xs, ys) else { return nil }
             let r2 = computeR2(xs: xs, ys: ys) { a + b * $0 }
-            return RegressionResult(kind: .linear, coefficients: [a, b], rSquared: r2, equation: String(format: "y = %.4g + %.4g·x", a, b))
+            return RegressionResult(kind: .linear, coefficients: [a, b], rSquared: r2, equation: cFormat("y = %.4g + %.4g·x", a, b))
 
         case .quadratic:
             guard xs.count >= 3 else { return nil }
@@ -118,31 +126,31 @@ public enum StatisticsEngine {
             let b = sol[1, 0].doubleValue
             let c = sol[2, 0].doubleValue
             let r2 = computeR2(xs: xs, ys: ys) { a + b * $0 + c * $0 * $0 }
-            return RegressionResult(kind: .quadratic, coefficients: [a, b, c], rSquared: r2, equation: String(format: "y = %.4g + %.4g·x + %.4g·x²", a, b, c))
+            return RegressionResult(kind: .quadratic, coefficients: [a, b, c], rSquared: r2, equation: cFormat("y = %.4g + %.4g·x + %.4g·x²", a, b, c))
 
         case .exponential:
             guard ys.allSatisfy({ $0 > 0 }) else { return nil }
-            let lnY = ys.map { Foundation.log($0) }
+            let lnY = ys.map { Libm.log($0) }
             guard let (lnA, b) = linearFit(xs, lnY) else { return nil }
-            let a = Foundation.exp(lnA)
-            let r2 = computeR2(xs: xs, ys: ys) { a * Foundation.exp(b * $0) }
-            return RegressionResult(kind: .exponential, coefficients: [a, b], rSquared: r2, equation: String(format: "y = %.4g·e^(%.4g·x)", a, b))
+            let a = Libm.exp(lnA)
+            let r2 = computeR2(xs: xs, ys: ys) { a * Libm.exp(b * $0) }
+            return RegressionResult(kind: .exponential, coefficients: [a, b], rSquared: r2, equation: cFormat("y = %.4g·e^(%.4g·x)", a, b))
 
         case .logarithmic:
             guard xs.allSatisfy({ $0 > 0 }) else { return nil }
-            let lnX = xs.map { Foundation.log($0) }
+            let lnX = xs.map { Libm.log($0) }
             guard let (a, b) = linearFit(lnX, ys) else { return nil }
-            let r2 = computeR2(xs: xs, ys: ys) { a + b * Foundation.log($0) }
-            return RegressionResult(kind: .logarithmic, coefficients: [a, b], rSquared: r2, equation: String(format: "y = %.4g + %.4g·ln(x)", a, b))
+            let r2 = computeR2(xs: xs, ys: ys) { a + b * Libm.log($0) }
+            return RegressionResult(kind: .logarithmic, coefficients: [a, b], rSquared: r2, equation: cFormat("y = %.4g + %.4g·ln(x)", a, b))
 
         case .power:
             guard xs.allSatisfy({ $0 > 0 }), ys.allSatisfy({ $0 > 0 }) else { return nil }
-            let lnX = xs.map { Foundation.log($0) }
-            let lnY = ys.map { Foundation.log($0) }
+            let lnX = xs.map { Libm.log($0) }
+            let lnY = ys.map { Libm.log($0) }
             guard let (lnA, b) = linearFit(lnX, lnY) else { return nil }
-            let a = Foundation.exp(lnA)
-            let r2 = computeR2(xs: xs, ys: ys) { a * Foundation.pow($0, b) }
-            return RegressionResult(kind: .power, coefficients: [a, b], rSquared: r2, equation: String(format: "y = %.4g·x^(%.4g)", a, b))
+            let a = Libm.exp(lnA)
+            let r2 = computeR2(xs: xs, ys: ys) { a * Libm.pow($0, b) }
+            return RegressionResult(kind: .power, coefficients: [a, b], rSquared: r2, equation: cFormat("y = %.4g·x^(%.4g)", a, b))
         }
     }
 
@@ -179,13 +187,13 @@ public enum StatisticsEngine {
     public static func normalPDF(x: Double, mean: Double = 0, stdDev: Double = 1) -> Double {
         guard stdDev > 0 else { return .nan }
         let z = (x - mean) / stdDev
-        return Foundation.exp(-0.5 * z * z) / (stdDev * sqrt(2.0 * .pi))
+        return Libm.exp(-0.5 * z * z) / (stdDev * sqrt(2.0 * .pi))
     }
 
     public static func normalCDF(x: Double, mean: Double = 0, stdDev: Double = 1) -> Double {
         guard stdDev > 0 else { return .nan }
         let z = (x - mean) / (stdDev * sqrt(2.0))
-        return 0.5 * (1.0 + Foundation.erf(z))
+        return 0.5 * (1.0 + Libm.erf(z))
     }
 
     /// Acklam's rational approximation for inverse standard normal CDF (accurate to ~1e-9).
@@ -201,7 +209,7 @@ public enum StatisticsEngine {
         let pLow = 0.02425, pHigh = 1.0 - pLow
         let z: Double
         if p < pLow {
-            let q = sqrt(-2.0 * Foundation.log(p))
+            let q = sqrt(-2.0 * Libm.log(p))
             z = (((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) /
                 ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1.0)
         } else if p <= pHigh {
@@ -210,7 +218,7 @@ public enum StatisticsEngine {
             z = (((((a[0]*r + a[1])*r + a[2])*r + a[3])*r + a[4])*r + a[5]) * q /
                 (((((b[0]*r + b[1])*r + b[2])*r + b[3])*r + b[4])*r + 1.0)
         } else {
-            let q = sqrt(-2.0 * Foundation.log(1.0 - p))
+            let q = sqrt(-2.0 * Libm.log(1.0 - p))
             z = -(((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) /
                  ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1.0)
         }
@@ -218,13 +226,13 @@ public enum StatisticsEngine {
     }
 
     private static func logGamma(_ x: Double) -> Double {
-        Foundation.lgamma(x)
+        Libm.lgamma(x)
     }
 
     public static func binomialPMF(k: Int, n: Int, p: Double) -> Double {
         guard n >= 0, k >= 0, k <= n, p >= 0, p <= 1 else { return 0 }
         let logCoeff = logGamma(Double(n + 1)) - logGamma(Double(k + 1)) - logGamma(Double(n - k + 1))
-        return Foundation.exp(logCoeff + Double(k) * Foundation.log(p) + Double(n - k) * Foundation.log(1.0 - p))
+        return Libm.exp(logCoeff + Double(k) * Libm.log(p) + Double(n - k) * Libm.log(1.0 - p))
     }
 
     public static func binomialCDF(k: Int, n: Int, p: Double) -> Double {
@@ -236,7 +244,7 @@ public enum StatisticsEngine {
 
     public static func poissonPMF(k: Int, lambda: Double) -> Double {
         guard k >= 0, lambda > 0 else { return 0 }
-        return Foundation.exp(Double(k) * Foundation.log(lambda) - lambda - logGamma(Double(k + 1)))
+        return Libm.exp(Double(k) * Libm.log(lambda) - lambda - logGamma(Double(k + 1)))
     }
 
     public static func poissonCDF(k: Int, lambda: Double) -> Double {
@@ -248,13 +256,13 @@ public enum StatisticsEngine {
     public static func studentTPDF(t: Double, df: Double) -> Double {
         guard df > 0 else { return .nan }
         let logNum = logGamma((df + 1.0) / 2.0)
-        let logDen = 0.5 * Foundation.log(df * .pi) + logGamma(df / 2.0)
-        return Foundation.exp(logNum - logDen) * Foundation.pow(1.0 + (t * t) / df, -(df + 1.0) / 2.0)
+        let logDen = 0.5 * Libm.log(df * .pi) + logGamma(df / 2.0)
+        return Libm.exp(logNum - logDen) * Libm.pow(1.0 + (t * t) / df, -(df + 1.0) / 2.0)
     }
 
     public static func chiSquarePDF(x: Double, df: Double) -> Double {
         guard x >= 0, df > 0 else { return 0 }
         let k2 = df / 2.0
-        return Foundation.exp((k2 - 1.0) * Foundation.log(x) - x / 2.0 - k2 * Foundation.log(2.0) - logGamma(k2))
+        return Libm.exp((k2 - 1.0) * Libm.log(x) - x / 2.0 - k2 * Libm.log(2.0) - logGamma(k2))
     }
 }

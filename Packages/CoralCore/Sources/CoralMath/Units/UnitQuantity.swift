@@ -1,4 +1,12 @@
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 /// SI 7-base dimensional exponents: [Length(m), Mass(kg), Time(s), Current(A), Temp(K), Amount(mol), Luminosity(cd)].
 public struct DimensionVector: Sendable, Hashable, Codable {

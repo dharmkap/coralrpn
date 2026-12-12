@@ -1,4 +1,12 @@
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 /// Exact reduced rational number `numerator / denominator` (denominator always > 0).
 public struct Rational: Sendable, Hashable, Comparable, Codable, CustomStringConvertible {

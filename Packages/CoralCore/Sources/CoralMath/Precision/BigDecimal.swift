@@ -1,4 +1,12 @@
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 /// High-precision decimal floating-point number: value = significand * 10^exponent.
 /// Trailing zeros in `significand` are stripped so equality is canonical.
@@ -101,7 +109,7 @@ public struct BigDecimal: Sendable, Hashable, Comparable, Codable, CustomStringC
     }
 
     public init?(_ string: String) {
-        let s = string.trimmingCharacters(in: .whitespacesAndNewlines)
+        let s = string.trimmed()
         guard !s.isEmpty else { return nil }
 
         let parts = s.split(whereSeparator: { $0 == "e" || $0 == "E" })
@@ -369,7 +377,7 @@ public struct BigDecimal: Sendable, Hashable, Comparable, Codable, CustomStringC
         let neg = isNegative
         let a = magnitude
         let p = precision + 6
-        var x = BigDecimal(Foundation.cbrt(a.doubleValue))
+        var x = BigDecimal(Libm.cbrt(a.doubleValue))
         if x.isZero { x = .one }
         let three = BigDecimal(3)
         let two = BigDecimal.two

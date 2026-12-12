@@ -1,6 +1,14 @@
 import CoralEngine
 import CoralMath
+// FoundationEssentials on Android: full Foundation links ICU's 34 MB of Unicode data, which Coral never uses.
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(Android)
+import Android
+#endif
 
 /// What the LCD needs: every value already formatted by the engine.
 public struct DisplayState: Codable, Equatable {
