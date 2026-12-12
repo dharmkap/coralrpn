@@ -998,23 +998,23 @@
   <div class="split">
     <div class="split-text">
       <p>
-        Tap the <strong>camera viewfinder</strong> icon at the top-left of the <code>AI</code> screen to open <strong>Math Scanner</strong>. Coral uses on-device <strong>Apple Vision OCR</strong> (accurate recognition level) to read printed or neat handwritten equations with zero internet connection.
+        Tap the <strong>camera viewfinder</strong> icon at the top-left of the <code>AI</code> screen to open <strong>Math Scanner</strong>. Coral reads printed or handwritten equations on your iPhone with zero internet connection. With <strong>Apple Intelligence</strong> (iOS 27 and later) the on-device model reads the whole image, including stacked fractions, <code>π</code> and roots. Without it, Apple Vision text recognition is used: it reads digits and operators well but often misses <code>π</code>, <code>√</code> and fraction bars.
       </p>
       <h3>Step-by-Step Scanning Workflow</h3>
       <ol>
         <li><strong>Capture or Pick an Image:</strong> Tap <span class="key key-coral">Camera</span> to photograph a textbook, whiteboard, or worksheet, or tap <span class="key">Choose Photo</span> to select an existing photo or screenshot from your library.</li>
-        <li><strong>Inspect &amp; Edit:</strong> The recognized math appears in the editable <strong>Recognized Expression</strong> field (e.g., <code>(3*pi/2) + 4/5</code>). Tap the text box anytime to tweak a symbol or add parentheses.</li>
+        <li><strong>Inspect &amp; Edit:</strong> The recognized math appears in the editable <strong>Recognized Expression</strong> field (e.g., <code>(3*pi/2) + 4/5</code>). Tap the text box anytime to tweak a symbol or add parentheses. <strong>Always check it before using the result:</strong> recognition can misread symbols, especially in handwriting, and can misjudge how far a <code>√</code> or fraction bar reaches (for example reading <code>√16 + 3²×4</code> as <code>√(16 + 3²×4)</code>).</li>
         <li><strong>Live Exact Preview:</strong> As soon as the expression is valid, Coral displays the live exact symbolic answer formatted with stacked fractions/radicals (e.g., <code>(15π + 8)/10</code>).</li>
         <li><strong>Send to Calculator:</strong> Tap <span class="key key-coral">Push Result to X</span> to place the evaluated result straight into your RPN stack, or tap <span class="key">Load in ALG</span> to switch to Algebraic mode with the full expression pre-loaded for further editing.</li>
       </ol>
     </div>
     <div class="split-img">
       <img class="phone-shot" src="../Website/assets/screen-scanner.png" alt="Camera and Photo Math Scanner" />
-      <div class="img-caption">Math Scanner showing captured equation, editable OCR text, live exact preview, and Push/Load actions.</div>
+      <div class="img-caption">Math Scanner showing captured equation, editable recognized expression, live exact preview, and Push/Load actions.</div>
     </div>
   </div>
 
-  <h2>Scanning Tips for Best OCR Accuracy</h2>
+  <h2>Scanning Tips for Best Accuracy</h2>
   <table class="ref">
     <thead>
       <tr><th style="width: 28%;">Tip</th><th>Why It Helps</th></tr>
@@ -1022,8 +1022,8 @@
     <tbody>
       <tr><td><strong>Even, bright lighting</strong></td><td>Avoids shadows across fractions, minus signs, and exponents.</td></tr>
       <tr><td><strong>Level horizontal framing</strong></td><td>Keeps inline expressions (<code>(3π/2) + 4/5</code>) aligned on a single text baseline.</td></tr>
-      <tr><td><strong>Quick manual touch-up</strong></td><td>If a handwritten <code>×</code> or <code>π</code> is read as <code>x</code> or <code>n</code>, edit it directly in the text field — the live preview updates instantly.</td></tr>
-      <tr><td><strong>100% Private Camera Use</strong></td><td>Images are processed exclusively in memory by Apple Vision on your iPhone and are never uploaded or saved.</td></tr>
+      <tr><td><strong>Quick manual touch-up</strong></td><td>If a handwritten <code>×</code> or <code>π</code> is misread, or a root covers too much, edit it directly in the text field — the live preview updates instantly.</td></tr>
+      <tr><td><strong>100% Private Camera Use</strong></td><td>Images are processed exclusively in memory on your iPhone, by the on-device Apple Intelligence model or Apple Vision, and are never uploaded or saved.</td></tr>
     </tbody>
   </table>
 
