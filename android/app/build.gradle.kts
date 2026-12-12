@@ -18,7 +18,11 @@ android {
         versionName = "0.1"
         // The Swift bridge is built for these two ABIs (android/build-bridge.sh).
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+
+    // The golden vectors the Swift engine wrote (android/bridge, coral-golden).
+    sourceSets.named("androidTest") { assets.directories += "../../shared/golden" }
 
     buildTypes {
         release {
@@ -34,4 +38,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
+
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
 }

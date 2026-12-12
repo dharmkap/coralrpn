@@ -76,7 +76,9 @@ public struct BridgeSession {
     }
 
     public var stateJSON: String {
-        let data = (try? JSONEncoder().encode(state)) ?? Data("{}".utf8)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys  // byte-for-byte comparable across platforms
+        let data = (try? encoder.encode(state)) ?? Data("{}".utf8)
         return String(decoding: data, as: UTF8.self)
     }
 }

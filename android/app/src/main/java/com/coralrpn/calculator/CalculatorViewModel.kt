@@ -57,7 +57,8 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun call(block: () -> String) {
         viewModelScope.launch {
-            _state.value = DisplayState.parse(withContext(engineThread) { block() })
+            val json = withContext(engineThread) { block() }
+            DisplayState.parse(json)?.let { _state.value = it } ?: Log.w(TAG, "Bridge refused an action: $json")
         }
     }
 

@@ -27,6 +27,10 @@ let package = Package(
                 .unsafeFlags(["-Xlinker", "-z", "-Xlinker", "max-page-size=16384"], .when(platforms: [.android]))
             ]
         ),
-        .testTarget(name: "CoralBridgeCoreTests", dependencies: ["CoralBridgeCore"])
+        // Golden vectors: fixed key sequences and the exact display the Swift engine gives.
+        // Android must reproduce every one (android/app/src/androidTest).
+        .target(name: "CoralGolden", dependencies: ["CoralBridgeCore"]),
+        .executableTarget(name: "coral-golden", dependencies: ["CoralGolden"]),
+        .testTarget(name: "CoralBridgeCoreTests", dependencies: ["CoralBridgeCore", "CoralGolden"])
     ]
 )

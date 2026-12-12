@@ -20,10 +20,10 @@ data class DisplayState(
     val isRpn get() = mode == "RPN"
 
     companion object {
-        fun parse(json: String): DisplayState {
+        /** Null when the bridge refused the action; the display then stays as it was. */
+        fun parse(json: String): DisplayState? {
             val o = JSONObject(json)
-            // A refused action leaves the display as it was.
-            if (o.has("bridgeError")) error("bridge: ${o.getString("bridgeError")}")
+            if (o.has("bridgeError")) return null
             val levels = o.getJSONArray("stack")
             return DisplayState(
                 mode = o.getString("mode"),
