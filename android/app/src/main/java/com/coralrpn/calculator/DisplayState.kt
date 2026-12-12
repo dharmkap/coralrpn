@@ -50,4 +50,8 @@ object Action {
     fun digit(d: String) = """{"digit":{"_0":${JSONObject.quote(d)}}}"""
     fun constant(name: String) = """{"constant":{"_0":${JSONObject.quote(name)}}}"""
     fun op(name: String) = """{"$name":{}}"""
+    fun store(name: String) = """{"storeVariable":{"_0":${JSONObject.quote(name)}}}"""
+    fun recall(name: String) = """{"recallVariable":{"_0":${JSONObject.quote(name)}}}"""
+    fun memoryAdd(name: String) = """{"memoryAdd":{"_0":${JSONObject.quote(name)}}}"""
+    fun memorySubtract(name: String) = """{"memorySubtract":{"_0":${JSONObject.quote(name)}}}"""
 }

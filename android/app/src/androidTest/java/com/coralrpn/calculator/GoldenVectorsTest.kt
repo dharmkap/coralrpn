@@ -35,9 +35,11 @@ class GoldenVectorsTest {
         for (isRpn in listOf(true, false)) {
             CoralBridge.reset()
             CoralBridge.setInputMode(if (isRpn) "RPN" else "ALG")
-            for (key in keypadRows(isRpn).flatten()) {
-                val reply = CoralBridge.perform(key.action)
-                assertTrue("key ${key.label} was refused: $reply", !reply.contains("bridgeError"))
+            for (key in keypadRows(isRpn).flatten().filter { it.style != KeyStyle.Shift }) {
+                for ((label, action) in listOfNotNull(key.label to key.action, key.shiftAction?.let { key.shiftLabel to it })) {
+                    val reply = CoralBridge.perform(action)
+                    assertTrue("key $label was refused: $reply", !reply.contains("bridgeError"))
+                }
             }
         }
     }
