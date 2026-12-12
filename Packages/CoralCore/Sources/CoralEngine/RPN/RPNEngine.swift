@@ -36,6 +36,14 @@ public struct RPNEngine: Sendable {
         self.levels = mode == .classic4 ? [.zero, .zero, .zero, .zero] : []
     }
 
+    /// Restores a saved stack (levels from X upward), e.g. after the app restarts.
+    public init(mode: RPNStackMode, levels: [CalcValue], lastX: CalcValue) {
+        self.mode = mode
+        self.levels = levels
+        self.lastX = lastX
+        normalizeForMode()
+    }
+
     // MARK: - Register Accessors
 
     public var x: CalcValue {

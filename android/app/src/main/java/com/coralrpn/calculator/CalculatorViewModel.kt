@@ -1,8 +1,12 @@
 package com.coralrpn.calculator
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import android.util.AtomicFile
+import android.util.Log
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.coralrpn.bridge.CoralBridge
+import java.io.File
 import java.util.concurrent.Executors
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,19 +14,46 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class CalculatorViewModel : ViewModel() {
+class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
     // The bridge must be called from one thread; this one also keeps slow math off the UI thread.
     private val engineThread = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+    private val stateFile = AtomicFile(File(app.filesDir, "engine-state.json"))
 
     private val _state = MutableStateFlow(DisplayState())
     val state: StateFlow<DisplayState> = _state
 
-    init { call { CoralBridge.state() } }
+    init { call { load(); CoralBridge.state() } }
 
     fun perform(actionJson: String) = call { CoralBridge.perform(actionJson) }
     fun undo() = call { CoralBridge.undo() }
     fun setInputMode(mode: String) = call { CoralBridge.setInputMode(mode) }
     fun setAngleMode(mode: String) = call { CoralBridge.setAngleMode(mode) }
+
+    /** Saves the stack, settings and user data; called when the app leaves the screen. */
+    fun save() {
+        viewModelScope.launch(engineThread) {
+            val json = CoralBridge.snapshot()
+            val out = stateFile.startWrite()
+            try {
+                out.write(json.toByteArray())
+                stateFile.finishWrite(out)
+            } catch (e: Exception) {
+                stateFile.failWrite(out)
+                Log.e(TAG, "Couldn't save the calculator state", e)
+            }
+        }
+    }
+
+    private fun load() {
+        if (!stateFile.baseFile.exists()) return
+        val json = try { String(stateFile.readFully()) } catch (e: Exception) { "" }
+        if (!CoralBridge.restore(json)) {
+            // Keep the unreadable file for recovery instead of overwriting it on the next save.
+            val aside = File(stateFile.baseFile.parentFile, "engine-state.unreadable-${System.currentTimeMillis()}.json")
+            stateFile.baseFile.renameTo(aside)
+            Log.w(TAG, "Saved state couldn't be read; kept it as ${aside.name}")
+        }
+    }
 
     private fun call(block: () -> String) {
         viewModelScope.launch {
@@ -31,4 +62,6 @@ class CalculatorViewModel : ViewModel() {
     }
 
     override fun onCleared() = engineThread.close()
+
+    private companion object { const val TAG = "Coral" }
 }

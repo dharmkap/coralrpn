@@ -39,6 +39,12 @@ public struct AlgebraicEngine: Sendable {
 
     public init() {}
 
+    /// Restores ANS and the last evaluated expression, e.g. after the app restarts.
+    public init(ans: CalcValue, lastExpression: String) {
+        self.ans = ans
+        self.lastExpression = lastExpression
+    }
+
     public var isEmpty: Bool { tokens.isEmpty }
 
     /// Plain text rendering of the expression buffer.

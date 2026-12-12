@@ -1,4 +1,5 @@
-import CoralBridgeCore
+@testable import CoralBridgeCore
+import Foundation
 import Testing
 
 private func digit(_ d: String) -> String { #"{"digit":{"_0":"\#(d)"}}"# }
@@ -57,4 +58,45 @@ func algebraic() {
     #expect(s.state.expression.isEmpty)
     #expect(s.state.ans == "1")
     #expect(!s.state.lastExpression.isEmpty)
+}
+
+@Test("A snapshot restores the stack, settings, ANS, variables and history exactly")
+func snapshotRoundTrip() {
+    var s = BridgeSession()
+    for a in [digit("1"), op("enter"), digit("3"), op("divide"), digit("2"), op("sqrt"),
+              #"{"storeVariable":{"_0":"A"}}"#] { _ = s.performJSON(a) }
+    _ = s.setAngleMode("RAD")
+    _ = s.setInputMode("ALG")
+    for a in [digit("2"), op("add"), digit("2"), op("evaluate")] { _ = s.performJSON(a) }
+    let json = s.snapshotJSON
+
+    var restored = BridgeSession()
+    let ok = restored.restore(snapshotJSON: json)
+    #expect(ok)
+    #expect(restored.state == s.state.withoutUndo)
+    #expect(restored.snapshotJSON == json)
+    #expect(restored.engine.variables["A"] != nil)
+    #expect(!restored.engine.recentHistory.isEmpty)
+}
+
+@Test("Unreadable or newer snapshots are refused and change nothing")
+func snapshotRefused() {
+    var s = BridgeSession()
+    _ = s.performJSON(digit("7"))
+    let before = s.state
+    let garbage = s.restore(snapshotJSON: "not json")
+    var newer = s.snapshotJSON
+    newer = newer.replacingOccurrences(of: #""version":1"#, with: #""version":99"#)
+    let future = s.restore(snapshotJSON: newer)
+    #expect(!garbage && !future)
+    #expect(s.state == before)
+}
+
+extension DisplayState {
+    /// Undo history isn't saved, so a restored session can't undo yet.
+    var withoutUndo: DisplayState {
+        DisplayState(mode: mode, angle: angle, stack: stack, entry: entry, expression: expression,
+                     beforeCursor: beforeCursor, afterCursor: afterCursor, lastExpression: lastExpression,
+                     ans: ans, preview: preview, error: error, canUndo: false)
+    }
 }

@@ -26,6 +26,8 @@ public struct BridgeSession {
 
     public init() {}
 
+    init(engine: CalculatorEngine) { self.engine = engine }
+
     public var state: DisplayState {
         DisplayState(
             mode: engine.inputMode.rawValue,
