@@ -44,14 +44,18 @@ func performJSON(_ json: String) -> String {
 
 // MARK: - JNI exports for com.coralrpn.bridge.CoralBridge
 
+// UTF-16 (GetStringChars/NewString), not "modified UTF-8", so characters outside
+// the Basic Multilingual Plane, such as emoji in a variable name, survive both ways.
 private func jstringToSwift(_ env: UnsafeMutablePointer<JNIEnv?>, _ s: jstring?) -> String {
-    guard let s, let chars = env.pointee!.pointee.GetStringUTFChars(env, s, nil) else { return "" }
-    defer { env.pointee!.pointee.ReleaseStringUTFChars(env, s, chars) }
-    return String(cString: chars)
+    let jni = env.pointee!.pointee
+    guard let s, let chars = jni.GetStringChars(env, s, nil) else { return "" }
+    defer { jni.ReleaseStringChars(env, s, chars) }
+    return String(decoding: UnsafeBufferPointer(start: chars, count: Int(jni.GetStringLength(env, s))), as: UTF16.self)
 }
 
 private func swiftToJstring(_ env: UnsafeMutablePointer<JNIEnv?>, _ s: String) -> jstring? {
-    env.pointee!.pointee.NewStringUTF(env, s)
+    let units = Array(s.utf16)
+    return units.withUnsafeBufferPointer { env.pointee!.pointee.NewString(env, $0.baseAddress, jsize($0.count)) }
 }
 
 @_cdecl("Java_com_coralrpn_bridge_CoralBridge_reset")
@@ -68,3 +72,4 @@ public func jniPerform(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?, _ a
 public func jniState(_ env: UnsafeMutablePointer<JNIEnv?>, _ cls: jclass?) -> jstring? {
     swiftToJstring(env, displayStateJSON())
 }
+
