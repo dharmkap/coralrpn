@@ -33,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -204,7 +205,7 @@ private fun LcdLine(label: String, value: String, big: Boolean) {
 }
 
 /** Four 42 dp and four 50 dp rows plus the divider and gaps, the divider and gaps: the keypad's height on a roomy phone. */
-private val KeypadFullHeight = (4 * 42 + 4 * 50 + 8 * 5 + 5).dp
+private val KeypadFullHeight = (PaletteStripHeight + 34 + 4 * 42 + 4 * 50 + 10 * 5 + 5).dp
 
 internal enum class KeyStyle { Digit, Function, Operator, Primary, Shift, Clear }
 
@@ -234,6 +235,8 @@ private fun Keypad(state: DisplayState, vm: CalculatorViewModel, modifier: Modif
     val prefs by vm.prefs.values.collectAsStateWithLifecycle()
     val view = LocalView.current
     val layout = keypadLayout(state.isRpn)
+    // CPLX and BASE swap the soft row, as on iOS; the other palettes open their workspace.
+    var palette by rememberSaveable { mutableStateOf("SCI") }
     val press = { key: Key ->
         if (prefs.haptics) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         if (prefs.keyClick) view.playSoundEffect(SoundEffectConstants.CLICK)
@@ -249,9 +252,75 @@ private fun Keypad(state: DisplayState, vm: CalculatorViewModel, modifier: Modif
     // Row heights keep the iOS proportions (number rows taller) at any keypad height.
     val gap = if (compact) 3.dp else 5.dp
     Column(modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
+        PaletteStrip(palette) { p ->
+            when (p) {
+                "SCI" -> palette = "SCI"
+                "CPLX", "BASE" -> palette = if (palette == p) "SCI" else p
+                else -> PaletteScreens[p]?.let(onOpen)
+            }
+            shifted = false
+        }
+        val soft = softRow(palette, state.base, state.wordSize, state.signed)
+        when {
+            soft == null -> BlankSoftRow(Modifier.weight(34f))
+            palette == "BASE" -> Row(Modifier.weight(34f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                soft.forEach { key -> Box(Modifier.width(58.dp)) { Row { KeyButton(key, false, compact) { press(key.copy(shiftLabel = null)) } } } }
+            }
+            else -> KeyRow(soft, false, compact, Modifier.weight(34f)) { press(it) }
+        }
         layout.scientific.forEach { row -> KeyRow(row, shifted, compact, Modifier.weight(42f), press) }
         HorizontalDivider(Modifier.padding(vertical = if (compact) 0.dp else 2.dp))
         layout.numeric.forEach { row -> KeyRow(row, shifted, compact, Modifier.weight(50f), press) }
+    }
+}
+
+/** Palette strip above the keys, in the iOS order. */
+internal val Palettes = listOf("SCI", "CPLX", "MAT", "UNIT", "BASE", "STAT", "GRAPH", "FIN", "PROG", "AI")
+/** Palettes that open a workspace; GRAPH, FIN, PROG and AI are added as their screens arrive. */
+private val PaletteScreens = mapOf("MAT" to "matrix", "UNIT" to "units", "STAT" to "stats")
+private const val PaletteStripHeight = 30
+
+@Composable
+private fun PaletteStrip(selected: String, onSelect: (String) -> Unit) {
+    Row(Modifier.height(PaletteStripHeight.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        Palettes.forEach { p ->
+            val opens = p in PaletteScreens || p == "SCI" || p == "CPLX" || p == "BASE"
+            TextButton(
+                onClick = { onSelect(p) }, enabled = opens, contentPadding = PaddingValues(horizontal = 10.dp),
+                colors = if (p == selected) ButtonDefaults.textButtonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else ButtonDefaults.textButtonColors(),
+            ) { Text(p, fontFamily = FontFamily.Monospace, fontSize = 12.sp) }
+        }
+    }
+}
+
+/** The 6-key soft row: complex functions, base-N tools, hex digits A–F, or blank (null). */
+internal fun softRow(palette: String, base: Int, wordSize: Int, signed: Boolean): List<Key>? {
+    val hexDigits = "ABCDEF".map { Key(it.toString(), Action.digit(it.toString()), KeyStyle.Digit) }
+    return when {
+        palette == "CPLX" -> listOf(
+            Key("i", Action.constant("i")), fn("conj", "conjugate"), fn("Re", "realPart"), fn("Im", "imagPart"),
+            fn("arg", "argument"), fn("R↔P", "togglePolarRect"),
+        )
+        palette == "BASE" -> (if (base == 16) hexDigits else emptyList()) +
+            listOf(2 to "BIN", 8 to "OCT", 10 to "DEC", 16 to "HEX").map { (b, label) ->
+                Key(label, Action.convertBase(b), if (b == base) KeyStyle.Primary else KeyStyle.Function)
+            } + listOf(
+                Key("${wordSize}b", Action.op("cycleWordSize")), Key(if (signed) "SGN" else "UNS", Action.op("toggleSignedBaseN")),
+                fn("AND", "bitwiseAnd"), fn("OR", "bitwiseOr"), fn("XOR", "bitwiseXor"), fn("NOT", "bitwiseNot"),
+                fn("<<", "shiftLeft"), fn(">>", "shiftRight"),
+            )
+        base == 16 -> hexDigits
+        else -> null
+    }
+}
+
+@Composable
+private fun BlankSoftRow(modifier: Modifier) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        repeat(6) {
+            Surface(Modifier.weight(1f).fillMaxHeight(), shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)) {}
+        }
     }
 }
 
@@ -343,8 +412,7 @@ internal fun keypadLayout(isRpn: Boolean): KeypadLayout {
         ),
         listOf(
             digit("1", "M+", Action.memoryAdd("M")), digit("2", "M−", Action.memorySubtract("M")), digit("3", "R↔P", Action.op("togglePolarRect")),
-            // HEX waits for the base-N row (A–F, DEC) so there is a way back.
-            Key("−", Action.op("subtract"), KeyStyle.Operator, "HEX", null),
+            Key("−", Action.op("subtract"), KeyStyle.Operator, "HEX", Action.convertBase(16)),
             fn("EE", "exponent", "%", "percent"),
         ),
         listOf(

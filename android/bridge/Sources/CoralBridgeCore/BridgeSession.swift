@@ -18,6 +18,9 @@ public struct DisplayState: Codable, Equatable {
     public let error: String?
     public let canUndo: Bool
     public let settings: EngineSettings
+    public let base: Int            // 2, 8, 10 or 16 (NumberBase)
+    public let wordSize: Int        // 8, 16, 32 or 64 bits
+    public let signed: Bool         // base-N integers signed or unsigned
 }
 
 /// The engine plus undo, driven by JSON. Same rules as the iOS view model's perform().
@@ -43,7 +46,10 @@ public struct BridgeSession {
             preview: engine.algebraicLivePreviewText,
             error: engine.lastErrorMessage,
             canUndo: undoHistory.canUndo,
-            settings: EngineSettings(engine)
+            settings: EngineSettings(engine),
+            base: engine.numberBase.rawValue,
+            wordSize: engine.wordSize.rawValue,
+            signed: engine.isSignedBaseN
         )
     }
 
@@ -106,13 +112,17 @@ public struct BridgeSession {
     // MARK: JSON in, JSON out (what JNI passes across)
 
     /// Keys that aren't CalcActions, keyed by the JSON the keypad sends.
-    static let extraActions: [String: @Sendable (inout CalculatorEngine) -> Void] = [
-        #"{"toggleExactDecimal":{}}"#: { $0.toggleExactDecimal() },  // S↔D, as on iOS (not undoable there either)
+    /// Undoable where iOS takes an undo snapshot first.
+    static let extraActions: [String: (undoable: Bool, run: @Sendable (inout CalculatorEngine) -> Void)] = [
+        #"{"toggleExactDecimal":{}}"#: (false, { $0.toggleExactDecimal() }),  // S↔D
+        #"{"cycleWordSize":{}}"#: (true, { $0.cycleWordSize() }),             // BASE row: 8/16/32/64-bit
+        #"{"toggleSignedBaseN":{}}"#: (true, { $0.toggleSignedBaseN() }),     // BASE row: SGN/UNS
     ]
 
     public mutating func performJSON(_ json: String) -> String {
         if let extra = Self.extraActions[json] {
-            extra(&engine)
+            if extra.undoable { undoHistory.record(engine) }
+            extra.run(&engine)
             return stateJSON
         }
         if performCommand(json) { return stateJSON }

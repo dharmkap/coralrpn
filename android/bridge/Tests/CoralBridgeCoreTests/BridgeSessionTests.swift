@@ -97,7 +97,8 @@ extension DisplayState {
     var withoutUndo: DisplayState {
         DisplayState(mode: mode, angle: angle, stack: stack, entry: entry, expression: expression,
                      beforeCursor: beforeCursor, afterCursor: afterCursor, lastExpression: lastExpression,
-                     ans: ans, preview: preview, error: error, canUndo: false, settings: settings)
+                     ans: ans, preview: preview, error: error, canUndo: false, settings: settings,
+                     base: base, wordSize: wordSize, signed: signed)
     }
 }
 
@@ -192,4 +193,21 @@ func matrix() {
     #expect(s.queryJSON(#"{"matrix":{"op":"inv","a":[["1","2"],["2","4"]],"b":[]}}"#) == #"{"result":null}"#)
     _ = s.performJSON(#"{"pushMatrix":{"op":"det",\#(ab)}}"#)
     #expect(s.state.stack.last?.value == "-2")
+}
+
+@Test("BASE: convert, word size and sign show in the state; word size is undoable")
+func baseN() {
+    var s = BridgeSession()
+    _ = s.performJSON(digit("2")); _ = s.performJSON(digit("5")); _ = s.performJSON(digit("5"))
+    _ = s.performJSON(#"{"convertBase":{"_0":16}}"#)
+    #expect(s.state.base == 16)
+    #expect(s.state.stack.last?.value.contains("FF") == true)
+    let before = s.state.wordSize
+    _ = s.performJSON(op("cycleWordSize"))
+    #expect(s.state.wordSize != before)
+    s.undo()
+    #expect(s.state.wordSize == before)
+    let signed = s.state.signed
+    _ = s.performJSON(op("toggleSignedBaseN"))
+    #expect(s.state.signed != signed)
 }

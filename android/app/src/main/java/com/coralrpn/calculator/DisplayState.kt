@@ -18,6 +18,10 @@ data class DisplayState(
     val error: String? = null,
     val canUndo: Boolean = false,
     val settings: EngineSettings = EngineSettings(),
+    /** Base-N mode: 2, 8, 10 or 16, the word size in bits, and signed or unsigned. */
+    val base: Int = 10,
+    val wordSize: Int = 64,
+    val signed: Boolean = true,
 ) {
     val isRpn get() = mode == "RPN"
 
@@ -43,6 +47,9 @@ data class DisplayState(
                 error = o.optString("error").takeIf { o.has("error") },
                 canUndo = o.getBoolean("canUndo"),
                 settings = EngineSettings.parse(o.getJSONObject("settings")),
+                base = o.getInt("base"),
+                wordSize = o.getInt("wordSize"),
+                signed = o.getBoolean("signed"),
             )
         }
     }
@@ -94,6 +101,8 @@ object Action {
     fun store(name: String) = """{"storeVariable":{"_0":${JSONObject.quote(name)}}}"""
     fun recall(name: String) = """{"recallVariable":{"_0":${JSONObject.quote(name)}}}"""
     fun applyUnit(symbol: String) = """{"applyUnit":{"_0":${JSONObject.quote(symbol)}}}"""
+    /** NumberBase raw value: 2, 8, 10 or 16. */
+    fun convertBase(base: Int) = """{"convertBase":{"_0":$base}}"""
     fun memoryClear(name: String) = """{"memoryClear":{"_0":${JSONObject.quote(name)}}}"""
     fun memoryAdd(name: String) = """{"memoryAdd":{"_0":${JSONObject.quote(name)}}}"""
     fun memorySubtract(name: String) = """{"memorySubtract":{"_0":${JSONObject.quote(name)}}}"""
