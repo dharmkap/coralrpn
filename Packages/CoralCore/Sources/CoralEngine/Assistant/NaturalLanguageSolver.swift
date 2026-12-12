@@ -145,6 +145,11 @@ public enum NaturalLanguageSolver {
 
     // MARK: - Question solver
 
+    /// What the AI screen says when a question isn't understood (both apps).
+    public static let notUnderstood = "Try phrasing as an expression (e.g. \"3*pi/2 + 4/5\"), a unit conversion (\"convert 100 km to mi\"), a loan (\"monthly payment on 400000 at 6.5% for 30 years\"), or a function (\"gcd of 48 and 18\", \"factorial of 7\")."
+    /// What it says for an empty question.
+    public static let emptyQuestion = "Enter a math question, unit conversion, loan calculation, or RPN question."
+
     public static func solve(_ query: String, engine: CalculatorEngine) -> SolverAnswer? {
         let lower = query.lowercased()
 

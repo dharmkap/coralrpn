@@ -46,6 +46,22 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
         call { CoralBridge.clearHistory() }
     }
 
+    /** Coral AI answers this session, newest first (as iOS keeps them in its view model). */
+    private val _aiAnswers = MutableStateFlow<List<AiAnswer>>(emptyList())
+    val aiAnswers: StateFlow<List<AiAnswer>> = _aiAnswers
+
+    fun ask(prompt: String) {
+        val p = prompt.trim()
+        if (p.isEmpty()) return
+        prefs.recordPrompt(p)
+        viewModelScope.launch {
+            val r = query(JSONObject().put("solve", JSONObject().put("prompt", p)).toString())
+            _aiAnswers.value = listOf(AiAnswer.parse(r)) + _aiAnswers.value
+        }
+    }
+
+    fun clearAnswers() { _aiAnswers.value = emptyList() }
+
     /** Android-only preferences: haptics, key click and theme. */
     val prefs = AppPrefs(app)
 

@@ -90,6 +90,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
         "finance" -> { FinanceScreen(vm) { screen = "calculator" }; return }
         "graph" -> { GraphScreen(vm) { screen = "calculator" }; return }
         "programs" -> { ProgramsScreen(vm) { screen = "calculator" }; return }
+        "ai" -> { AiScreen(vm) { screen = "calculator" }; return }
     }
     // Hardware keyboard (Chromebooks, Bluetooth keyboards) while the calculator is showing.
     val focus = remember { FocusRequester() }
@@ -320,8 +321,8 @@ private fun Keypad(state: DisplayState, vm: CalculatorViewModel, modifier: Modif
 
 /** Palette strip above the keys, in the iOS order. */
 internal val Palettes = listOf("SCI", "CPLX", "MAT", "UNIT", "BASE", "STAT", "GRAPH", "FIN", "PROG", "AI")
-/** Palettes that open a workspace; AI is added when its screen arrives. */
-private val PaletteScreens = mapOf("MAT" to "matrix", "UNIT" to "units", "STAT" to "stats", "FIN" to "finance", "GRAPH" to "graph", "PROG" to "programs")
+/** Palettes that open a workspace. */
+private val PaletteScreens = mapOf("MAT" to "matrix", "UNIT" to "units", "STAT" to "stats", "FIN" to "finance", "GRAPH" to "graph", "PROG" to "programs", "AI" to "ai")
 private const val PaletteStripHeight = 30
 
 @Composable

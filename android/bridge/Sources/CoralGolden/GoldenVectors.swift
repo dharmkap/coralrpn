@@ -66,6 +66,17 @@ public enum GoldenVectors {
     static let unaryInputs = ["2", "0.5", "-3", "0", "45", "1E3"]
     static let binaryInputs = [("7", "3"), ("2", "0.5"), ("-4", "6"), ("5", "0"), ("12", "18"), ("3", "81")]
 
+    /// Phrasings from CoralCore's NaturalLanguageSolverTests, plus degree-mode trig.
+    static let aiPrompts = [
+        "What is the sqrt of -1?", "What is the square root of 144?", "3*pi/2 + 4/5", "15% of 240",
+        "GCD of 48 and 18", "LCM of 12 and 18", "factorial of 7", "fibonacci of 10", "Convert 100 km to mi",
+        "log base 3 of 81", "What is the log base 3 of 81?", "log of 81 to base 3", "log3 81", "log₃ 81", "log_3(81)",
+        "log base 8 of 2", "log base 1.5 of 2.25", "log of 100", "Hypotenuse of 5 and 12", "sin(30)",
+        "What are the interest payments on a 30 year loan of $550000 at 7%", "total paid on a 400000 loan at 6% for 30 years",
+        "payment on 400000 at 6% interest for 30 years", "30-year mortgage of 400000 at 6.5%", "loan of 1.5m at 6% for 30 years",
+        "Monthly payment on 400000 at 6.5% for 30 years", "tell me a joke",
+    ]
+
     private static func cases() -> [Case] {
         var out: [Case] = []
         // Every unary key in RPN, trig keys in each angle mode.
@@ -115,6 +126,11 @@ public enum GoldenVectors {
         ]
         for (name, actions) in algebraic {
             out.append(Case(name: "alg \(name)", mode: "ALG", angle: "DEG", actions: actions))
+        }
+        // Coral AI phrasings: the verified answer pushed onto the stack.
+        for prompt in aiPrompts {
+            let json = String(decoding: try! JSONEncoder().encode(["pushAnswer": ["prompt": prompt]]), as: UTF8.self)
+            out.append(Case(name: "ai \(prompt)", mode: "RPN", angle: "DEG", actions: [json]))
         }
         return out
     }

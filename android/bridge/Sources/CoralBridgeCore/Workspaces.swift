@@ -33,6 +33,8 @@ public enum BridgeQuery: Decodable {
     case formulaTemplate(description: String)
     /** PROG: formulas and programs as a CoralBackup file, the format iOS shares. */
     case backupExport
+    /** AI: answer a plain-English question with the shared NaturalLanguageSolver. */
+    case solve(prompt: String)
 }
 
 public enum BridgeCommand: Decodable {
@@ -53,6 +55,8 @@ public enum BridgeCommand: Decodable {
     case cancelRecording
     case addTemplate(description: String)
     case importBackup(json: String)
+    /** AI: push a question's verified answer (solved again, so the value never crosses JNI as text). */
+    case pushAnswer(prompt: String)
 }
 
 extension BridgeSession {
@@ -94,6 +98,7 @@ extension BridgeSession {
         case .backupExport:
             let data = (try? CoralBackup(formulas: engine.userFormulas, programs: engine.keystrokePrograms).encoded()) ?? Data()
             return Self.encode(["json": String(decoding: data, as: UTF8.self)])
+        case .solve(let prompt): return Self.encode(AnswerReply(prompt, engine: engine))
         }
     }
 
@@ -128,6 +133,9 @@ extension BridgeSession {
             message = "REC CANCELLED"
         case .addTemplate(let description): addTemplate(description)
         case .importBackup(let json): importBackup(json)
+        case .pushAnswer(let prompt):
+            let q = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let v = NaturalLanguageSolver.solve(q, engine: engine)?.verifiedValue { perform(.pushValue(v)) }
         }
         return true
     }
@@ -241,3 +249,28 @@ struct StatsReply: Encodable {
 }
 
 struct GraphSolveReply: Encodable { var output: String; var value: Double? }
+
+/// The AI screen's card for one question, as iOS's CoralAIService builds it (without Apple Intelligence).
+struct AnswerReply: Encodable {
+    var prompt: String
+    var expression: String?
+    var result: String?
+    var rpnSteps: [String]
+    var explanation: String
+    var canPush: Bool
+
+    init(_ prompt: String, engine: CalculatorEngine) {
+        let q = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.prompt = q
+        guard !q.isEmpty else { rpnSteps = []; explanation = NaturalLanguageSolver.emptyQuestion; canPush = false; return }
+        guard let a = NaturalLanguageSolver.solve(q, engine: engine) else {
+            rpnSteps = []; explanation = NaturalLanguageSolver.notUnderstood; canPush = false; return
+        }
+        self.prompt = a.prompt
+        expression = a.expression
+        result = a.formattedResult
+        rpnSteps = a.rpnSteps
+        explanation = a.explanation
+        canPush = a.verifiedValue != nil
+    }
+}

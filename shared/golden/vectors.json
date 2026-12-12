@@ -5816,5 +5816,248 @@
     "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"1÷0\",\"canUndo\":true,\"error\":\"Division by zero\",\"expression\":\"1÷0\",\"lastExpression\":\"\",\"mode\":\"ALG\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"0\"}],\"wordSize\":64}",
     "mode" : "ALG",
     "name" : "alg divide by zero"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"What is the sqrt of -1?\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"i\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai What is the sqrt of -1?"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"What is the square root of 144?\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"12\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai What is the square root of 144?"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"3*pi\\/2 + 4\\/5\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"(15π + 8)\\/10\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai 3*pi/2 + 4/5"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"15% of 240\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"36\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai 15% of 240"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"GCD of 48 and 18\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"6\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai GCD of 48 and 18"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"LCM of 12 and 18\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"36\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai LCM of 12 and 18"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"factorial of 7\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"5,040\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai factorial of 7"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"fibonacci of 10\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"55\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai fibonacci of 10"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"Convert 100 km to mi\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"62.1371192237 mi\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai Convert 100 km to mi"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"log base 3 of 81\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"4\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai log base 3 of 81"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"What is the log base 3 of 81?\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"4\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai What is the log base 3 of 81?"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"log of 81 to base 3\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"4\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai log of 81 to base 3"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"log3 81\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"4\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai log3 81"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"log₃ 81\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"4\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai log₃ 81"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"log_3(81)\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"4\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai log_3(81)"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"log base 8 of 2\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1\\/3\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai log base 8 of 2"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"log base 1.5 of 2.25\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"2\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai log base 1.5 of 2.25"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"log of 100\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"2\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai log of 100"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"Hypotenuse of 5 and 12\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"13\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai Hypotenuse of 5 and 12"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"sin(30)\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai sin(30)"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"What are the interest payments on a 30 year loan of $550000 at 7%\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"767,298.940455\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai What are the interest payments on a 30 year loan of $550000 at 7%"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"total paid on a 400000 loan at 6% for 30 years\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"863,352.75622\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai total paid on a 400000 loan at 6% for 30 years"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"payment on 400000 at 6% interest for 30 years\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"2,398.20210061\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai payment on 400000 at 6% interest for 30 years"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"30-year mortgage of 400000 at 6.5%\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"2,528.27209397\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai 30-year mortgage of 400000 at 6.5%"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"loan of 1.5m at 6% for 30 years\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"8,993.25787729\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai loan of 1.5m at 6% for 30 years"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"Monthly payment on 400000 at 6.5% for 30 years\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"2,528.27209397\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai Monthly payment on 400000 at 6.5% for 30 years"
+  },
+  {
+    "actions" : [
+      "{\"pushAnswer\":{\"prompt\":\"tell me a joke\"}}"
+    ],
+    "angle" : "DEG",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"0\"}],\"wordSize\":64}",
+    "mode" : "RPN",
+    "name" : "ai tell me a joke"
   }
 ]

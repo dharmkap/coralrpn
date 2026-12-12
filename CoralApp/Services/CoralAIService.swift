@@ -43,7 +43,7 @@ final class CoralAIService {
                 verifiedValue: nil,
                 formattedResult: nil,
                 rpnSteps: [],
-                explanation: "Enter a math question, unit conversion, loan calculation, or RPN question.",
+                explanation: NaturalLanguageSolver.emptyQuestion,
                 usedAppleIntelligence: false
             )
         }
@@ -66,7 +66,7 @@ final class CoralAIService {
             verifiedValue: nil,
             formattedResult: nil,
             rpnSteps: [],
-            explanation: "Try phrasing as an expression (e.g. \"3*pi/2 + 4/5\"), a unit conversion (\"convert 100 km to mi\"), a loan (\"monthly payment on 400000 at 6.5% for 30 years\"), or a function (\"gcd of 48 and 18\", \"factorial of 7\").",
+            explanation: NaturalLanguageSolver.notUnderstood,
             usedAppleIntelligence: false
         )
     }

@@ -111,6 +111,16 @@ enum class WorkspaceHelp(
             "Share & Import" to "Tap ⋮ to export all formulas and programs as a file, or import one, including a file shared from Coral on iPhone or iPad. Items already in Coral are skipped.",
         ),
     ),
+    Ai(
+        "Coral AI Help",
+        "Ask math, unit conversion, or loan questions in plain English, 100% on-device. Coral verifies every numeric answer with its exact math engine and shows the RPN keystrokes.",
+        tips = listOf(
+            "Natural-Language Math" to "Ask expressions (\"3*pi/2 + 4/5\"), unit conversions (\"convert 100 km to mi\"), loans (\"monthly payment on 400000 at 6.5% for 30 years\"), or functions (\"GCD of 48 and 18\", \"log base 3 of 81\", \"log of 50 to base 2\").",
+            "Verified Exact Results & RPN Steps" to "Every numeric result is computed by CoralCore's deterministic math engine, never LLM guesswork, alongside the exact RPN keystrokes and a Push to X button.",
+            "Recent Questions" to "Your last 10 questions appear under Recent. Tap one to ask it again, touch and hold to edit it, or tap ⓧ to remove it.",
+            "Private & On-Device" to "Answers come from Coral's offline solver: no cloud uploads, no API keys.",
+        ),
+    ),
 }
 
 /** The ? button in a workspace's title bar, and the help sheet it opens. */

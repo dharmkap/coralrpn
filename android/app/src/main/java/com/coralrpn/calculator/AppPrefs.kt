@@ -3,6 +3,7 @@ package com.coralrpn.calculator
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.json.JSONArray
 
 /** Preferences that only the Android app has; engine settings live in the engine snapshot. */
 class AppPrefs(context: Context) {
@@ -19,6 +20,26 @@ class AppPrefs(context: Context) {
         )
     )
     val values: StateFlow<Values> = _values
+
+    /** Coral AI questions, newest first, at most 10 (as iOS's recentAIPrompts). */
+    private val _recentPrompts = MutableStateFlow(
+        runCatching { JSONArray(store.getString("recentPrompts", "[]")).let { a -> List(a.length()) { a.getString(it) } } }.getOrDefault(emptyList())
+    )
+    val recentPrompts: StateFlow<List<String>> = _recentPrompts
+
+    fun recordPrompt(prompt: String) {
+        val p = prompt.trim()
+        if (p.isEmpty()) return
+        setRecent((listOf(p) + _recentPrompts.value.filterNot { it.equals(p, ignoreCase = true) }).take(10))
+    }
+
+    fun removePrompt(prompt: String) = setRecent(_recentPrompts.value - prompt)
+    fun clearPrompts() = setRecent(emptyList())
+
+    private fun setRecent(list: List<String>) {
+        _recentPrompts.value = list
+        store.edit().putString("recentPrompts", JSONArray(list).toString()).apply()
+    }
 
     fun update(new: Values) {
         _values.value = new

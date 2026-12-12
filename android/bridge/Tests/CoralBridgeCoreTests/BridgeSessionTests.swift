@@ -289,3 +289,17 @@ func programs() throws {
     _ = fresh.performJSON(#"{"importBackup":{"json":"nope"}}"#)
     #expect(fresh.state.message == "That file isn't a Coral formulas & programs backup.")
 }
+
+@Test("AI: answer card, not understood, push")
+func aiSolver() {
+    var s = BridgeSession()
+    let gcd = s.queryJSON(#"{"solve":{"prompt":"GCD of 48 and 18"}}"#)
+    #expect(gcd.contains(#""result":"6""#) && gcd.contains(#""canPush":true"#))
+    let log = s.queryJSON(#"{"solve":{"prompt":"log base 3 of 81"}}"#)
+    #expect(log.contains(#""rpnSteps":["3","ENTER","81","2nd → 9 (logᵧx)"]"#))
+    let joke = s.queryJSON(#"{"solve":{"prompt":"tell me a joke"}}"#)
+    #expect(joke.contains("Try phrasing as") && joke.contains(#""canPush":false"#))
+    #expect(s.queryJSON(#"{"solve":{"prompt":"  "}}"#).contains("Enter a math question"))
+    _ = s.performJSON(#"{"pushAnswer":{"prompt":"15% of 240"}}"#)
+    #expect(s.state.stack.last?.value == "36")
+}
