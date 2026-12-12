@@ -1,0 +1,34 @@
+Coral is a precision scientific and engineering calculator for engineers, scientists, students and classic RPN fans. It pairs RPN and Algebraic entry with exact symbolic arithmetic, on a tactile keypad with a crisp ivory LCD.
+
+DUAL INPUT MODES: RPN AND ALGEBRAIC
+• Classic RPN: 4-level stack (X, Y, Z, T) or an unlimited stack, a wide ENTER key, LASTx, x↔y, roll down, roll up and DROP.
+• Algebraic mode: full expression editing with a cursor, parentheses and a live result preview.
+• Undo at any time, and full hardware keyboard support.
+
+EXACT SYMBOLIC MATH
+• Keep exact fractions, multiples of π, radicals and combinations such as (15π + 8)/10.
+• Tap EXACT / FLT on the display to switch between exact form and high-precision decimals.
+
+SCIENTIFIC, NUMBER THEORY AND ENGINEERING
+• Trig and inverse trig (DEG, RAD, GRAD), hyperbolic functions, ln and eˣ, log and 10ˣ, log to any base, powers and roots, 1/x and arbitrary-precision x!.
+• GCD, LCM, HYP, percent change, exact Fibonacci, next prime, FLR, CEIL, FP, IP, RND, RAN, nCr, nPr and mod.
+• NORM, FIX, SCI and ENG formats, with optional SI prefixes (k, M, µ, n…).
+
+BUILT-IN WORKSPACES
+• CPLX and BASE: complex arithmetic and programmer Base-N (HEX, DEC, OCT, BIN, AND, OR, XOR, NOT, shifts).
+• MAT: matrix editor with determinant, inverse, RREF, transpose and arithmetic.
+• UNIT: unit converter and CODATA physical constants.
+• STAT: descriptive statistics, regressions with R², and Normal, Binomial and Poisson distributions.
+• GRAPH: multi-function graphing with pan, zoom and trace, plus roots, derivatives and integrals.
+• FIN: time value of money (N, I/Y, PV, PMT, FV) and quadratic/cubic root solver, complex roots included.
+• PROG: custom formulas, keystroke program recording, and formula/program export and import.
+• Coral AI: ask math, unit or loan questions in plain words. It runs on your device, and every number comes from Coral's exact engine with its expression and RPN keystrokes.
+• Math Scanner: photograph a printed or handwritten equation and check the recognized expression before using it.
+• Last Result home-screen widget.
+
+KEY HELP
+• Tap ? then any key for its documentation, RPN and Algebraic syntax and worked examples, for both its primary and amber 2nd functions.
+• Light and dark themes, portrait and landscape layouts.
+
+PRIVATE BY DESIGN
+• No ads and no account. Calculations, history, variables, formulas and programs stay on your device.
