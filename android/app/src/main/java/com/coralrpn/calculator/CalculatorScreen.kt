@@ -89,6 +89,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -132,7 +133,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
     val inspect = { primary: String, secondary: String? -> inspected = primary to secondary }
     Surface(Modifier.fillMaxSize().then(keyboard), color = MaterialTheme.colorScheme.background) {
         BoxWithConstraints(Modifier.safeDrawingPadding().padding(12.dp)) {
-            // Full-size keys where they fit; on short phones the keypad shrinks to 68% of the
+            // Full-size keys where they fit; on short phones the keypad shrinks to 72% of the
             // height so the LCD keeps room for X.
             val modeBar = @Composable { ModeBar(state, vm, helpMode, { helpMode = !helpMode }) { screen = it } }
             if (maxWidth > maxHeight) {
@@ -145,7 +146,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
                     Keypad(state, vm, Modifier.weight(0.63f).fillMaxHeight(), compact = true, helpMode, inspect, onOpen = { screen = it })
                 }
             } else {
-                val keypadHeight = min(KeypadFullHeight, maxHeight * 0.68f)
+                val keypadHeight = min(KeypadFullHeight, maxHeight * 0.72f)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     modeBar()
                     Lcd(state, Modifier.weight(1f), helpMode, vm::perform)
@@ -296,8 +297,8 @@ private fun LcdLine(label: String, value: String, big: Boolean) {
     }
 }
 
-/** Four 42 dp and four 50 dp rows plus the divider and gaps, the divider and gaps: the keypad's height on a roomy phone. */
-private val KeypadFullHeight = (PaletteStripHeight + 34 + 4 * 42 + 4 * 50 + 10 * 5 + 5).dp
+/** Eight 57 dp rows plus the divider and gaps, the divider and gaps: the keypad's height on a roomy phone. */
+private val KeypadFullHeight = (PaletteStripHeight + 34 + 8 * 57 + 10 * 5 + 5).dp
 
 /** iOS's keycap groups (KeypadKeyStyle); Primary is the black ENTER / = key. */
 internal enum class KeyStyle { Digit, Function, Trig, Power, Memory, Operator, Primary, Shift, Clear }
@@ -348,7 +349,7 @@ private fun Keypad(
             else -> vm.perform(key.action)
         }
     }
-    // Row heights keep the iOS proportions (number rows taller) at any keypad height.
+    // Every row the same height, so ENTER and the number keys have the same caps, as on iOS.
     val gap = if (compact) 3.dp else 5.dp
     Column(modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
         PaletteStrip(palette) { p ->
@@ -368,9 +369,9 @@ private fun Keypad(
             }
             else -> KeyRow(soft, false, compact, Modifier.weight(34f), press)
         }
-        layout.scientific.forEach { row -> KeyRow(row, shifted, compact, Modifier.weight(42f), press) }
+        layout.scientific.forEach { row -> KeyRow(row, shifted, compact, Modifier.weight(57f), press) }
         HorizontalDivider(Modifier.padding(vertical = if (compact) 0.dp else 2.dp), color = CoralColors.current.deckDivider)
-        layout.numeric.forEach { row -> KeyRow(row, shifted, compact, Modifier.weight(50f), press) }
+        layout.numeric.forEach { row -> KeyRow(row, shifted, compact, Modifier.weight(57f), press) }
     }
 }
 
@@ -485,6 +486,8 @@ private fun RowScope.KeyButton(key: Key, shifted: Boolean, compact: Boolean, res
                     fontWeight = if (key.style == KeyStyle.Shift || key.style == KeyStyle.Primary) FontWeight.ExtraBold else FontWeight.SemiBold,
                     fontFamily = if (key.style == KeyStyle.Primary) FontFamily.Monospace else FontFamily.Default,
                     autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = (if (compact) size - 3 else size).sp),
+                    // In em, so it shrinks with the font: a fixed 24 sp line forced the minimum size on short caps.
+                    lineHeight = 1.15.em,
                     modifier = Modifier.padding(horizontal = 3.dp))
             }
             if (key.label == "ENTER") {
