@@ -65,6 +65,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -229,8 +230,11 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, vm: 
                 modifier = Modifier.fillMaxWidth().background(ShiftAmber).padding(horizontal = 12.dp, vertical = 4.dp))
         }
         Annunciators(state, vm, helpMode, inspect)
-        // Bottom-anchored: when the LCD is short, upper stack levels scroll off, never X.
-        Box(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 6.dp), contentAlignment = Alignment.BottomCenter) {
+        // iOS's hairline under the strip.
+        Box(Modifier.fillMaxWidth().padding(top = 5.dp).height(0.75.dp).background(colors.lcdDivider))
+        // Bottom-anchored: when the LCD is short, upper stack levels scroll off, never X. The classic
+        // four-level stack instead shrinks to fit, so T stays on screen whatever the banners leave.
+        FitHeight(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 6.dp), enabled = state.isRpn && state.stack.size <= 4) { scale ->
         Column(
             Modifier.verticalScroll(rememberScrollState(), reverseScrolling = true),
             verticalArrangement = Arrangement.spacedBy(1.dp),
@@ -238,7 +242,9 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, vm: 
             if (state.isRpn) {
                 state.stack.forEach { (label, value) ->
                     val isX = label == "X"
-                    LcdLine(label, if (isX) state.entry ?: value else value, big = isX)
+                    // iOS's hairline above X.
+                    if (isX) Box(Modifier.fillMaxWidth().padding(vertical = 2.dp).height(0.75.dp).background(colors.lcdDivider))
+                    RegisterLine(label, if (isX) state.entry ?: value else value, isX, scale)
                 }
             } else {
                 if (state.lastExpression.isNotEmpty()) LcdLine("", state.lastExpression, big = false)
@@ -338,6 +344,45 @@ private fun Annunciators(state: DisplayState, vm: CalculatorViewModel, helpMode:
         }
         Spacer(Modifier.weight(1f))
         Text(if (state.isRpn) "STACK" else "EXPR", fontFamily = FontFamily.Monospace, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = colors.lcdMutedInk)
+    }
+}
+
+/** An RPN register as iOS draws it: every level the same 24 sp, X set apart by its darker ink. */
+@Composable
+private fun RegisterLine(label: String, value: String, isX: Boolean, scale: Float) {
+    val colors = CoralColors.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = (if (isX) 11.sp else 10.sp) * scale, lineHeight = 1.15.em,
+            color = if (isX) colors.lcdAccentInk else colors.lcdMutedInk)
+        Spacer(Modifier.weight(1f))
+        Text(value, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium, fontSize = 24.sp * scale, lineHeight = 1.15.em,
+            color = if (isX) colors.lcdInk else colors.lcdSecondaryInk, maxLines = 1, overflow = TextOverflow.StartEllipsis)
+    }
+}
+
+/**
+ * Lays [content] out at full size and, when [enabled] and it's taller than the space, again scaled
+ * down (to 60% at most) so it fits; bottom-aligned.
+ */
+@Composable
+private fun FitHeight(modifier: Modifier, enabled: Boolean, content: @Composable (scale: Float) -> Unit) {
+    SubcomposeLayout(modifier) { c ->
+        val loose = c.copy(minWidth = 0, minHeight = 0)
+        // Measured with room to spare: the stack's own scroll would otherwise cap it at the LCD.
+        fun height(scale: Float, slot: Int) = subcompose(slot) { content(scale) }.maxOf { it.measure(loose.copy(maxHeight = c.maxHeight * 4)).height }
+        var scale = 1f
+        if (enabled) {
+            // Gaps and dividers don't scale with the text, so refine the guess a few times.
+            for (pass in 0 until 3) {
+                val h = height(scale, pass)
+                if (h <= c.maxHeight) break
+                scale = (scale * c.maxHeight / h).coerceAtLeast(0.6f)
+            }
+        }
+        val placeables = subcompose("fit") { content(scale) }.map { it.measure(loose) }
+        layout(c.maxWidth, c.maxHeight) {
+            placeables.forEach { it.place((c.maxWidth - it.width) / 2, c.maxHeight - it.height) }
+        }
     }
 }
 
