@@ -30,7 +30,7 @@ enum WorkspaceHelpTopic: String {
         case .stats:
             return "Analyze 1-variable and 2-variable datasets, fit regression models with R² goodness-of-fit, and evaluate Normal, Binomial, and Poisson probability distributions."
         case .graph:
-            return "Plot multiple y = f(x) curves simultaneously with interactive pan and trace, or switch to Numerical Solver for root-finding, derivatives, and definite integrals."
+            return "Plot multiple y = f(x) curves simultaneously with drag-to-pan, pinch-to-zoom and trace, or switch to Numerical Solver for root-finding, derivatives, and definite integrals."
         case .finance:
             return "Solve Time Value of Money (TVM) loans and investments, or find all real and complex roots of Quadratic and Cubic polynomials."
         case .programs:
@@ -86,7 +86,7 @@ enum WorkspaceHelpTopic: String {
         case .graph:
             return [
                 ("Plotting Functions", "Enable or edit y = f(x) expressions using standard syntax like sin(x), 0.25*x^2 - 1, or exp(-x^2)."),
-                ("Pan, Zoom & Trace", "Drag the plot to pan, use the zoom buttons to adjust bounds, and tap along the curve to trace exact (x, y) coordinates."),
+                ("Pan, Zoom & Trace", "Drag the plot to pan, pinch to zoom in or out around your fingers (or use the zoom buttons), and tap along the curve to trace exact (x, y) coordinates."),
                 ("Numerical Solver", "Switch to Numerical Solver to find a root of f(x) = 0 on [a, b], compute f'(x₀), or evaluate the definite integral ∫ₐᵇ f(x) dx and push the result to X.")
             ]
         case .finance:

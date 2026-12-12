@@ -23,6 +23,8 @@ struct GraphView: View {
     @State private var yMax: Double = 5
     @State private var traceX: Double? = nil
     @State private var dragStartBounds: (Double, Double, Double, Double)? = nil
+    @State private var dragStartTranslation: CGSize = .zero
+    @State private var pinchStartBounds: GraphViewport.Bounds? = nil
 
     // Solver state
     @State private var solverExpr = "x^2 - 2"
@@ -273,20 +275,37 @@ struct GraphView: View {
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
+                        // While pinching the pinch owns the viewport; panning resumes from wherever it left it.
+                        if pinchStartBounds != nil { dragStartBounds = nil; return }
                         if dragStartBounds == nil {
                             dragStartBounds = (xMin, xMax, yMin, yMax)
+                            dragStartTranslation = value.translation
                         }
+                        let tx = value.translation.width - dragStartTranslation.width
+                        let ty = value.translation.height - dragStartTranslation.height
                         if abs(value.translation.width) < 3 && abs(value.translation.height) < 3 {
                             let x = xMin + (xMax - xMin) * Double(value.location.x / geo.size.width)
                             traceX = x
                         } else if let b = dragStartBounds {
-                            let dx = -Double(value.translation.width / geo.size.width) * (b.1 - b.0)
-                            let dy = Double(value.translation.height / geo.size.height) * (b.3 - b.2)
+                            let dx = -Double(tx / geo.size.width) * (b.1 - b.0)
+                            let dy = Double(ty / geo.size.height) * (b.3 - b.2)
                             xMin = b.0 + dx; xMax = b.1 + dx
                             yMin = b.2 + dy; yMax = b.3 + dy
                         }
                     }
                     .onEnded { _ in dragStartBounds = nil }
+            )
+            .simultaneousGesture(
+                MagnifyGesture()
+                    .onChanged { value in
+                        if pinchStartBounds == nil {
+                            pinchStartBounds = GraphViewport.Bounds(xMin: xMin, xMax: xMax, yMin: yMin, yMax: yMax)
+                        }
+                        guard let start = pinchStartBounds else { return }
+                        let b = GraphViewport.pinched(start, scale: value.magnification, anchor: value.startAnchor)
+                        xMin = b.xMin; xMax = b.xMax; yMin = b.yMin; yMax = b.yMax
+                    }
+                    .onEnded { _ in pinchStartBounds = nil }
             )
         }
     }
@@ -402,5 +421,24 @@ struct GraphView: View {
             "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉"
         ]
         return String(String(n).map { map[$0] ?? $0 })
+    }
+}
+
+/// Viewport math for the graph's pinch-to-zoom.
+enum GraphViewport {
+    struct Bounds: Equatable { var xMin, xMax, yMin, yMax: Double }
+
+    /// `start` zoomed by `scale` (> 1 zooms in) about `anchor`, the pinch point as a fraction of the
+    /// view (x from the left, y from the top), so the graph point under the fingers stays under them.
+    /// Spans are kept between 1e-9 and 1e9 so a wild pinch can't collapse or overflow the axes.
+    static func pinched(_ start: Bounds, scale: CGFloat, anchor: UnitPoint) -> Bounds {
+        let k = Double(max(scale, 1e-6))
+        let w = start.xMax - start.xMin, h = start.yMax - start.yMin
+        let nw = min(max(w / k, 1e-9), 1e9), nh = min(max(h / k, 1e-9), 1e9)
+        let ax = Double(anchor.x), ay = Double(anchor.y)
+        let px = start.xMin + w * ax          // graph x under the fingers
+        let py = start.yMax - h * ay          // graph y under the fingers (screen y runs down)
+        return Bounds(xMin: px - nw * ax, xMax: px - nw * ax + nw,
+                      yMin: py + nh * ay - nh, yMax: py + nh * ay)
     }
 }

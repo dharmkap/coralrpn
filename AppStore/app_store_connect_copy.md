@@ -50,7 +50,7 @@ Paste-ready plain text (no Markdown) is in `AppStore/app_store_description.txt`;
 - **MAT:** Up to 4×4 matrix editor with `det(A)`, inverse, `RREF`, transpose, matrix arithmetic, and linear system solver `A·x = b`.
 - **UNIT:** Live quick unit converter and CODATA physical constants (`c`, `h`, `G`, `k_B`, `N_A`).
 - **STAT:** Descriptive statistics, Linear/Log/Exp/Power regression with R², and Normal, Binomial, & Poisson distributions.
-- **GRAPH:** Multi-function 2D graphing with pan/zoom/trace plus numerical root-finder, derivatives, and definite integrals.
+- **GRAPH:** Multi-function 2D graphing with pan, pinch-to-zoom and trace plus numerical root-finder, derivatives, and definite integrals.
 - **FIN:** Financial-calculator-style Time Value of Money (`N`, `I/Y`, `PV`, `PMT`, `FV`, `BGN/END`) and Quadratic/Cubic root solver (including complex roots).
 - **PROG:** Custom multi-parameter formulas, AI formula/macro generation, and a live keystroke macro recorder.
 - **AI & Math Scanner:** Ask natural-language math, unit, or loan questions 100% on-device (every number is computed by CoralCore's exact engine and shown with its expression and RPN keystroke steps), scan printed or handwritten equations on-device (check the recognized expression before using it), and tap the sparkle button in History for step-by-step explanations.

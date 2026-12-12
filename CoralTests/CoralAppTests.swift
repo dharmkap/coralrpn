@@ -1,6 +1,7 @@
 import Testing
 import Foundation
 import SwiftData
+import SwiftUI
 import CoralMath
 import CoralEngine
 @testable import Coral
@@ -613,5 +614,36 @@ struct ModelOutputTests {
         #expect(CoralAIService.normalizeModelMath(" π * r² * h ") == "π * r^2 * h")
         let f = UserFormula(name: "cyl", parameters: ["r", "h"], body: CoralAIService.normalizeModelMath("π * r² * h"))
         #expect(CoralAIService.isEvaluable(f))
+    }
+}
+
+// MARK: - Graph pinch-to-zoom
+
+@Suite("Graph pinch-to-zoom viewport")
+struct GraphViewportTests {
+    let start = GraphViewport.Bounds(xMin: -8, xMax: 8, yMin: -5, yMax: 5)
+
+    @Test("Pinching at the center zooms about the center")
+    func center() {
+        #expect(GraphViewport.pinched(start, scale: 2, anchor: .center) == .init(xMin: -4, xMax: 4, yMin: -2.5, yMax: 2.5))
+        #expect(GraphViewport.pinched(start, scale: 0.5, anchor: .center) == .init(xMin: -16, xMax: 16, yMin: -10, yMax: 10))
+        #expect(GraphViewport.pinched(start, scale: 1, anchor: UnitPoint(x: 0.3, y: 0.8)) == start)
+    }
+
+    @Test("The point under the fingers stays put")
+    func anchored() {
+        // Top-left quarter point: graph (-4, 2.5).
+        let b = GraphViewport.pinched(start, scale: 4, anchor: UnitPoint(x: 0.25, y: 0.25))
+        #expect(b == .init(xMin: -5, xMax: -1, yMin: 0.625, yMax: 3.125))
+        #expect(b.xMin + (b.xMax - b.xMin) * 0.25 == -4)
+        #expect(b.yMax - (b.yMax - b.yMin) * 0.25 == 2.5)
+    }
+
+    @Test("A wild pinch can't collapse or blow up the axes")
+    func clamped() {
+        let tiny = GraphViewport.pinched(start, scale: 1e15, anchor: .center)
+        #expect(tiny.xMax - tiny.xMin >= 1e-9 * 0.999)
+        let huge = GraphViewport.pinched(start, scale: 0, anchor: .center)
+        #expect(huge.xMax - huge.xMin <= 1e9 * 1.001)
     }
 }
