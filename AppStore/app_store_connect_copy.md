@@ -77,8 +77,15 @@ Paste-ready plain text (no Markdown) is in `AppStore/app_store_description.txt`;
 
 ---
 
-## Suggested App Store Screenshot Captions (6.9" iPhone)
-Captured at 1320×2868 in `AppStore/screenshots/` (numbered to match the captions; 4a–4c cover caption 4). Recapture on the iPhone 17 Pro Max simulator with `-coralDemo rpn_exact | shift | keyhelp | matrix | graph | finance | theme_dark`.
+## Suggested App Store Screenshot Captions (iPhone)
+Two sets, same seven scenes, numbered to match the captions (4a–4c cover caption 4):
+
+| App Store Connect slot | Folder | Size | Recapture on |
+|---|---|---|---|
+| iPhone with Dynamic Island (large display), 6.9" | `AppStore/screenshots/` | 1320×2868 | iPhone 17 Pro Max simulator |
+| iPhone with Dynamic Island (medium display), 6.1"/6.3" (required) | `AppStore/screenshots-6.3in/` | 1206×2622 | iPhone 17 simulator |
+
+Launch each with `-coralDemo rpn_exact | shift | keyhelp | matrix | graph | finance | theme_dark`, `theme_dark` last (it saves dark mode and the sage LCD; reinstall the app before and after). Smaller slots are scaled from these.
 
 1. **Precision RPN & Exact Math** — *Exact stacked fractions, π multiples, and classic 4-level stack control.*
 2. **Every Function Within Reach** — *Tap `2nd` or press-and-hold any key for amber secondary functions.*
