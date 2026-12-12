@@ -744,7 +744,7 @@
       <ul>
         <li>Switch between <strong>Matrix A</strong> and <strong>Matrix B</strong> using the segmented control at the top.</li>
         <li>Adjust <strong>Rows</strong> and <strong>Cols</strong> (1–6) with the <code>− / +</code> steppers; existing cell values are preserved when resizing.</li>
-        <li>Tap any cell to type a number or decimal, then choose an operation below. Tap <strong>Push Result to Stack</strong> to send any scalar or matrix straight to <code>X</code> / <code>ANS</code>.</li>
+        <li>Tap any cell to type a number or decimal, then choose an operation below. Tap <strong>Push to Calculator</strong> to send any scalar or matrix straight to <code>X</code> / <code>ANS</code>.</li>
       </ul>
     </div>
     <div class="split-img">
@@ -759,12 +759,13 @@
       <tr><th style="width: 18%;">Button</th><th style="width: 30%;">Requirement</th><th>Result</th></tr>
     </thead>
     <tbody>
+      <tr><td><span class="key">⇄</span></td><td>Any A and B</td><td>Swaps Matrix A and Matrix B, sizes included (next to the A/B picker).</td></tr>
       <tr><td><span class="key">det(A)</span> / <span class="key">tr(A)</span></td><td>Square matrix A (<code>n × n</code>)</td><td>Determinant and trace (sum of main diagonal).</td></tr>
       <tr><td><span class="key">A⁻¹</span></td><td>Invertible square matrix (<code>det(A) ≠ 0</code>)</td><td>Matrix inverse via Gauss-Jordan elimination.</td></tr>
       <tr><td><span class="key">RREF(A)</span> / <span class="key">Aᵀ</span></td><td>Any matrix A (<code>m × n</code>)</td><td>Reduced Row-Echelon Form / Transpose.</td></tr>
       <tr><td><span class="key">A + B</span> / <span class="key">A − B</span></td><td>Matching dimensions</td><td>Element-wise matrix sum or difference.</td></tr>
       <tr><td><span class="key">A × B</span></td><td><code>cols(A) == rows(B)</code></td><td>Standard matrix product.</td></tr>
-      <tr><td><span class="key">Ax = B</span></td><td>Square A (<code>n × n</code>), B with <code>n</code> rows</td><td>Solves linear system <code>A·x = b</code> using column 1 of B as <code>b</code>.</td></tr>
+      <tr><td><span class="key">Ax = B</span></td><td>Square A (<code>n × n</code>), B with <code>n</code> rows</td><td>Solves <code>A·x = B</code>; each column of B is solved, so a one-column B gives the solution vector.</td></tr>
       <tr><td><span class="key">A · B</span> / <span class="key">A ×₃ B</span> / <span class="key">‖A‖</span></td><td>Vectors (1D rows/cols; 3 elements for cross)</td><td>Dot product, 3D cross product, and Euclidean/Frobenius norm.</td></tr>
     </tbody>
   </table>
@@ -772,7 +773,7 @@
   <div class="example">
     <div class="example-title">Worked Example — Solve 2x + y = 5 and x − y = 1</div>
     <p style="margin: 0;">
-      Set <strong>Matrix A</strong> (2×2) to <code>[[2, 1], [1, −1]]</code> and <strong>Matrix B</strong> (2×1) to <code>[[5], [1]]</code>. Tap <span class="key">Ax = B</span> ⇒ <strong>x = 2, y = 1</strong>. Tap <strong>Push Result to Stack</strong> to reuse the solution vector on your stack.
+      Set <strong>Matrix A</strong> (2×2) to <code>[[2, 1], [1, −1]]</code> and <strong>Matrix B</strong> (2×1) to <code>[[5], [1]]</code>. Tap <span class="key">Ax = B</span> ⇒ <strong>x = 2, y = 1</strong>. Tap <strong>Push to Calculator</strong> to reuse the solution vector on your stack.
     </p>
   </div>
 
