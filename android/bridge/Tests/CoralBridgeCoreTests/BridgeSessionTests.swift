@@ -98,7 +98,7 @@ extension DisplayState {
         DisplayState(mode: mode, angle: angle, stack: stack, entry: entry, expression: expression,
                      beforeCursor: beforeCursor, afterCursor: afterCursor, lastExpression: lastExpression,
                      ans: ans, preview: preview, error: error, canUndo: false, settings: settings,
-                     base: base, wordSize: wordSize, signed: signed)
+                     base: base, wordSize: wordSize, signed: signed, recording: recording, message: message)
     }
 }
 
@@ -232,4 +232,60 @@ func graph() {
     #expect(s.queryJSON(#"{"evaluate":{"expression":"x^2","x":3}}"#) == #"{"y":9}"#)
     #expect(s.queryJSON(#"{"graphSolve":{"op":"roots","expression":"x^2 - 2","a":"0","b":"3","x0":"1"}}"#) .hasPrefix(#"{"output":"x = 1.4142136","value":1.41421356"#))
     #expect(s.queryJSON(#"{"graphSolve":{"op":"roots","expression":"x","a":"3","b":"0","x0":"1"}}"#) == #"{"output":null}"#)
+}
+
+@Test("PROG: run, save, delete, record, templates, backup round trip")
+func programs() throws {
+    var s = BridgeSession()
+    struct Reply: Decodable {
+        struct F: Decodable { var id, name, signature: String }
+        struct P: Decodable { var id, name, steps: String }
+        var formulas: [F]; var programs: [P]
+    }
+    func list() throws -> Reply { try JSONDecoder().decode(Reply.self, from: Data(s.queryJSON(#"{"programs":{}}"#).utf8)) }
+
+    let hyp = try #require(try list().formulas.first { $0.name == "hyp" })
+    #expect(hyp.signature == "hyp(a, b)")
+    _ = s.performJSON(#"{"pushNumber":{"value":3}}"#)
+    _ = s.performJSON(#"{"pushNumber":{"value":4}}"#)
+    _ = s.performJSON(#"{"runFormula":{"id":"\#(hyp.id)"}}"#)
+    #expect(s.state.message == "hyp → 5")
+    #expect(s.state.stack.last?.value == "5")
+    s.undo()
+    #expect(s.state.stack.last?.value == "4")
+
+    _ = s.performJSON(#"{"saveFormula":{"name":"dbl","parameters":"x","body":"2*x"}}"#)
+    #expect(s.state.message == "SAVED DBL")
+    let dbl = try #require(try list().formulas.first { $0.name == "dbl" })
+    _ = s.performJSON(#"{"deleteFormula":{"id":"\#(dbl.id)"}}"#)
+    #expect(try list().formulas.contains { $0.name == "dbl" } == false)
+    #expect(s.state.message == nil)
+
+    // Record: keys pressed while recording become a program.
+    _ = s.performJSON(#"{"startRecording":{"name":"twice"}}"#)
+    #expect(s.state.recording == .init(name: "twice", steps: 0))
+    _ = s.performJSON(#"{"pushNumber":{"value":2}}"#)
+    _ = s.performJSON(#"{"multiply":{}}"#)
+    #expect(s.state.recording?.steps == 2)
+    _ = s.performJSON(#"{"finishRecording":{}}"#)
+    #expect(s.state.message == "SAVED TWICE" && s.state.recording == nil)
+    let twice = try #require(try list().programs.first { $0.name == "twice" })
+    #expect(twice.steps.hasSuffix("RTN"))
+    _ = s.performJSON(#"{"startRecording":{"name":""}}"#)
+    _ = s.performJSON(#"{"finishRecording":{}}"#)
+    #expect(s.state.message == "NO STEPS RECORDED")
+
+    // Templates
+    #expect(s.queryJSON(#"{"formulaTemplate":{"description":"zzz"}}"#).contains(#""starter":true"#))
+    _ = s.performJSON(#"{"addTemplate":{"description":"zzz"}}"#)
+    #expect(s.state.message?.hasPrefix("No macro template matches") == true)
+
+    // Backup: export, then import into a fresh session merges only what's new.
+    let exported = try JSONDecoder().decode([String: String].self, from: Data(s.queryJSON(#"{"backupExport":{}}"#).utf8))["json"]!
+    var fresh = BridgeSession()
+    let escaped = String(decoding: try JSONEncoder().encode(exported), as: UTF8.self)
+    _ = fresh.performJSON(#"{"importBackup":{"json":\#(escaped)}}"#)
+    #expect(fresh.state.message == "Imported 1, skipped 4 already in Coral.")
+    _ = fresh.performJSON(#"{"importBackup":{"json":"nope"}}"#)
+    #expect(fresh.state.message == "That file isn't a Coral formulas & programs backup.")
 }

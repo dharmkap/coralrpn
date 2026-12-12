@@ -27,6 +27,12 @@ public enum BridgeQuery: Decodable {
     case evaluate(expression: String, x: Double)
     /** GRAPH numerical solver tab: roots, integral or derivative. */
     case graphSolve(op: GraphMath.SolverOperation, expression: String, a: String, b: String, x0: String)
+    /** PROG: saved formulas and keystroke programs. */
+    case programs
+    /** PROG: a formula drafted from a description (template, or the starter formula). */
+    case formulaTemplate(description: String)
+    /** PROG: formulas and programs as a CoralBackup file, the format iOS shares. */
+    case backupExport
 }
 
 public enum BridgeCommand: Decodable {
@@ -36,6 +42,17 @@ public enum BridgeCommand: Decodable {
     case pushNumber(value: Double)
     case pushMatrix(op: String, a: [[String]], b: [[String]])
     case pushRoot(degree: Int, a: String, b: String, c: String, d: String, index: Int)
+    // PROG (see Programs.swift)
+    case runFormula(id: String)
+    case runProgram(id: String)
+    case saveFormula(name: String, parameters: String, body: String)
+    case deleteFormula(id: String)
+    case deleteProgram(id: String)
+    case startRecording(name: String)
+    case finishRecording
+    case cancelRecording
+    case addTemplate(description: String)
+    case importBackup(json: String)
 }
 
 extension BridgeSession {
@@ -72,6 +89,11 @@ extension BridgeSession {
         case .graphSolve(let op, let expression, let a, let b, let x0):
             guard let r = GraphMath.solve(op, expression: expression, a: a, b: b, x0: x0) else { return #"{"output":null}"# }
             return Self.encode(GraphSolveReply(output: r.output, value: r.value.flatMap { $0.isFinite ? $0 : nil }))
+        case .programs: return Self.encode(ProgramsReply(engine))
+        case .formulaTemplate(let description): return Self.encode(TemplateReply(description))
+        case .backupExport:
+            let data = (try? CoralBackup(formulas: engine.userFormulas, programs: engine.keystrokePrograms).encoded()) ?? Data()
+            return Self.encode(["json": String(decoding: data, as: UTF8.self)])
         }
     }
 
@@ -94,6 +116,18 @@ extension BridgeSession {
                roots.indices.contains(index) {
                 perform(.pushValue(roots[index]))
             }
+        case .runFormula(let id): runFormula(id)
+        case .runProgram(let id): runProgram(id)
+        case .saveFormula(let name, let parameters, let body): saveFormula(name, parameters, body)
+        case .deleteFormula(let id): engine.userFormulas.removeAll { $0.id.uuidString == id }
+        case .deleteProgram(let id): engine.keystrokePrograms.removeAll { $0.id.uuidString == id }
+        case .startRecording(let name): macro.start(name: name, existingProgramCount: engine.keystrokePrograms.count)
+        case .finishRecording: finishRecording()
+        case .cancelRecording:
+            macro.cancel()
+            message = "REC CANCELLED"
+        case .addTemplate(let description): addTemplate(description)
+        case .importBackup(let json): importBackup(json)
         }
         return true
     }

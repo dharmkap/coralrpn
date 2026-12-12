@@ -32,6 +32,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import kotlinx.coroutines.delay
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.input.key.type
@@ -76,6 +80,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
         "matrix" -> { MatrixScreen(vm) { screen = "calculator" }; return }
         "finance" -> { FinanceScreen(vm) { screen = "calculator" }; return }
         "graph" -> { GraphScreen(vm) { screen = "calculator" }; return }
+        "programs" -> { ProgramsScreen(vm) { screen = "calculator" }; return }
     }
     // Hardware keyboard (Chromebooks, Bluetooth keyboards) while the calculator is showing.
     val focus = remember { FocusRequester() }
@@ -160,6 +165,8 @@ private fun Lcd(state: DisplayState, modifier: Modifier, onCursor: (String) -> U
         modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
+        state.recording?.let { (name, steps) -> RecordingBar(name, steps, onCursor) }
+        StatusBanner(state)
         // Bottom-anchored: when the LCD is short, upper stack levels scroll off, never X.
         Box(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.BottomCenter) {
         Column(
@@ -188,6 +195,32 @@ private fun Lcd(state: DisplayState, modifier: Modifier, onCursor: (String) -> U
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
         }
         }
+    }
+}
+
+/** iOS's red REC strip: the macro being recorded, its step count, Save and Cancel. */
+@Composable
+private fun RecordingBar(name: String, steps: Int, perform: (String) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().background(Color(0xFFD32F2F)).padding(horizontal = 12.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("● REC $name ($steps)", color = Color.White, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        TextButton({ perform("""{"finishRecording":{}}""") }) { Text("Save", color = Color.White, fontWeight = FontWeight.Bold) }
+        TextButton({ perform("""{"cancelRecording":{}}""") }) { Text("Cancel", color = Color.White) }
+    }
+}
+
+/** The engine's one-shot message (SAVED AREA, REC CANCELLED…), shown for two seconds as iOS's status banner. */
+@Composable
+private fun StatusBanner(state: DisplayState) {
+    var shown by remember(state) { mutableStateOf(state.message) }
+    LaunchedEffect(state) { delay(2000); shown = null }
+    shown?.let {
+        Text(it, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary,
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary).padding(horizontal = 12.dp, vertical = 4.dp))
     }
 }
 
@@ -278,8 +311,8 @@ private fun Keypad(state: DisplayState, vm: CalculatorViewModel, modifier: Modif
 
 /** Palette strip above the keys, in the iOS order. */
 internal val Palettes = listOf("SCI", "CPLX", "MAT", "UNIT", "BASE", "STAT", "GRAPH", "FIN", "PROG", "AI")
-/** Palettes that open a workspace; PROG and AI are added as their screens arrive. */
-private val PaletteScreens = mapOf("MAT" to "matrix", "UNIT" to "units", "STAT" to "stats", "FIN" to "finance", "GRAPH" to "graph")
+/** Palettes that open a workspace; AI is added when its screen arrives. */
+private val PaletteScreens = mapOf("MAT" to "matrix", "UNIT" to "units", "STAT" to "stats", "FIN" to "finance", "GRAPH" to "graph", "PROG" to "programs")
 private const val PaletteStripHeight = 30
 
 @Composable

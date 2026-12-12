@@ -22,6 +22,10 @@ data class DisplayState(
     val base: Int = 10,
     val wordSize: Int = 64,
     val signed: Boolean = true,
+    /** A live keystroke macro being recorded (PROG): its name and steps so far. */
+    val recording: Pair<String, Int>? = null,
+    /** One-shot status from the last action ("SAVED AREA", "Imported 2 items."). */
+    val message: String? = null,
 ) {
     val isRpn get() = mode == "RPN"
 
@@ -50,6 +54,8 @@ data class DisplayState(
                 base = o.getInt("base"),
                 wordSize = o.getInt("wordSize"),
                 signed = o.getBoolean("signed"),
+                recording = o.optJSONObject("recording")?.let { it.getString("name") to it.getInt("steps") },
+                message = o.optString("message").takeIf { o.has("message") },
             )
         }
     }

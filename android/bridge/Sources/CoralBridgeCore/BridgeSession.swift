@@ -21,12 +21,18 @@ public struct DisplayState: Codable, Equatable {
     public let base: Int            // 2, 8, 10 or 16 (NumberBase)
     public let wordSize: Int        // 8, 16, 32 or 64 bits
     public let signed: Bool         // base-N integers signed or unsigned
+    public struct Recording: Codable, Equatable { public let name: String; public let steps: Int }
+    public let recording: Recording? // a live keystroke macro being recorded (PROG), if any
+    public let message: String?      // one-shot status from the last call ("SAVED AREA", "Imported 2 items.")
 }
 
 /// The engine plus undo, driven by JSON. Same rules as the iOS view model's perform().
 public struct BridgeSession {
-    public private(set) var engine = CalculatorEngine()
-    private var undoHistory = UndoHistory()
+    public internal(set) var engine = CalculatorEngine()
+    var undoHistory = UndoHistory()
+    var macro = MacroRecorder()
+    /// Set by the call that produces it and cleared by the next call.
+    var message: String?
 
     public init() {}
 
@@ -49,12 +55,15 @@ public struct BridgeSession {
             settings: EngineSettings(engine),
             base: engine.numberBase.rawValue,
             wordSize: engine.wordSize.rawValue,
-            signed: engine.isSignedBaseN
+            signed: engine.isSignedBaseN,
+            recording: macro.isRecording ? .init(name: macro.name, steps: macro.steps.count) : nil,
+            message: message
         )
     }
 
     public mutating func perform(_ action: CalcAction) {
         if !action.isCursorMove { undoHistory.record(engine) }
+        macro.record(action)
         _ = engine.perform(action)
     }
 
@@ -120,6 +129,7 @@ public struct BridgeSession {
     ]
 
     public mutating func performJSON(_ json: String) -> String {
+        message = nil
         if let extra = Self.extraActions[json] {
             if extra.undoable { undoHistory.record(engine) }
             extra.run(&engine)
