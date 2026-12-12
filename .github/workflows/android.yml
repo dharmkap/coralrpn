@@ -1,0 +1,97 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", "Packages/CoralCore/**", "shared/**", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["android/**", "Packages/CoralCore/**", "shared/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SWIFT_VERSION: "6.4.3"
+  SWIFT_ANDROID_SDK_URL: https://download.swift.org/swift-6.4.3-release/android-sdk/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE_android.artifactbundle.tar.gz
+  SWIFT_ANDROID_SDK_SHA256: a78839edf4ec161e03b9f1e22a0ef94e565ece3f3ce5c03e3c79246c6b71f0a9
+  NDK_VERSION: "30.0.16248370"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Install Swift and the Swift SDK for Android
+        run: |
+          curl -fsSLO "https://download.swift.org/swiftly/linux/swiftly-$(uname -m).tar.gz"
+          tar zxf "swiftly-$(uname -m).tar.gz"
+          ./swiftly init --quiet-shell-followup --assume-yes --skip-install
+          . "$HOME/.local/share/swiftly/env.sh"
+          swiftly install "$SWIFT_VERSION"
+          swiftly run swift sdk install "$SWIFT_ANDROID_SDK_URL" --checksum "$SWIFT_ANDROID_SDK_SHA256" +"$SWIFT_VERSION"
+          echo "SWIFTLY_HOME_DIR=$SWIFTLY_HOME_DIR" >> "$GITHUB_ENV"
+          echo "SWIFTLY_BIN_DIR=$SWIFTLY_BIN_DIR" >> "$GITHUB_ENV"
+          echo "$SWIFTLY_BIN_DIR" >> "$GITHUB_PATH"
+
+      - name: Install the NDK and Android platform
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" "platforms;android-37.2" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Link the NDK into the Swift SDK
+        run: |
+          f=$(find ~/.swiftpm ~/.local/share/swiftpm ~/.config/swiftpm -name setup-android-sdk.sh 2>/dev/null | head -1)
+          [ -n "$f" ] || { echo "setup-android-sdk.sh not found"; swiftly run swift sdk list +"$SWIFT_VERSION"; exit 1; }
+          bash "$f"
+
+      - name: Engine tests (CoralCore)
+        working-directory: Packages/CoralCore
+        run: swiftly run swift test +"$SWIFT_VERSION"
+
+      - name: Bridge tests (includes the golden vectors check)
+        working-directory: android/bridge
+        run: swiftly run swift test +"$SWIFT_VERSION"
+
+      - name: Build the bridge for Android
+        run: android/build-bridge.sh
+
+      - name: Build the app
+        working-directory: android
+        run: ./gradlew :app:assembleDebug :app:assembleRelease
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Golden vectors and keypad tests on an emulator
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          working-directory: android
+          script: ./gradlew :app:connectedDebugAndroidTest
+
+      - name: Test reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-test-reports
+          path: android/app/build/reports
