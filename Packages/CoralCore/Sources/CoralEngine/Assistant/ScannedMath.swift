@@ -6,6 +6,8 @@ import Foundation
 #endif
 #if canImport(Android)
 import Android
+#elseif canImport(Glibc)
+import Glibc
 #endif
 
 /// Turns what the math scanner read (Vision OCR lines, or the on-device model's transcription)

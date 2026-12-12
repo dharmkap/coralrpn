@@ -7,6 +7,8 @@ import Foundation
 #endif
 #if canImport(Android)
 import Android
+#elseif canImport(Glibc)
+import Glibc
 #endif
 
 /// The FIN workspace's time-value-of-money solver. Inputs are the text fields as typed (an

@@ -7,6 +7,8 @@ import Foundation
 #endif
 #if canImport(Android)
 import Android
+#elseif canImport(Glibc)
+import Glibc
 #endif
 
 /// The GRAPH workspace's math, shared by the iOS and Android apps: f(x) as a Double (radians, as

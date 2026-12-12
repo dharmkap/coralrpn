@@ -6,6 +6,8 @@ import Foundation
 #endif
 #if canImport(Android)
 import Android
+#elseif canImport(Glibc)
+import Glibc
 #endif
 
 /// Formats `CalcValue`, `ExactReal`, and `BigDecimal` according to DisplayFormat and exact/decimal preference.

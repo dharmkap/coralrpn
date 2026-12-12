@@ -6,6 +6,8 @@ import Foundation
 #endif
 #if canImport(Android)
 import Android
+#elseif canImport(Glibc)
+import Glibc
 #endif
 
 /// Arbitrary-precision signed integer stored in little-endian base 2^32 limbs.

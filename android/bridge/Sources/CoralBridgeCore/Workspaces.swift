@@ -8,6 +8,8 @@ import Foundation
 #endif
 #if canImport(Android)
 import Android
+#elseif canImport(Glibc)
+import Glibc
 #endif
 
 // Workspaces (UNIT, STAT, MAT, …) talk to the engine through two JSON shapes, so JNI stays a

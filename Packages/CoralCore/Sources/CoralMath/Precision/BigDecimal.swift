@@ -6,6 +6,8 @@ import Foundation
 #endif
 #if canImport(Android)
 import Android
+#elseif canImport(Glibc)
+import Glibc
 #endif
 
 /// High-precision decimal floating-point number: value = significand * 10^exponent.

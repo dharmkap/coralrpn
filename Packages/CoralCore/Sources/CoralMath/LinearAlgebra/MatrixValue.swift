@@ -6,6 +6,8 @@ import Foundation
 #endif
 #if canImport(Android)
 import Android
+#elseif canImport(Glibc)
+import Glibc
 #endif
 
 /// First-class `rows × cols` matrix (also represents row/column vectors when `rows == 1` or `cols == 1`).

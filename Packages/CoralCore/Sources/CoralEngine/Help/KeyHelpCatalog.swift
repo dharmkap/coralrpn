@@ -6,6 +6,8 @@ import Foundation
 #endif
 #if canImport(Android)
 import Android
+#elseif canImport(Glibc)
+import Glibc
 #endif
 
 public struct FunctionHelpDetail: Hashable, Identifiable, Codable, Sendable {

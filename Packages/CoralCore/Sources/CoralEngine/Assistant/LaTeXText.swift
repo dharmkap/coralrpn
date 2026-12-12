@@ -6,6 +6,8 @@ import Foundation
 #endif
 #if canImport(Android)
 import Android
+#elseif canImport(Glibc)
+import Glibc
 #endif
 
 /// The on-device model writes math in its prose as LaTeX ("\( \frac{4}{5} \)"), which SwiftUI's Markdown

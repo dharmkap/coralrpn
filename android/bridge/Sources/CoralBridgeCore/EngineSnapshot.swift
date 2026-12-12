@@ -8,6 +8,8 @@ import Foundation
 #endif
 #if canImport(Android)
 import Android
+#elseif canImport(Glibc)
+import Glibc
 #endif
 
 /// Everything the Android app keeps between launches, saved as one JSON file.

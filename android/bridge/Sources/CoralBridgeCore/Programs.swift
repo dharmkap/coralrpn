@@ -8,6 +8,8 @@ import Foundation
 #endif
 #if canImport(Android)
 import Android
+#elseif canImport(Glibc)
+import Glibc
 #endif
 
 // PROG: formulas, keystroke programs, live macro recording and backups, with the same rules and

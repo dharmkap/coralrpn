@@ -6,6 +6,8 @@ import Foundation
 #endif
 #if canImport(Android)
 import Android
+#elseif canImport(Glibc)
+import Glibc
 #endif
 
 /// SI 7-base dimensional exponents: [Length(m), Mass(kg), Time(s), Current(A), Temp(K), Amount(mol), Luminosity(cd)].
