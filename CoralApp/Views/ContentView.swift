@@ -221,7 +221,7 @@ struct ContentView: View {
             }
         case "graph":
             vm.activeSheet = .graph
-        case "matrix":
+        case "matrix", "matrix_help":
             vm.activeSheet = .matrix
         case "finance":
             vm.activeSheet = .finance

@@ -24,7 +24,7 @@ enum WorkspaceHelpTopic: String {
     var overview: String {
         switch self {
         case .matrix:
-            return "Edit 2D matrices A and B (up to 4×4), run exact/high-precision linear algebra operations, and push any scalar or matrix result back to your calculator stack."
+            return "Edit matrices or vectors A and B (up to 4×4), run high-precision linear algebra on them, and push any scalar or matrix result back to your calculator stack."
         case .units:
             return "Attach physical units to the active X/ANS value for automatic dimensional conversion, or push exact CODATA physical constants straight onto your stack."
         case .stats:
@@ -40,14 +40,36 @@ enum WorkspaceHelpTopic: String {
         }
     }
 
+    /// What each button on the workspace does, like key help on the main keypad.
+    var buttons: [(key: String, body: String)] {
+        switch self {
+        case .matrix:
+            return [
+                ("⇄", "Swap A and B: exchanges the two matrices, sizes included. Handy before A − B, A × B or Ax = B when the operands are the wrong way round."),
+                ("det(A)", "Determinant of A. A must be square. Example: [[1, 2], [3, 4]] → −2."),
+                ("A⁻¹", "Inverse of A. A must be square and not singular (determinant ≠ 0)."),
+                ("RREF(A)", "Reduced row-echelon form of A, using Gauss-Jordan elimination. Works on any size; the leading 1s show the rank."),
+                ("Aᵀ", "Transpose of A: rows become columns. A 2×3 matrix becomes 3×2."),
+                ("A + B", "Adds A and B element by element. Both must be the same size."),
+                ("A − B", "Subtracts B from A element by element. Both must be the same size."),
+                ("A × B", "Matrix product A·B. The number of columns of A must equal the number of rows of B; the result is rows(A) × cols(B)."),
+                ("Ax = B", "Solves the linear system A·x = B for x. A must be square and not singular, and B must have as many rows as A. Each column of B is solved, so a one-column B gives the solution vector."),
+                ("A · B", "Dot product of two vectors (one row or one column each) with the same number of entries. Gives a scalar."),
+                ("A ×₃ B", "Cross product of two 3-entry vectors. Gives a vector perpendicular to both."),
+                ("‖A‖", "Length of A: the Euclidean norm for a vector, the Frobenius norm (square root of the sum of all squared entries) for a matrix."),
+                ("tr(A)", "Trace of A: the sum of the diagonal entries. A must be square.")
+            ]
+        default:
+            return []
+        }
+    }
+
     var tips: [(heading: String, body: String)] {
         switch self {
         case .matrix:
             return [
-                ("Editing Matrices", "Switch between Matrix A and Matrix B at the top, then adjust Rows and Cols. Tap any cell to type a value."),
-                ("Unary Operations on A", "det(A) computes the determinant (square matrices), A⁻¹ computes the inverse, RREF(A) reduces to row-echelon form, and Aᵀ transposes A."),
-                ("Binary Operations", "A + B and A − B require matching dimensions. A × B requires cols(A) == rows(B). Solve A·x = b solves the linear system using column 1 of B as b."),
-                ("Push to Stack", "After running an operation, tap Push Result to Stack to send the scalar or matrix directly into your RPN X register or Algebraic ANS.")
+                ("Editing Matrices", "Switch between Matrix A and Matrix B at the top, then adjust Rows and Cols. Tap any cell to type a value. A vector is a matrix with one row or one column."),
+                ("Using a Result", "After running an operation, tap Push to Calculator to send the scalar or matrix to your RPN X register or Algebraic ANS.")
             ]
         case .units:
             return [
@@ -103,6 +125,9 @@ struct WorkspaceHelpButton: View {
             Image(systemName: "questionmark.circle")
                 .accessibilityLabel(topic.title)
         }
+        #if DEBUG
+        .onAppear { if DebugDemo.name == "\(topic.rawValue)_help" { showingHelp = true } }
+        #endif
         .sheet(isPresented: $showingHelp) {
             NavigationStack {
                 ScrollView {
@@ -110,6 +135,25 @@ struct WorkspaceHelpButton: View {
                         Text(topic.overview)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
+
+                        if !topic.buttons.isEmpty {
+                            Text("Buttons")
+                                .font(.subheadline.weight(.semibold))
+                            ForEach(topic.buttons, id: \.key) { button in
+                                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                    Text(button.key)
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(Color.accentColor)
+                                        .frame(minWidth: 64)
+                                        .padding(.vertical, 6)
+                                        .background(Color.accentColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
+                                    Text(button.body)
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                        }
 
                         ForEach(topic.tips, id: \.heading) { tip in
                             VStack(alignment: .leading, spacing: 5) {

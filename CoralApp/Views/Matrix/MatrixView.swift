@@ -22,11 +22,20 @@ struct MatrixView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    Picker("Matrix", selection: $editingTarget) {
-                        Text("Matrix A").tag(0)
-                        Text("Matrix B").tag(1)
+                    HStack(spacing: 8) {
+                        Picker("Matrix", selection: $editingTarget) {
+                            Text("Matrix A").tag(0)
+                            Text("Matrix B").tag(1)
+                        }
+                        .pickerStyle(.segmented)
+
+                        Button(action: swapAB) {
+                            Label("A ⇄ B", systemImage: "arrow.left.arrow.right")
+                                .labelStyle(.iconOnly)
+                        }
+                        .buttonStyle(.bordered)
+                        .accessibilityLabel("Swap matrices A and B")
                     }
-                    .pickerStyle(.segmented)
 
                     dimensionControls
                     matrixGridEditor
@@ -140,6 +149,12 @@ struct MatrixView: View {
                 }
             }
         )
+    }
+
+    private func swapAB() {
+        swap(&gridA, &gridB)
+        swap(&rowsA, &rowsB)
+        swap(&colsA, &colsB)
     }
 
     private func resizeActiveGrid() {
