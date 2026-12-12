@@ -41,10 +41,41 @@ public enum ScannedMath {
 
     /// Just enough LaTeX for one written expression: \frac, \sqrt[n], ^{}, \pi, \times, \cdot, \div,
     /// \left/\right and function names. Whitespace is dropped. Unknown commands lose their backslash.
-    private struct LaTeX {
+    /// With `display`, it writes readable math for prose instead (4/5, √2, x², ×, ≈; spaces kept): see LaTeXText.
+    struct LaTeX {
         let c: [Character]
+        let display: Bool
         var i = 0
-        init(_ c: [Character]) { self.c = c }
+        init(_ c: [Character], display: Bool = false) { self.c = c; self.display = display }
+
+        static let symbols: [String: String] = [
+            "le": "≤", "leq": "≤", "ge": "≥", "geq": "≥", "ne": "≠", "neq": "≠", "approx": "≈", "pm": "±",
+            "infty": "∞", "to": "→", "rightarrow": "→", "Rightarrow": "⇒", "cdots": "⋯", "ldots": "…", "dots": "…",
+            "circ": "°", "degree": "°", "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "Delta": "Δ",
+            "theta": "θ", "lambda": "λ", "mu": "μ", "sigma": "σ", "Sigma": "Σ", "phi": "φ", "omega": "ω",
+            "%": "%", "$": "$", "&": "&", "#": "#",
+        ]
+        static let superscripts: [Character: Character] = [
+            "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
+            "+": "⁺", "-": "⁻", "−": "⁻", "(": "⁽", ")": "⁾", "n": "ⁿ", "i": "ⁱ", "x": "ˣ", "y": "ʸ", "°": "°",
+        ]
+        static let subscripts: [Character: Character] = [
+            "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉",
+        ]
+
+        /// Small enough to stand without brackets after / or √.
+        static func bracketed(_ s: String) -> String {
+            let t = s.trimmingCharacters(in: .whitespaces)
+            return t.contains(where: { " +-−×÷/=".contains($0) }) ? "(" + t + ")" : t
+        }
+
+        static func mapped(_ s: String, _ table: [Character: Character]) -> String? {
+            let t = s.trimmingCharacters(in: .whitespaces)
+            guard !t.isEmpty else { return nil }
+            var out = ""
+            for ch in t { guard let m = table[ch] else { return nil }; out.append(m) }
+            return out
+        }
 
         static let functions: [String: String] = [
             "sin": "sin", "cos": "cos", "tan": "tan", "arcsin": "asin", "arccos": "acos", "arctan": "atan",
@@ -57,7 +88,7 @@ public enum ScannedMath {
         mutating func sequence(until end: Character?) -> String {
             var out = ""
             while true {
-                skipSpace()
+                if !display { skipSpace() }
                 guard i < c.count else { return out }
                 if let end, c[i] == end { i += 1; return out }
                 out += piece()
@@ -76,9 +107,15 @@ public enum ScannedMath {
             let ch = c[i]
             i += 1
             switch ch {
-            case "{": return "(" + sequence(until: "}") + ")"
-            case "^": return "^(" + argument() + ")"
-            case "_": _ = argument(); return ""          // subscripts carry no value here
+            case "{": return display ? sequence(until: "}") : "(" + sequence(until: "}") + ")"
+            case "^":
+                let a = argument()
+                guard display else { return "^(" + a + ")" }
+                return Self.mapped(a, Self.superscripts) ?? "^" + Self.bracketed(a)
+            case "_":
+                let a = argument()
+                guard display else { return "" }          // subscripts carry no value in an expression
+                return Self.mapped(a, Self.subscripts) ?? "_" + a
             case "\\": return command()
             default: return String(ch)
             }
@@ -91,6 +128,28 @@ public enum ScannedMath {
                 while i < c.count, c[i].isLetter { name.append(c[i]); i += 1 }
             } else {
                 name = String(c[i]); i += 1
+            }
+            if display {
+                switch name {
+                case "frac", "dfrac", "tfrac":
+                    let a = argument(), b = argument()
+                    return Self.bracketed(a) + "/" + Self.bracketed(b)
+                case "sqrt":
+                    skipSpace()
+                    var index = ""
+                    if i < c.count, c[i] == "[" {
+                        i += 1
+                        let n = sequence(until: "]")
+                        index = Self.mapped(n, Self.superscripts) ?? n
+                    }
+                    return index + "√" + Self.bracketed(argument())
+                case "times", "cdot", "ast": return "×"
+                case "div": return "÷"
+                case "text", "textrm", "mathrm", "textbf", "mathbf", "textit", "operatorname": return argument()
+                case ",", ";", ":", " ", "quad", "qquad", "\\": return " "
+                default:
+                    if let sym = Self.symbols[name] { return sym }
+                }
             }
             switch name {
             case "frac", "dfrac", "tfrac": return "(" + argument() + ")/(" + argument() + ")"
@@ -110,6 +169,7 @@ public enum ScannedMath {
             default:
                 if Self.dropped.contains(name) { return "" }
                 if let fn = Self.functions[name] {
+                    if display { return name }
                     skipSpace()
                     // "\sin(x)" carries its own brackets; "\sin x" and "\sin{x}" get them here.
                     if i < c.count, c[i] == "(" { return fn }

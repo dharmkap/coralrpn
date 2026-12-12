@@ -136,10 +136,11 @@ final class CoralAIService {
                 let session = LanguageModelSession(instructions: """
                 Explain the following scientific calculator computation clearly in 2-4 short steps.
                 Be accurate, concise, and helpful for an engineering/math student.
+                Write plain text with Unicode math (×, ÷, √, π, x², fractions as a/b). Do not use LaTeX.
                 """)
                 let prompt = "Mode: \(record.mode.rawValue)\nExpression: \(record.expression)\nResult: \(record.formattedResult)"
                 let reply = try await session.respond(to: prompt).content
-                return (reply, true)
+                return (LaTeXText.readable(reply), true)  // the model writes LaTeX anyway at times
             } catch {
                 // Fallback below
             }
