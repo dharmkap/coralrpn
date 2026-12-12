@@ -166,3 +166,17 @@ func units() {
     #expect(s.state.stack.last?.value == "2,000 m")
     #expect(s.queryJSON("{}").contains("bridgeError"))
 }
+
+@Test("STAT: summary, regression, distributions, push a result")
+func stats() {
+    var s = BridgeSession()
+    let r = s.queryJSON(#"{"stats":{"xs":"1, 2, 3, 4, 5","ys":"2 4 6 8 10","model":"Linear (a + bx)"}}"#)
+    #expect(r.contains(#"{"label":"Mean (x̄)","push":3,"value":"3"}"#))
+    #expect(r.contains(#""label":"R²","push":1"#))
+    #expect(s.queryJSON(#"{"stats":{"xs":"","ys":"","model":"x"}}"#).contains(#""summary""#) == false)
+    let d = s.queryJSON(#"{"distribution":{"kind":0,"x":"0","p1":"0","p2":"1"}}"#)
+    #expect(d.contains(#""label":"CDF P(X ≤ x)","push":0.5,"value":"0.5""#))
+    #expect(s.queryJSON(#"{"distribution":{"kind":0,"x":"0","p1":"0","p2":"0"}}"#) == #"{"rows":null}"#)
+    _ = s.performJSON(#"{"pushNumber":{"value":0.5}}"#)
+    #expect(s.state.stack.last?.value == "1/2" || s.state.stack.last?.value == "0.5")
+}

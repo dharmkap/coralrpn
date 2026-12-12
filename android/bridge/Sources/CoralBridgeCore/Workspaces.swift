@@ -11,11 +11,17 @@ public enum BridgeQuery: Decodable {
     case units
     /// A quick conversion preview: the formatted result, or null if the units don't match.
     case convert(value: String, from: String, to: String)
+    /** STAT "Data & Fit": lists as typed (comma, space or newline separated) and a regression model. */
+    case stats(xs: String, ys: String, model: String)
+    /** STAT "Distributions": kind 0 normal (x, μ, σ), 1 binomial (k, n, p), 2 Poisson (k, λ). */
+    case distribution(kind: Int, x: String, p1: String, p2: String)
 }
 
 public enum BridgeCommand: Decodable {
     case pushConversion(value: String, from: String, to: String)
     case pushConstant(symbol: String)
+    /** A STAT result, pushed as iOS does: the Double converted to an exact decimal. */
+    case pushNumber(value: Double)
 }
 
 extension BridgeSession {
@@ -28,6 +34,10 @@ extension BridgeSession {
             return Self.encode(UnitsReply(engine: engine))
         case .convert(let value, let from, let to):
             return Self.encode(["result": Self.conversion(value, from, to).map { engine.format(.quantity($0)) }])
+        case .stats(let xs, let ys, let model):
+            return Self.encode(StatsReply(xs: StatsReply.list(xs), ys: StatsReply.list(ys), model: model))
+        case .distribution(let kind, let x, let p1, let p2):
+            return Self.encode(["rows": StatsReply.distribution(kind, x, p1, p2)])
         }
     }
 
@@ -41,6 +51,8 @@ extension BridgeSession {
             if let c = UnitCatalog.physicalConstants.first(where: { $0.symbol == symbol }) {
                 perform(.pushValue(.quantity(c.quantity)))
             }
+        case .pushNumber(let value):
+            if value.isFinite { perform(.pushValue(CalcValue(BigDecimal(value)))) }
         }
         return true
     }
@@ -63,5 +75,62 @@ struct UnitsReply: Encodable {
 
     init(engine: CalculatorEngine) {
         if let d = engine.currentValue.decimalValue, !d.isZero { x = d.description } else { x = "" }
+    }
+}
+
+/// STAT rows as iOS shows them: label, value formatted %.6g, and the number to push (if any).
+struct StatsReply: Encodable {
+    struct Row: Encodable {
+        var label: String, value: String, push: Double?
+        init(_ label: String, _ value: String, push: Double? = nil) {
+            self.label = label; self.value = value; self.push = push.flatMap { $0.isFinite ? $0 : nil }
+        }
+        init(_ label: String, number: Double) { self.init(label, StatsReply.fmt(number), push: number) }
+    }
+    var models = RegressionKind.allCases.map(\.rawValue)
+    var summary: [Row]?
+    var regression: [Row]?
+
+    init(xs: [Double], ys: [Double], model: String) {
+        let f = Self.fmt
+        if let s = StatisticsEngine.oneVar(xs) {
+            summary = [
+                Row("n", "\(s.count)"),
+                Row("Mean (x̄)", number: s.mean),
+                Row("Sample σ (sₓ)", number: s.sampleStdDev),
+                Row("Pop σ (σₓ)", number: s.populationStdDev),
+                Row("Min / Median / Max", "\(f(s.min)) / \(f(s.median)) / \(f(s.max))"),
+                Row("Q1 / Q3 / IQR", "\(f(s.q1)) / \(f(s.q3)) / \(f(s.iqr))"),
+            ]
+        }
+        if let kind = RegressionKind(rawValue: model), let r = StatisticsEngine.regression(kind, xs: xs, ys: ys) {
+            regression = [Row("Equation", r.equation), Row("R²", number: r.rSquared)]
+        }
+    }
+
+    static func fmt(_ d: Double) -> String { String(format: "%.6g", d) }
+
+    static func list(_ s: String) -> [Double] {
+        s.split(whereSeparator: { $0 == "," || $0 == " " || $0 == "\n" }).compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+    }
+
+    static func distribution(_ kind: Int, _ x: String, _ p1: String, _ p2: String) -> [Row]? {
+        switch kind {
+        case 0:
+            guard let x = Double(x), let mu = Double(p1), let sig = Double(p2), sig > 0 else { return nil }
+            let cdf = StatisticsEngine.normalCDF(x: x, mean: mu, stdDev: sig)
+            return [Row("PDF f(x)", number: StatisticsEngine.normalPDF(x: x, mean: mu, stdDev: sig)),
+                    Row("CDF P(X ≤ x)", number: cdf), Row("Upper Tail P(X > x)", number: 1 - cdf)]
+        case 1:
+            guard let k = Int(x), let n = Int(p1), let p = Double(p2) else { return nil }
+            return [Row("PMF P(X = k)", number: StatisticsEngine.binomialPMF(k: k, n: n, p: p)),
+                    Row("CDF P(X ≤ k)", number: StatisticsEngine.binomialCDF(k: k, n: n, p: p))]
+        case 2:
+            guard let k = Int(x), let lam = Double(p1), lam > 0 else { return nil }
+            return [Row("PMF P(X = k)", number: StatisticsEngine.poissonPMF(k: k, lambda: lam)),
+                    Row("CDF P(X ≤ k)", number: StatisticsEngine.poissonCDF(k: k, lambda: lam))]
+        default:
+            return nil
+        }
     }
 }

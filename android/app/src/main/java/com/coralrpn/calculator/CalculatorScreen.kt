@@ -71,6 +71,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
         "settings" -> { SettingsScreen(vm) { screen = "calculator" }; return }
         "history" -> { HistoryScreen(vm) { screen = "calculator" }; return }
         "units" -> { UnitsScreen(vm) { screen = "calculator" }; return }
+        "stats" -> { StatsScreen(vm) { screen = "calculator" }; return }
     }
     // Hardware keyboard (Chromebooks, Bluetooth keyboards) while the calculator is showing.
     val focus = remember { FocusRequester() }
@@ -348,7 +349,7 @@ internal fun keypadLayout(isRpn: Boolean): KeypadLayout {
         listOf(
             Key("±", Action.op("toggleSign"), KeyStyle.Digit, "|x|", Action.op("abs")),
             digit("0", "MAT"), Key(".", Action.digit("."), KeyStyle.Digit, "UNIT", shiftScreen = "units"),
-            Key("+", Action.op("add"), KeyStyle.Operator, "STAT", null),
+            Key("+", Action.op("add"), KeyStyle.Operator, "STAT", shiftScreen = "stats"),
             if (isRpn) exactDecimal else Key("=", Action.op("evaluate"), KeyStyle.Primary, "ANS", Action.constant("ANS")),
         ),
     )
