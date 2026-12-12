@@ -33,6 +33,7 @@ internal class CoralColors(val dark: Boolean) {
     val lcdMutedInk = rgb(0.42f, 0.44f, 0.43f)
     val lcdAccentInk = rgb(0.68f, 0.18f, 0.12f)
     val lcdDivider = Color(0x29000000)
+    val lcdChipFill = Color(0x14000000)
 
     /** A keycap's top-to-bottom gradient and its glyph colour. */
     class Cap(val gradient: List<Color>, val glyph: Color)

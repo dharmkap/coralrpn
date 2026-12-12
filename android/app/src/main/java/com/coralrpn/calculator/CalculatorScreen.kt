@@ -63,6 +63,7 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.input.key.type
@@ -110,7 +111,8 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
         "finance" -> { FinanceScreen(vm) { screen = "calculator" }; return }
         "graph" -> { GraphScreen(vm) { screen = "calculator" }; return }
         "programs" -> { ProgramsScreen(vm) { screen = "calculator" }; return }
-        "ai" -> { AiScreen(vm) { screen = "calculator" }; return }
+        "ai" -> { AiScreen(vm, onClose = { screen = "calculator" }, onScan = { screen = "scanner" }); return }
+        "scanner" -> { ScannerScreen(vm, onClose = { screen = "ai" }, onDone = { screen = "calculator" }); return }
     }
     // Hardware keyboard (Chromebooks, Bluetooth keyboards) while the calculator is showing.
     val focus = remember { FocusRequester() }
@@ -144,7 +146,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(0.37f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         modeBar()
-                        Lcd(state, Modifier.weight(1f), helpMode, vm::perform)
+                        Lcd(state, Modifier.weight(1f), helpMode, vm, inspect)
                     }
                     Keypad(state, vm, Modifier.weight(0.63f).fillMaxHeight().keypadDeck(toLeftEdge = false), compact = true, helpMode, inspect, onOpen = { screen = it })
                 }
@@ -152,7 +154,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
                 val keypadHeight = min(KeypadFullHeight, maxHeight * 0.72f)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     modeBar()
-                    Lcd(state, Modifier.weight(1f), helpMode, vm::perform)
+                    Lcd(state, Modifier.weight(1f), helpMode, vm, inspect)
                     Keypad(state, vm, Modifier.height(keypadHeight).keypadDeck(toLeftEdge = true), compact = keypadHeight < KeypadFullHeight * 0.85f, helpMode, inspect, onOpen = { screen = it })
                 }
             }
@@ -210,7 +212,8 @@ private fun Segments(options: List<String>, selected: String, onSelect: (String)
 }
 
 @Composable
-private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, onCursor: (String) -> Unit) {
+private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, vm: CalculatorViewModel, inspect: (String, String?) -> Unit) {
+    val onCursor: (String) -> Unit = vm::perform
     val colors = CoralColors.current
     val shape = RoundedCornerShape(10.dp)
     Column(
@@ -224,11 +227,12 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, onCu
                 color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth().background(ShiftAmber).padding(horizontal = 12.dp, vertical = 4.dp))
         }
+        Annunciators(state, vm, helpMode, inspect)
         // Bottom-anchored: when the LCD is short, upper stack levels scroll off, never X.
-        Box(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 6.dp), contentAlignment = Alignment.BottomCenter) {
         Column(
             Modifier.verticalScroll(rememberScrollState(), reverseScrolling = true),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
             if (state.isRpn) {
                 state.stack.forEach { (label, value) ->
@@ -300,6 +304,42 @@ private fun StatusBanner(state: DisplayState) {
     }
 }
 
+/**
+ * iOS's annunciator strip: angle, number format, EXACT/FLT and base, each a chip that cycles its
+ * setting (or opens its help in ? mode).
+ */
+@Composable
+private fun Annunciators(state: DisplayState, vm: CalculatorViewModel, helpMode: Boolean, inspect: (String, String?) -> Unit) {
+    val colors = CoralColors.current
+    val s = state.settings
+    @Composable
+    fun Chip(text: String, helpKey: String, highlighted: Boolean = false, action: () -> Unit) {
+        Text(
+            text, fontFamily = FontFamily.Monospace, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp,
+            color = if (highlighted) colors.lcdAccentInk else colors.lcdSecondaryInk,
+            modifier = Modifier.clip(RoundedCornerShape(4.dp))
+                .background(if (highlighted) colors.lcdAccentInk.copy(alpha = 0.14f) else colors.lcdChipFill)
+                .clickable { if (helpMode) inspect(helpKey, null) else action() }
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+        )
+    }
+    fun next(all: List<String>, cur: String) = all[(all.indexOf(cur) + 1) % all.size]
+    val bases = listOf(10 to "DEC", 16 to "HEX", 8 to "OCT", 2 to "BIN")
+    val base = bases.firstOrNull { it.first == state.base }?.second ?: "DEC"
+    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Chip(state.angle, state.angle) { vm.setAngleMode(next(listOf("DEG", "RAD", "GRAD"), state.angle)) }
+        Chip(if (s.format == "NORM") "NORM" else "${s.format} ${s.places}", "FMT_${s.format}") {
+            vm.configure(s.copy(format = next(listOf("NORM", "FIX", "SCI", "ENG"), s.format)))
+        }
+        Chip(if (s.preferExact) "EXACT" else "FLT", if (s.preferExact) "EXACT" else "DEC_MODE") { vm.configure(s.copy(preferExact = !s.preferExact)) }
+        Chip(base, base, highlighted = state.base != 10) {
+            vm.perform(Action.convertBase(bases[(bases.indexOfFirst { it.first == state.base } + 1) % bases.size].first))
+        }
+        Spacer(Modifier.weight(1f))
+        Text(if (state.isRpn) "STACK" else "EXPR", fontFamily = FontFamily.Monospace, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = colors.lcdMutedInk)
+    }
+}
+
 @Composable
 private fun LcdLine(label: String, value: String, big: Boolean) {
     Row(verticalAlignment = Alignment.Bottom) {
@@ -310,7 +350,8 @@ private fun LcdLine(label: String, value: String, big: Boolean) {
         Text(
             value,
             fontFamily = FontFamily.Monospace,
-            fontSize = if (big) 36.sp else 20.sp,
+            fontSize = if (big) 32.sp else 20.sp,
+            lineHeight = 1.1.em,
             maxLines = 1,
             overflow = TextOverflow.StartEllipsis,
         )
