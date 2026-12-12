@@ -13,7 +13,7 @@ for pair in aarch64:arm64-v8a:aarch64-linux-android x86_64:x86_64:x86_64-linux-a
   IFS=: read -r arch abi ndk_triple <<<"$pair"
   out="app/src/main/jniLibs/$abi"
   mkdir -p "$out"
-  (cd bridge && swiftly run swift build +6.4.3 -c release --static-swift-stdlib \
+  (cd bridge && swiftly run swift build +6.4.3 -c release --static-swift-stdlib --product CoralBridge \
      --swift-sdk "$arch-unknown-linux-android26" --scratch-path "$SCRATCH/$arch")
   "$NDK_BIN/llvm-strip" --strip-unneeded -o "$out/libCoralBridge.so" "$SCRATCH/$arch/release/libCoralBridge.so"
   "$NDK_BIN/llvm-strip" --strip-unneeded -o "$out/libc++_shared.so" "$SYSROOT_LIB/$ndk_triple/libc++_shared.so"
