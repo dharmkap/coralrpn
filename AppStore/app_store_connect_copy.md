@@ -27,7 +27,7 @@ Words already in the app name or subtitle (rpn, exact, math, graph, units, ai) a
 ---
 
 ## What's New in This Version (max 4,000 chars)
-1.0.0 is being withdrawn without release, so 1.0.1 is the first version on the App Store, and App Store Connect has no What's New field for an app's first version. Kept here for reference: it lists what changed since the 1.0.0 build reviewers saw.
+Required for 1.0.1: 1.0.0 (4) was released, then removed from sale, so 1.0.1 ships as an update. Paste the text below into What's New in This Version.
 
 ```
 • logᵧx: 2nd + 9 is now the logarithm of X to any base Y (it was log₂). Coral AI understands "log base 3 of 81" too.
