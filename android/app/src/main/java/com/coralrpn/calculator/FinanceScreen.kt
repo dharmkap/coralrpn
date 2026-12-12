@@ -41,7 +41,7 @@ import org.json.JSONObject
 @Composable
 fun FinanceScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(0) }
-    Workspace("Finance & Polynomial", onClose) {
+    Workspace("Finance & Polynomial", onClose, help = WorkspaceHelp.Finance) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
             listOf("TVM Finance", "Polynomial").forEachIndexed { i, label ->
                 SegmentedButton(selected = tab == i, onClick = { tab = i }, shape = SegmentedButtonDefaults.itemShape(i, 2), icon = {}) { Text(label) }

@@ -104,7 +104,7 @@ fun ProgramsScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
         }
     }
 
-    Workspace("Programs & Formulas", onClose, actions = {
+    Workspace("Programs & Formulas", onClose, help = WorkspaceHelp.Programs, actions = {
         var open by remember { mutableStateOf(false) }
         Box {
             TextButton({ open = true }, Modifier.semantics { contentDescription = "Share or Import" }) { Text("⋮") }

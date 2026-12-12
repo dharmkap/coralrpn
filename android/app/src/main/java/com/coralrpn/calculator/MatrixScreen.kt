@@ -58,7 +58,7 @@ fun MatrixScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
     fun request(op: String) = JSONObject().put("op", op)
         .put("a", JSONArray(a.map(::JSONArray))).put("b", JSONArray(b.map(::JSONArray)))
 
-    Workspace("Matrices & Vectors", onClose) {
+    Workspace("Matrices & Vectors", onClose, help = WorkspaceHelp.Matrix) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {

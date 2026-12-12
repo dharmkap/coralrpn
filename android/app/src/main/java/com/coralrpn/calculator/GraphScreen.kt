@@ -71,7 +71,7 @@ private val DefaultBounds = listOf(-8.0, 8.0, -5.0, 5.0)
 @Composable
 fun GraphScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(0) }
-    Workspace("Graphing & Solver", onClose) {
+    Workspace("Graphing & Solver", onClose, help = WorkspaceHelp.Graph) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
             listOf("2D Graph", "Numerical Solver").forEachIndexed { i, label ->
                 SegmentedButton(selected = tab == i, onClick = { tab = i }, shape = SegmentedButtonDefaults.itemShape(i, 2), icon = {}) { Text(label) }

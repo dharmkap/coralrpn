@@ -63,7 +63,7 @@ fun UnitsScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
     }
     var tab by rememberSaveable { mutableStateOf(0) }
     var search by rememberSaveable { mutableStateOf("") }
-    Workspace("Units & Constants", onClose) {
+    Workspace("Units & Constants", onClose, help = WorkspaceHelp.Units) {
         val data = catalog ?: return@Workspace
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             listOf("Units", "Constants").forEachIndexed { i, label ->

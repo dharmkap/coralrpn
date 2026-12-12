@@ -51,7 +51,7 @@ internal fun JSONArray?.resultRows(): List<ResultRow>? = this?.let { a ->
 fun StatsScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(0) }
     val push = { v: Double -> vm.perform(JSONObject().put("pushNumber", JSONObject().put("value", v)).toString()); onClose() }
-    Workspace("Statistics & Probability", onClose) {
+    Workspace("Statistics & Probability", onClose, help = WorkspaceHelp.Stats) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
             listOf("Data & Fit", "Distributions").forEachIndexed { i, label ->
                 SegmentedButton(selected = tab == i, onClick = { tab = i }, shape = SegmentedButtonDefaults.itemShape(i, 2), icon = {}) { Text(label) }
