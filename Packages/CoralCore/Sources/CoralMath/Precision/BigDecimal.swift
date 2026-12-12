@@ -369,7 +369,7 @@ public struct BigDecimal: Sendable, Hashable, Comparable, Codable, CustomStringC
         let neg = isNegative
         let a = magnitude
         let p = precision + 6
-        var x = BigDecimal(Darwin.cbrt(a.doubleValue))
+        var x = BigDecimal(Foundation.cbrt(a.doubleValue))
         if x.isZero { x = .one }
         let three = BigDecimal(3)
         let two = BigDecimal.two
