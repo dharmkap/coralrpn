@@ -23,6 +23,8 @@ android {
 
     // The golden vectors the Swift engine wrote (android/bridge, coral-golden).
     sourceSets.named("androidTest") { assets.directories += "../../shared/golden" }
+    // Key help text: CoralCore's key-help.json, the file iOS reads, copied in at build time.
+    sourceSets.named("main") { assets.directories += "build/generated/keyhelp" }
 
     buildTypes {
         release {
@@ -32,6 +34,12 @@ android {
     }
     buildFeatures { compose = true }
 }
+
+val copyKeyHelp by tasks.registering(Copy::class) {
+    from("../../Packages/CoralCore/Sources/CoralEngine/Help/key-help.json")
+    into(layout.buildDirectory.dir("generated/keyhelp"))
+}
+tasks.named("preBuild") { dependsOn(copyKeyHelp) }
 
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))

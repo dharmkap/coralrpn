@@ -85,8 +85,6 @@ private val SamplePrompts = listOf(
     "15% of 240",
 )
 
-/** The amber of iOS's 2nd-function labels, used for the RPN keystrokes heading as on iOS. */
-private val ShiftAmber = Color(0xFFC77C02)
 
 /** Coral AI, as on iOS: plain-English questions answered by Coral's own solver, with RPN keystrokes. */
 @Composable
