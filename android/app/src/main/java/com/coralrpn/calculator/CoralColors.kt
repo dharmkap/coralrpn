@@ -17,6 +17,9 @@ internal class CoralColors(val dark: Boolean) {
     val pillInk = c(rgb(0.10f, 0.12f, 0.16f), Color(0xFAFFFFFF))
     val keyBorder = c(Color(0x1A000000), Color(0x17FFFFFF))
     val deckDivider = c(Color(0x1C000000), Color(0x17FFFFFF))
+    /** The keypad's faceplate, darker than the chassis around the display. */
+    val deckTop = c(rgb(0.845f, 0.858f, 0.880f), rgb(0.165f, 0.174f, 0.190f))
+    val deckBottom = c(rgb(0.785f, 0.802f, 0.828f), rgb(0.112f, 0.118f, 0.132f))
 
     val amber = c(rgb(0.62f, 0.33f, 0f), rgb(0.965f, 0.675f, 0.19f))
     val amberBright = c(rgb(0.76f, 0.41f, 0f), rgb(1f, 0.80f, 0.34f))

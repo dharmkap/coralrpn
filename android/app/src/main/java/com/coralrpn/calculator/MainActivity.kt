@@ -1,5 +1,6 @@
 package com.coralrpn.calculator
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -34,6 +35,9 @@ class MainActivity : ComponentActivity() {
             DisposableEffect(dark) {
                 val style = SystemBarStyle.auto(Color.Transparent.toArgb(), Color.Transparent.toArgb()) { dark }
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                // No white scrim behind 3-button navigation: the keypad deck runs to the bottom edge, as on
+                // iOS, and the bar's icons already follow the theme.
+                if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
                 onDispose {}
             }
             CoralTheme(dark) { CalculatorScreen(vm) }

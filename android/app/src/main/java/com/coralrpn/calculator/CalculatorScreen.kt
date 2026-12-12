@@ -10,6 +10,9 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -143,14 +146,14 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
                         modeBar()
                         Lcd(state, Modifier.weight(1f), helpMode, vm::perform)
                     }
-                    Keypad(state, vm, Modifier.weight(0.63f).fillMaxHeight(), compact = true, helpMode, inspect, onOpen = { screen = it })
+                    Keypad(state, vm, Modifier.weight(0.63f).fillMaxHeight().keypadDeck(toLeftEdge = false), compact = true, helpMode, inspect, onOpen = { screen = it })
                 }
             } else {
                 val keypadHeight = min(KeypadFullHeight, maxHeight * 0.72f)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     modeBar()
                     Lcd(state, Modifier.weight(1f), helpMode, vm::perform)
-                    Keypad(state, vm, Modifier.height(keypadHeight), compact = keypadHeight < KeypadFullHeight * 0.85f, helpMode, inspect, onOpen = { screen = it })
+                    Keypad(state, vm, Modifier.height(keypadHeight).keypadDeck(toLeftEdge = true), compact = keypadHeight < KeypadFullHeight * 0.85f, helpMode, inspect, onOpen = { screen = it })
                 }
             }
         }
@@ -250,6 +253,23 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, onCu
         }
         }
     } }
+}
+
+/**
+ * iOS's keypad faceplate: a gradient a little darker than the chassis, behind the keypad and out to
+ * the screen's edges and bottom (under the navigation bar). In landscape it stops at the keypad's left.
+ */
+@Composable
+private fun Modifier.keypadDeck(toLeftEdge: Boolean): Modifier {
+    val colors = CoralColors.current
+    return drawBehind {
+        val over = 200.dp.toPx()  // past the screen padding and system bars; the window clips it
+        val top = -6.dp.toPx()
+        val left = if (toLeftEdge) -over else -6.dp.toPx()
+        drawRect(Brush.verticalGradient(listOf(colors.deckTop, colors.deckBottom), startY = top, endY = size.height),
+            topLeft = Offset(left, top), size = Size(size.width - left + over, size.height - top + over))
+        drawRect(colors.deckDivider, topLeft = Offset(left, top), size = Size(size.width - left + over, 1.dp.toPx()))
+    }
 }
 
 /** iOS's red REC strip: the macro being recorded, its step count, Save and Cancel. */
