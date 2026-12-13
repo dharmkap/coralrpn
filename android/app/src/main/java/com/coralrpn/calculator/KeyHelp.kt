@@ -158,7 +158,7 @@ fun QuickGuideSheet(onDismiss: () -> Unit) {
             "**ALG:** type full expressions with parentheses and live preview, then tap `=`. Example: `sin(30) + 5!`",
         ),
         "Workspaces, AI, Scanner & Explanations" to listOf(
-            "The palette strip above the keys opens MAT, UNIT, STAT, GRAPH, FIN, PROG and AI; CPLX and BASE swap in extra keys. Each workspace has its own ? help.",
+            "The palette strip above the keys opens MAT, POLY, UNIT, STAT, GRAPH, FIN, PROG and AI; CPLX and BASE swap in extra keys. Each workspace has its own ? help.",
             "Open **AI** to ask math, unit or finance questions in plain English, see the RPN keystrokes, and push verified results to `X`.",
             "Tap the **scanner icon** inside **AI** to read a printed or handwritten equation from the camera or a photo. On phones with **Gemini Nano**, Google's on-device AI model reads it, fractions, π and √ included; otherwise text recognition does. Check the recognized expression before using it: handwriting can be misread.",
             "Tap the **✨ button** next to any entry in **History** for an explanation: written by **Gemini Nano** on phones that have it, otherwise a step-by-step breakdown.",

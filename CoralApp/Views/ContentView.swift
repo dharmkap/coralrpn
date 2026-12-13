@@ -87,6 +87,8 @@ struct ContentView: View {
                 GraphView(vm: vm)
             case .finance:
                 FinanceSolverView(vm: vm)
+            case .poly:
+                PolynomialView(vm: vm)
             case .matrix:
                 MatrixView(vm: vm)
             case .stats:
@@ -225,6 +227,8 @@ struct ContentView: View {
             vm.activeSheet = .matrix
         case "finance":
             vm.activeSheet = .finance
+        case "poly", "poly_help":
+            vm.activeSheet = .poly
         case "programs_formulas", "programs_macros":
             vm.activeSheet = .programs
         case "scanner":

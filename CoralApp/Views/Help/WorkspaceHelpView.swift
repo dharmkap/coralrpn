@@ -6,6 +6,7 @@ enum WorkspaceHelpTopic: String {
     case stats
     case graph
     case finance
+    case poly
     case programs
     case ai
 
@@ -15,7 +16,8 @@ enum WorkspaceHelpTopic: String {
         case .units: return "Units & Constants Help"
         case .stats: return "Statistics Help"
         case .graph: return "Graph & Solver Help"
-        case .finance: return "Finance & Polynomial Help"
+        case .finance: return "Finance (TVM) Help"
+        case .poly: return "Polynomial Help"
         case .programs: return "Programs & Formulas Help"
         case .ai: return "Coral AI & Scanner Help"
         }
@@ -32,7 +34,9 @@ enum WorkspaceHelpTopic: String {
         case .graph:
             return "Plot multiple y = f(x) curves simultaneously with drag-to-pan, pinch-to-zoom and trace, or switch to Numerical Solver for root-finding, derivatives, and definite integrals."
         case .finance:
-            return "Solve Time Value of Money (TVM) loans and investments, or find all real and complex roots of Quadratic and Cubic polynomials."
+            return "Solve Time Value of Money (TVM) problems for loans, mortgages, savings and investments: fill in any four of N, I/Y, PV, PMT and FV and solve the fifth."
+        case .poly:
+            return "Solve quadratic and cubic equations for every real and complex root, push any root to the stack, or send the polynomial to GRAPH to see it."
         case .programs:
             return "Create reusable multi-parameter Algebraic formulas or run classic RPN keystroke programs directly on your live stack."
         case .ai:
@@ -58,6 +62,13 @@ enum WorkspaceHelpTopic: String {
                 ("A ×₃ B", "Cross product of two 3-entry vectors. Gives a vector perpendicular to both."),
                 ("‖A‖", "Length of A: the Euclidean norm for a vector, the Frobenius norm (square root of the sum of all squared entries) for a matrix."),
                 ("tr(A)", "Trace of A: the sum of the diagonal entries. A must be square.")
+            ]
+        case .poly:
+            return [
+                ("Quadratic / Cubic", "Picks the equation: ax² + bx + c = 0 or ax³ + bx² + cx + d = 0. Enter the coefficients a, b, c (and d); a must not be 0."),
+                ("Solve Roots", "Finds every root: 2 for a quadratic, 3 for a cubic, counting a repeated root twice. Complex roots come in conjugate pairs p ± qi."),
+                ("Push", "Sends that root to X (RPN) or ANS (Algebraic) and returns to the calculator. A complex root arrives as a complex number."),
+                ("Graph", "Opens GRAPH with y = your polynomial plotted. The real roots are where the curve crosses the x-axis; tap the curve to trace it.")
             ]
         default:
             return []
@@ -93,7 +104,17 @@ enum WorkspaceHelpTopic: String {
             return [
                 ("TVM Sign Convention", "Follows standard cash-flow signs: money you receive (e.g., a loan PV = +400000) is positive; money you pay out (e.g., monthly PMT = −2528.27) is negative."),
                 ("Solving Any TVM Variable", "Fill in any 4 of N, I/Y, PV, PMT, and FV, set Payments/Year and End/Begin mode, then tap Solve next to the 5th field. Tap the arrow icon to push any value straight to X."),
-                ("Quadratic & Cubic Roots", "Switch to Polynomial, enter coefficients a, b, c (and d for cubic), and tap Solve Roots. Both real and complex conjugate roots (a + bi) are computed and can be pushed to the stack.")
+                ("Quadratic & Cubic Roots", "The polynomial root solver has its own POLY tab on the palette strip.")
+            ]
+        case .poly:
+            return [
+                ("Quadratic Formula", "For ax² + bx + c = 0:\n\nx = (−b ± √(b² − 4ac)) / 2a"),
+                ("The Discriminant", "Δ = b² − 4ac tells you what kind of roots to expect:\n• Δ > 0: two different real roots\n• Δ = 0: one repeated real root, x = −b / 2a\n• Δ < 0: two complex conjugate roots, −b/2a ± (√(−Δ) / 2a)·i"),
+                ("Vertex & Axis of Symmetry", "The parabola y = ax² + bx + c turns at x = −b / 2a, its axis of symmetry. It opens upward when a > 0 and downward when a < 0."),
+                ("Sum & Product of Roots", "Vieta's formulas let you check an answer.\nQuadratic: x₁ + x₂ = −b/a and x₁·x₂ = c/a.\nCubic: x₁ + x₂ + x₃ = −b/a, x₁x₂ + x₁x₃ + x₂x₃ = c/a and x₁·x₂·x₃ = −d/a."),
+                ("How Cubics Are Solved", "Substituting x = t − b/3a gives t³ + pt + q = 0, with p = (3ac − b²) / 3a² and q = (2b³ − 9abc + 27a²d) / 27a³. Then Δ = q²/4 + p³/27:\n• Δ > 0: one real root and a complex pair (Cardano's formula)\n• Δ = 0: all real, at least two equal\n• Δ < 0: three different real roots (trigonometric method)\nEvery cubic has at least one real root."),
+                ("Worked Examples", "x² − 3x + 2 = 0 → 2, 1\nx² − 4x + 4 = 0 → 2, 2 (Δ = 0)\nx² + 2x + 5 = 0 → −1 + 2i, −1 − 2i\nx³ − 6x² + 11x − 6 = 0 → 3, 1, 2\nx³ − 3x + 2 = 0 → −2, 1, 1"),
+                ("Decimal Roots", "Roots are found numerically, so an irrational root shows as a decimal: x² − 2 = 0 gives 1.41421356237, not √2.")
             ]
         case .programs:
             return [

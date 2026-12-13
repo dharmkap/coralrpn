@@ -74,7 +74,7 @@ fun WelcomeSplash(onContinue: (hide: Boolean) -> Unit) {
                     Feature(Icons.Default.TouchApp, Color(0xFF007AFF), "Long-Press Shifted Keys & ? Help",
                         "Press and hold any key to trigger its amber function directly, or tap ? in the top bar to inspect any key.")
                     Feature(Icons.Default.AutoAwesome, Color(0xFFAF52DE), "On-Device AI & Workspaces",
-                        "Long-press 2nd for the AI Solver & Camera Scanner, or use Graph, Matrix, Units, Stats, Finance, and Macros.")
+                        "Long-press 2nd for the AI Solver & Camera Scanner, or use Graph, Polynomial, Matrix, Units, Stats, Finance, and Macros.")
                 }
             }
             Row(

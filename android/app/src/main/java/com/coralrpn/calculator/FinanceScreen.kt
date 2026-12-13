@@ -7,22 +7,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,27 +25,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-/** FIN, as on iOS: TVM solver (solve any field from the others) and quadratic/cubic roots. */
+/** FIN, as on iOS: the TVM solver (solve any field from the others). Polynomial roots are in POLY. */
 @Composable
 fun FinanceScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
-    var tab by rememberSaveable { mutableStateOf(0) }
-    Workspace("Finance & Polynomial", onClose, help = WorkspaceHelp.Finance) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-            listOf("TVM Finance", "Polynomial").forEachIndexed { i, label ->
-                SegmentedButton(selected = tab == i, onClick = { tab = i }, shape = SegmentedButtonDefaults.itemShape(i, 2), icon = {}) { Text(label) }
-            }
-        }
+    Workspace("Finance (TVM)", onClose, help = WorkspaceHelp.Finance) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (tab == 0) TvmTab(vm, onClose) else PolynomialTab(vm, onClose)
+            TvmTab(vm, onClose)
         }
     }
 }
@@ -106,50 +91,5 @@ private fun TvmTab(vm: CalculatorViewModel, onClose: () -> Unit) {
     if (status.isNotEmpty()) {
         SectionTitle("Result")
         Text(status, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary)
-    }
-}
-
-@Composable
-private fun PolynomialTab(vm: CalculatorViewModel, onClose: () -> Unit) {
-    var degree by rememberSaveable { mutableStateOf(2) }
-    val coeffs = rememberSaveable { mutableStateOf(mapOf("a" to "1", "b" to "-3", "c" to "2", "d" to "0")) }
-    var roots by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
-    var error by rememberSaveable { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
-    fun request() = JSONObject().put("degree", degree).also { q -> coeffs.value.forEach { (k, v) -> q.put(k, v) } }
-    SectionTitle("Degree")
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        listOf(2 to "Quadratic", 3 to "Cubic").forEachIndexed { i, (d, label) ->
-            SegmentedButton(selected = degree == d, onClick = { degree = d }, shape = SegmentedButtonDefaults.itemShape(i, 2), icon = {}) { Text(label) }
-        }
-    }
-    Text(if (degree == 2) "ax² + bx + c" else "ax³ + bx² + cx + d", fontFamily = FontFamily.Monospace,
-        color = MaterialTheme.colorScheme.onSurfaceVariant)
-    SectionTitle("Coefficients")
-    (if (degree == 2) listOf("a", "b", "c") else listOf("a", "b", "c", "d")).forEach { k ->
-        NumberField("$k =", coeffs.value.getValue(k)) { coeffs.value = coeffs.value + (k to it) }
-    }
-    Button(
-        onClick = {
-            scope.launch {
-                val r = vm.query(JSONObject().put("polynomial", request()).toString())
-                error = r.optString("error").ifEmpty { null }
-                roots = r.optJSONArray("roots")?.let { a -> (0 until a.length()).map(a::getString) } ?: emptyList()
-            }
-        },
-        modifier = Modifier.fillMaxWidth(),
-    ) { Text("Solve Roots") }
-    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-    if (roots.isNotEmpty()) {
-        SectionTitle("Roots")
-        roots.forEachIndexed { i, root ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("x${i + 1} =", fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(root, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f).padding(start = 8.dp))
-                OutlinedButton(onClick = {
-                    vm.perform(JSONObject().put("pushRoot", request().put("index", i)).toString()); onClose()
-                }) { Text("Push") }
-            }
-        }
     }
 }

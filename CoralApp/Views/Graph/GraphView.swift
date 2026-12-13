@@ -53,6 +53,14 @@ struct GraphView: View {
             }
             .navigationTitle("Graphing & Solver")
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                // POLY's Graph button: plot the polynomial it sent.
+                if let expression = vm.pendingGraphExpression {
+                    vm.pendingGraphExpression = nil
+                    tab = 0
+                    functions = [GraphFunctionItem(expression: expression, color: .accentColor)]
+                }
+            }
             #if DEBUG
             .onAppear {
                 if DebugDemo.name == "graph",

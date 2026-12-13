@@ -6,6 +6,7 @@ enum SoftMenuPalette: String, CaseIterable, Identifiable {
     case sci = "SCI"
     case cplx = "CPLX"
     case mat = "MAT"
+    case poly = "POLY"
     case unit = "UNIT"
     case base = "BASE"
     case stat = "STAT"
@@ -21,6 +22,7 @@ enum SoftMenuPalette: String, CaseIterable, Identifiable {
         case .sci: return "function"
         case .cplx: return "i.circle"
         case .mat: return "square.grid.3x3"
+        case .poly: return "x.squareroot"
         case .unit: return "ruler"
         case .base: return "number.square"
         case .stat: return "chart.bar"
@@ -62,6 +64,7 @@ enum ActiveSheet: Identifiable {
     case help
     case graph
     case finance
+    case poly
     case matrix
     case stats
     case units
@@ -82,6 +85,8 @@ final class CalculatorViewModel {
     var isSecondActive: Bool = false
     var activePalette: SoftMenuPalette = .sci
     var activeSheet: ActiveSheet? = nil
+    /// A y = f(x) expression for GRAPH to plot when it opens (POLY's Graph button); GRAPH clears it.
+    var pendingGraphExpression: String? = nil
     var copiedBannerVisible: Bool = false
     var isHelpInspectMode: Bool = false
     var inspectedKeyHelp: KeyHelpEntry? = nil
@@ -478,6 +483,7 @@ final class CalculatorViewModel {
         case .graph: activeSheet = .graph
         case .fin: activeSheet = .finance
         case .mat: activeSheet = .matrix
+        case .poly: activeSheet = .poly
         case .stat: activeSheet = .stats
         case .unit: activeSheet = .units
         case .prog: activeSheet = .programs

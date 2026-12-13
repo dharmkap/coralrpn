@@ -86,7 +86,7 @@ public enum TVMSolver {
     }
 }
 
-/// The FIN workspace's quadratic and cubic root solver (real and complex roots).
+/// The POLY workspace's quadratic and cubic root solver (real and complex roots).
 public enum PolynomialSolver {
     /// Roots of ax² + bx + c (degree 2) or ax³ + bx² + cx + d (degree 3), or an error message.
     public static func roots(degree: Int, a aText: String, b bText: String, c cText: String, d dText: String) -> Result<[CalcValue], PolynomialError> {
@@ -135,6 +135,35 @@ public enum PolynomialSolver {
             real(m * cos((phi + 2.0 * .pi) / 3.0) + shift),
             real(m * cos((phi + 4.0 * .pi) / 3.0) + shift),
         ])
+    }
+}
+
+extension PolynomialSolver {
+    /// The polynomial as a GRAPH expression, e.g. "x^2 - 3*x + 2", or nil if a coefficient is invalid or a is zero.
+    public static func graphExpression(degree: Int, a: String, b: String, c: String, d: String) -> String? {
+        let texts = degree == 3 ? [a, b, c, d] : [a, b, c]
+        let coeffs = texts.compactMap { Double($0.filter { !$0.isWhitespace }) }
+        guard coeffs.count == texts.count, coeffs.allSatisfy(\.isFinite), coeffs[0] != 0 else { return nil }
+        var out = ""
+        for (i, coeff) in coeffs.enumerated() where coeff != 0 {
+            let power = coeffs.count - 1 - i
+            let mag = abs(coeff)
+            let xPart = power == 1 ? "x" : "x^\(power)"
+            let body = power == 0 ? plain(mag) : (mag == 1 ? xPart : "\(plain(mag))*\(xPart)")
+            out += out.isEmpty ? (coeff < 0 ? "-" : "") + body : (coeff < 0 ? " - " : " + ") + body
+        }
+        return out
+    }
+
+    /// 2.0 → "2", 1e-05 → "1*10^(-5)": short, and no e-notation for GRAPH to mistake for Euler's e.
+    private static func plain(_ v: Double) -> String {
+        var text = "\(v)"
+        if text.hasSuffix(".0") { text.removeLast(2) }
+        guard let e = text.firstIndex(where: { $0 == "e" || $0 == "E" }) else { return text }
+        var mantissa = String(text[..<e])
+        if mantissa.hasSuffix(".0") { mantissa.removeLast(2) }
+        let exponent = Int(text[text.index(after: e)...]) ?? 0
+        return "\(mantissa)*10^(\(exponent))"
     }
 }
 

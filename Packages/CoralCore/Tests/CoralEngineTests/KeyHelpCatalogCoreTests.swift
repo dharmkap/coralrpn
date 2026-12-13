@@ -5,7 +5,7 @@ import Testing
 struct KeyHelpCatalogCoreTests {
     @Test("Loads every key from the bundled JSON")
     func loads() {
-        #expect(KeyHelpCatalog.entries.count == 129)
+        #expect(KeyHelpCatalog.entries.count == 130)
         for (key, d) in KeyHelpCatalog.entries {
             #expect(!d.title.isEmpty && !d.summary.isEmpty, "\(key)")
         }

@@ -56,7 +56,7 @@ struct WelcomeSplashView: View {
                             icon: "sparkles",
                             color: .purple,
                             title: "100% On-Device AI & Workspaces",
-                            detail: "Long-press 2nd for the AI Solver & Camera Scanner, or use Graph, Matrix, Units, Stats, Finance, and Macros."
+                            detail: "Long-press 2nd for the AI Solver & Camera Scanner, or use Graph, Polynomial, Matrix, Units, Stats, Finance, and Macros."
                         )
                     }
                     .padding(16)

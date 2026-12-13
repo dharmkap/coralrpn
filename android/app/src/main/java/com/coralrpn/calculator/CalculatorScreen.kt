@@ -160,6 +160,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     var screen by rememberSaveable { mutableStateOf("calculator") }
+    // POLY's Graph button: the polynomial GRAPH plots when it opens.
+    var graphSeed by rememberSaveable { mutableStateOf<String?>(null) }
     val prefs by vm.prefs.values.collectAsStateWithLifecycle()
     // iOS's welcome splash, once per launch until "Don't show this splash screen again".
     var splash by rememberSaveable { mutableStateOf(vm.prefs.values.value.showSplash) }
@@ -183,7 +185,8 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
         "stats" -> { StatsScreen(vm) { screen = "calculator" }; return }
         "matrix" -> { MatrixScreen(vm) { screen = "calculator" }; return }
         "finance" -> { FinanceScreen(vm) { screen = "calculator" }; return }
-        "graph" -> { GraphScreen(vm) { screen = "calculator" }; return }
+        "poly" -> { PolyScreen(vm, onClose = { screen = "calculator" }, onGraph = { graphSeed = it; screen = "graph" }); return }
+        "graph" -> { GraphScreen(vm, graphSeed) { graphSeed = null; screen = "calculator" }; return }
         "programs" -> { ProgramsScreen(vm) { screen = "calculator" }; return }
         "ai" -> { AiScreen(vm, onClose = { screen = "calculator" }, onScan = { screen = "scanner" }); return }
         "scanner" -> { ScannerScreen(vm, onClose = { screen = "ai" }, onDone = { screen = "calculator" }); return }
@@ -711,9 +714,9 @@ private fun Keypad(
 }
 
 /** Palette strip above the keys, in the iOS order. */
-internal val Palettes = listOf("SCI", "CPLX", "MAT", "UNIT", "BASE", "STAT", "GRAPH", "FIN", "PROG", "AI")
+internal val Palettes = listOf("SCI", "CPLX", "MAT", "POLY", "UNIT", "BASE", "STAT", "GRAPH", "FIN", "PROG", "AI")
 /** Palettes that open a workspace. */
-private val PaletteScreens = mapOf("MAT" to "matrix", "UNIT" to "units", "STAT" to "stats", "FIN" to "finance", "GRAPH" to "graph", "PROG" to "programs", "AI" to "ai")
+private val PaletteScreens = mapOf("MAT" to "matrix", "POLY" to "poly", "UNIT" to "units", "STAT" to "stats", "FIN" to "finance", "GRAPH" to "graph", "PROG" to "programs", "AI" to "ai")
 private const val PaletteStripHeight = 30
 
 @Composable

@@ -80,7 +80,7 @@ private val DefaultBounds = listOf(-8.0, 8.0, -5.0, 5.0)
 
 /** GRAPH, as on iOS: plot functions of x (pan, pinch, tap to trace) and a numerical solver. */
 @Composable
-fun GraphScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
+fun GraphScreen(vm: CalculatorViewModel, seed: String? = null, onClose: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(0) }
     Workspace("Graphing & Solver", onClose, help = WorkspaceHelp.Graph) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
@@ -88,15 +88,15 @@ fun GraphScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
                 SegmentedButton(selected = tab == i, onClick = { tab = i }, shape = SegmentedButtonDefaults.itemShape(i, 2), icon = {}) { Text(label) }
             }
         }
-        if (tab == 0) GraphTab(vm) else SolverTab(vm, onClose)
+        if (tab == 0) GraphTab(vm, seed) else SolverTab(vm, onClose)
     }
 }
 
 @Composable
-private fun GraphTab(vm: CalculatorViewModel) {
+private fun GraphTab(vm: CalculatorViewModel, seed: String?) {
     val palette = listOf(MaterialTheme.colorScheme.primary, Color(0xFF2E9E50), Color(0xFF8A4FD8), Color(0xFFE08A1E), Color(0xFFD9417F))
     // Each function: expression and whether it's plotted.
-    var functions by rememberSaveable { mutableStateOf(listOf("" to true)) }
+    var functions by rememberSaveable { mutableStateOf(listOf((seed ?: "") to true)) }
     var bounds by rememberSaveable { mutableStateOf(DefaultBounds) }
     var traceX by rememberSaveable { mutableStateOf<Double?>(null) }
     var ys by remember { mutableStateOf<List<List<Double?>>>(emptyList()) }

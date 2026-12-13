@@ -27,7 +27,7 @@ struct KeyHelpCatalogTests {
             // Constants & Memory
             "π", "e", "φ", "STO", "RCL", "M+", "M−", "MC",
             // Palette Tabs
-            "SCI", "CPLX", "MAT", "UNIT", "BASE", "STAT", "GRAPH", "FIN", "PROG", "AI",
+            "SCI", "CPLX", "MAT", "POLY", "UNIT", "BASE", "STAT", "GRAPH", "FIN", "PROG", "AI",
             // Display Annunciators & Base-N
             "RPN", "ALG", "DEG", "RAD", "GRAD", "EXACT", "DEC_MODE",
             "HEX", "DEC", "OCT", "BIN", "8b", "16b", "32b", "64b", "SGN", "UNS",

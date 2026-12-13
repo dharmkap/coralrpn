@@ -368,12 +368,12 @@
     "title" : "Fibonacci Number"
   },
   "FIN" : {
-    "algUsage" : "Push any solved value or root to ANS",
-    "example" : "Tap FIN to solve mortgage payments or cubic roots",
+    "algUsage" : "Push any solved value to ANS",
+    "example" : "Tap FIN to solve a mortgage payment",
     "label" : "FIN",
-    "rpnUsage" : "Push any solved TVM value or polynomial root straight to X",
-    "summary" : "Time Value of Money solver (N, I/Y, PV, PMT, FV with BGN/END compounding) plus a Quadratic & Cubic polynomial root finder supporting both real and complex roots.",
-    "title" : "Financial (TVM) & Polynomial Solver"
+    "rpnUsage" : "Push any solved TVM value straight to X",
+    "summary" : "Time Value of Money solver: N, I/Y, PV, PMT and FV, with payments per year and BGN/END timing. Fill in any four and solve the fifth.",
+    "title" : "Financial (TVM) Solver"
   },
   "FLR" : {
     "algUsage" : "floor(x)",
@@ -550,6 +550,14 @@
     "rpnUsage" : "Y, X → Y OR X",
     "summary" : "Performs a bitwise OR on two integers (each bit is 1 if either corresponding bit is 1).",
     "title" : "Bitwise OR"
+  },
+  "POLY" : {
+    "algUsage" : "Push any root to ANS",
+    "example" : "x² − 3x + 2 = 0 → roots 2 and 1",
+    "label" : "POLY",
+    "rpnUsage" : "Push any root straight to X",
+    "summary" : "Quadratic and cubic equation solver: enter the coefficients and get every real and complex root. Graph sends the polynomial to GRAPH so you can see where it crosses the x-axis.",
+    "title" : "Polynomial Root Solver"
   },
   "PROG" : {
     "algUsage" : "Call custom formulas by name inside expressions",

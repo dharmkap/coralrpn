@@ -6,8 +6,6 @@ struct FinanceSolverView: View {
     @Bindable var vm: CalculatorViewModel
     @Environment(\.dismiss) private var dismiss
 
-    @State private var tab = 0 // 0 = TVM, 1 = Polynomial
-
     // TVM state
     @State private var nText = "360"
     @State private var iyText = "6.5"
@@ -18,33 +16,10 @@ struct FinanceSolverView: View {
     @State private var beginMode = false
     @State private var tvmStatus = ""
 
-    // Polynomial state
-    @State private var polyDegree = 2 // 2 = Quadratic, 3 = Cubic
-    @State private var coeffA = "1"
-    @State private var coeffB = "-3"
-    @State private var coeffC = "2"
-    @State private var coeffD = "0"
-    @State private var polyRoots: [CalcValue] = []
-    @State private var polyError: String? = nil
-
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                Picker("Solver", selection: $tab) {
-                    Text("TVM Finance").tag(0)
-                    Text("Polynomial").tag(1)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
-                .padding(.vertical, 8)
-
-                if tab == 0 {
-                    tvmTab
-                } else {
-                    polynomialTab
-                }
-            }
-            .navigationTitle("Finance & Polynomial")
+            tvmTab
+            .navigationTitle("Finance (TVM)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -143,82 +118,4 @@ struct FinanceSolverView: View {
     private func solvePMT() { solve(.pmt) }
     private func solveN() { solve(.n) }
     private func solveIY() { solve(.iy) }
-
-    // MARK: - Polynomial Root Solver (Quadratic & Cubic, Real + Complex Roots)
-
-    private var polynomialTab: some View {
-        Form {
-            Section("Degree") {
-                Picker("Equation", selection: $polyDegree) {
-                    Text("Quadratic (ax² + bx + c)").tag(2)
-                    Text("Cubic (ax³ + bx² + cx + d)").tag(3)
-                }
-                .pickerStyle(.segmented)
-            }
-
-            Section("Coefficients") {
-                coeffRow("a", text: $coeffA)
-                coeffRow("b", text: $coeffB)
-                coeffRow("c", text: $coeffC)
-                if polyDegree == 3 {
-                    coeffRow("d", text: $coeffD)
-                }
-                Button("Solve Roots") {
-                    solvePolynomial()
-                }
-                .buttonStyle(.borderedProminent)
-                .frame(maxWidth: .infinity)
-            }
-
-            if let err = polyError {
-                Section("Error") {
-                    Text(err).foregroundStyle(.red)
-                }
-            }
-
-            if !polyRoots.isEmpty {
-                Section("Roots") {
-                    ForEach(Array(polyRoots.enumerated()), id: \.offset) { idx, root in
-                        HStack {
-                            Text("x\(idx + 1) =")
-                                .font(.system(.subheadline, design: .monospaced))
-                                .foregroundStyle(.secondary)
-                            Text(vm.engine.format(root))
-                                .font(.system(.body, design: .monospaced))
-                            Spacer()
-                            Button("Push") {
-                                vm.perform(.pushValue(root))
-                                dismiss()
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.mini)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private func coeffRow(_ name: String, text: Binding<String>) -> some View {
-        HStack {
-            Text("\(name) =")
-                .font(.system(.headline, design: .monospaced))
-                .frame(width: 36, alignment: .leading)
-            TextField("0", text: text)
-                .keyboardType(.numbersAndPunctuation)
-                .font(.system(.body, design: .monospaced))
-                .multilineTextAlignment(.trailing)
-        }
-    }
-
-    private func solvePolynomial() {
-        switch PolynomialSolver.roots(degree: polyDegree, a: coeffA, b: coeffB, c: coeffC, d: coeffD) {
-        case .success(let roots):
-            polyError = nil
-            polyRoots = roots
-        case .failure(let error):
-            polyError = error.message
-            polyRoots = []
-        }
-    }
 }

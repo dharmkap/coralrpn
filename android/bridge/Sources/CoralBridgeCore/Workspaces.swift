@@ -29,8 +29,10 @@ public enum BridgeQuery: Decodable {
     case matrix(op: String, a: [[String]], b: [[String]])
     /** FIN TVM: solve one field (n, iy, pv, pmt, fv) from the others as typed. */
     case tvm(unknown: TVMSolver.Unknown, n: String, iy: String, pv: String, pmt: String, fv: String, periodsPerYear: Int, begin: Bool)
-    /** FIN polynomial roots, formatted, or the error message. */
+    /** POLY roots, formatted, or the error message. */
     case polynomial(degree: Int, a: String, b: String, c: String, d: String)
+    /** POLY → GRAPH: the polynomial as a graph expression, or null if a coefficient is invalid. */
+    case polynomialGraph(degree: Int, a: String, b: String, c: String, d: String)
     /** GRAPH: samples + 1 values of each expression over [xMin, xMax] (null where undefined), in one call per redraw. */
     case plot(expressions: [String], xMin: Double, xMax: Double, samples: Int)
     /** GRAPH trace: f(x) at one point, null where undefined. */
@@ -115,6 +117,8 @@ extension BridgeSession {
             case .success(let roots): return Self.encode(["roots": roots.map(engine.format)])
             case .failure(let error): return Self.encode(["error": error.message])
             }
+        case .polynomialGraph(let degree, let a, let b, let c, let d):
+            return Self.encode(["expression": PolynomialSolver.graphExpression(degree: degree, a: a, b: b, c: c, d: d)])
         case .plot(let expressions, let xMin, let xMax, let samples):
             let finite = { (v: Double) -> Double? in v.isFinite ? v : nil }
             let n = min(max(samples, 1), 2000)
