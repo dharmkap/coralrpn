@@ -33,6 +33,12 @@ struct GraphMathTests {
         // A pole at 0 doesn't blow the y range up.
         let pole = GraphMath.solverWindow(expression: "1/x", a: "-1", b: "1", x0: "0.5", fallback: (-8, 8))
         #expect(pole.yMax < 200)
+        // Zoomed to the roots: a cubic's 1, 2, 3 on [-8, 8] get [0, 4], not a squashed [-9.6, 9.6].
+        let cubic = GraphMath.solverWindow(expression: "x^3 - 6*x^2 + 11*x - 6", a: "-8", b: "8", x0: "1", fallback: (-8, 8), roots: [3, 1, 2])
+        #expect(cubic.xMin == 0 && cubic.xMax == 4 && cubic.yMax < 10)
+        // Never wider than the a-b window (sin's roots on [-8, 8] span most of it).
+        let sine = GraphMath.solverWindow(expression: "sin(x)", a: "-8", b: "8", x0: "1", fallback: (-8, 8), roots: [-2 * .pi, 0, 2 * .pi])
+        #expect(abs(sine.xMin + 9.6) < 1e-9 && abs(sine.xMax - 9.6) < 1e-9)
         #expect(GraphMath.rangeText(-8) == "-8" && GraphMath.rangeText(2.3456789) == "2.346" && GraphMath.rangeText(1e-15) == "0")
     }
 }

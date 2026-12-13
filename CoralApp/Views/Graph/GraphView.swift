@@ -39,6 +39,8 @@ struct GraphView: View {
     @State private var autoA = "0"
     @State private var autoB = "3"
     @State private var solverMarks: SolverMarks? = nil
+    /// Bumped on every Compute tap, so the form scrolls to the result even when it reads the same as before.
+    @State private var solveCount = 0
 
     var body: some View {
         NavigationStack {
@@ -110,8 +112,11 @@ struct GraphView: View {
                 // Zoom controls
                 HStack(spacing: 6) {
                     Button { zoom(factor: 0.7) } label: { Image(systemName: "plus.magnifyingglass") }
+                        .accessibilityLabel("Zoom in")
                     Button { zoom(factor: 1.4) } label: { Image(systemName: "minus.magnifyingglass") }
+                        .accessibilityLabel("Zoom out")
                     Button { resetViewport() } label: { Image(systemName: "arrow.counterclockwise") }
+                        .accessibilityLabel("Reset view")
                 }
                 .font(.caption.weight(.semibold))
                 .padding(8)
@@ -271,6 +276,7 @@ struct GraphView: View {
     // MARK: - Numerical Solver Tab
 
     private var solverTab: some View {
+        ScrollViewReader { proxy in
         Form {
             Section("Function f(x)") {
                 Picker("Solve", selection: Binding(get: { solverIndex ?? -1 }, set: { solverSource = $0; solverMarks = nil })) {
@@ -321,6 +327,7 @@ struct GraphView: View {
                 Section("Result") {
                     Text(solverOutput)
                         .font(.system(.body, design: .monospaced))
+                        .id("solverResult")
                     if let val = solverLastValue, val.isFinite {
                         Button("Push Result to Calculator") {
                             vm.perform(.pushValue(CalcValue(BigDecimal(val))))
@@ -331,15 +338,21 @@ struct GraphView: View {
             }
         }
         .onAppear { fillRangeIfUntouched() }
+        // The result is below the Compute buttons, often off screen: bring it into view.
+        .onChange(of: solveCount) {
+            Task { @MainActor in withAnimation { proxy.scrollTo("solverResult", anchor: .center) } }
+        }
+        }
     }
 
     /// The chosen function over a, b and x₀, with the last result marked: roots as dots, the integral's
     /// area shaded, the tangent at x₀.
     private var solverPlot: some View {
         let expr = solverExpression
-        let w = GraphMath.solverWindow(expression: expr, a: solverA, b: solverB, x0: solverX0, fallback: (xMin, xMax))
-        let bounds = GraphViewport.Bounds(xMin: w.xMin, xMax: w.xMax, yMin: w.yMin, yMax: w.yMax)
         let marks = solverMarks?.expression == expr ? solverMarks : nil
+        let w = GraphMath.solverWindow(expression: expr, a: solverA, b: solverB, x0: solverX0, fallback: (xMin, xMax),
+                                       roots: marks?.roots ?? [])
+        let bounds = GraphViewport.Bounds(xMin: w.xMin, xMax: w.xMax, yMin: w.yMin, yMax: w.yMax)
         let color = solverColor
         return Canvas { ctx, size in
             let tokens = AlgebraicEvaluator.tokenize(expr)
@@ -413,6 +426,7 @@ struct GraphView: View {
         solverLastValue = r.value
         solverMarks = SolverMarks(op: op, expression: expr, roots: r.roots, a: Double(solverA), b: Double(solverB),
                                   x0: Double(solverX0), value: r.value)
+        solveCount += 1
     }
 
     private func evalExpr(_ expr: String, at x: Double) -> Double {

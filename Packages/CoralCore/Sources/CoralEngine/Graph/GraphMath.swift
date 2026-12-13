@@ -59,13 +59,19 @@ public enum GraphMath {
 
     /// The solver tab's plot window: a, b and x₀ (whichever parse) with a 10% margin, or `fallback` when none do;
     /// y from the middle 96% of the curve's values, so an asymptote doesn't flatten it, always including y = 0.
-    public static func solverWindow(expression: String, a: String, b: String, x0: String, fallback: (Double, Double))
-        -> (xMin: Double, xMax: Double, yMin: Double, yMax: Double) {
+    /// With `roots` (the last Find Roots result) it zooms to them, half their spread (at least 1) either side,
+    /// so roots close together aren't drawn on top of each other; never wider than the a-b window.
+    public static func solverWindow(expression: String, a: String, b: String, x0: String, fallback: (Double, Double),
+                                    roots: [Double] = []) -> (xMin: Double, xMax: Double, yMin: Double, yMax: Double) {
         let xs = [a, b, x0].compactMap { Double($0.filter { !$0.isWhitespace }) }.filter(\.isFinite)
         var lo = xs.min() ?? fallback.0, hi = xs.max() ?? fallback.1
         if hi - lo < 1e-9 { lo -= 1; hi += 1 }
         let padX = (hi - lo) * 0.1
         lo -= padX; hi += padX
+        if let first = roots.min(), let last = roots.max() {
+            let pad = max((last - first) * 0.5, 1)
+            (lo, hi) = (max(first - pad, lo), min(last + pad, hi))
+        }
         let ys = sample(expression, xMin: lo, xMax: hi, samples: 200).filter(\.isFinite).sorted()
         var yLo = 0.0, yHi = 0.0
         if !ys.isEmpty {

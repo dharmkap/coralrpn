@@ -236,6 +236,7 @@ func graph() {
     #expect(s.queryJSON(#"{"graphSolve":{"op":"roots","expression":"x^2 - 2","a":"0","b":"3","x0":"1"}}"#) .hasPrefix(#"{"output":"x = 1.4142136","roots":[1.41421356"#))
     #expect(s.queryJSON(#"{"solverWindow":{"expression":"x","a":"","b":"","x0":"","xMin":-1,"xMax":1}}"#) .hasPrefix(#"{"xMax":1.2,"xMin":-1.2,"yMax":1."#))
     #expect(s.queryJSON(#"{"rangeText":{"x":-8}}"#) == #"{"text":"-8"}"#)
+    #expect(s.queryJSON(#"{"solverWindow":{"expression":"x^3 - 6*x^2 + 11*x - 6","a":"-8","b":"8","x0":"1","xMin":-8,"xMax":8,"roots":[3,1,2]}}"#).hasPrefix(#"{"xMax":4,"xMin":0,"#))
     #expect(s.queryJSON(#"{"graphSolve":{"op":"roots","expression":"x","a":"3","b":"0","x0":"1"}}"#) == #"{"output":null}"#)
 }
 

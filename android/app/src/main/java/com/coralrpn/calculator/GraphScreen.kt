@@ -51,6 +51,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -232,6 +233,9 @@ private fun SolverTab(vm: CalculatorViewModel, functions: List<Pair<String, Bool
     var output by rememberSaveable { mutableStateOf("") }
     var value by rememberSaveable { mutableStateOf<Double?>(null) }
     var marks by remember { mutableStateOf<SolverMarks?>(null) }
+    // Bumped on every Compute tap, so the screen scrolls to the result even when it reads the same as before.
+    var solveCount by remember { mutableStateOf(0) }
+    val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     val palette = graphPalette()
 
@@ -263,15 +267,24 @@ private fun SolverTab(vm: CalculatorViewModel, functions: List<Pair<String, Bool
         val y0 = if (op == "derivative" && px != null) vm.query(JSONObject().put("evaluate", JSONObject().put("expression", expression).put("x", px)).toString())
             .let { if (it.isNull("y")) null else it.getDouble("y") } else null
         marks = SolverMarks(op, expression, roots, a.trim().toDoubleOrNull(), b.trim().toDoubleOrNull(), px, value, y0)
+        solveCount++
+    }
+    // The result is below the Compute buttons, often off screen: bring it into view once it's laid out.
+    LaunchedEffect(solveCount) {
+        if (solveCount == 0) return@LaunchedEffect
+        withFrameNanos { }
+        scroll.animateScrollTo(scroll.maxValue)
     }
 
     // The plot: the chosen function over a, b and x₀, with the last result marked.
     var window by remember { mutableStateOf(view) }
     var ys by remember { mutableStateOf<List<Double?>>(emptyList()) }
     val samples = 300
-    LaunchedEffect(expression, a, b, x0, view) {
+    // After Find Roots the plot zooms to the roots, so ones close together aren't drawn on top of each other.
+    val focusRoots = marks?.takeIf { it.expression == expression }?.roots ?: emptyList()
+    LaunchedEffect(expression, a, b, x0, view, focusRoots) {
         val w = vm.query(JSONObject().put("solverWindow", JSONObject().put("expression", expression).put("a", a).put("b", b)
-            .put("x0", x0).put("xMin", view[0]).put("xMax", view[1])).toString())
+            .put("x0", x0).put("xMin", view[0]).put("xMax", view[1]).put("roots", JSONArray(focusRoots))).toString())
         val win = listOf(w.getDouble("xMin"), w.getDouble("xMax"), w.getDouble("yMin"), w.getDouble("yMax"))
         val q = JSONObject().put("expressions", JSONArray(listOf(expression))).put("xMin", win[0]).put("xMax", win[1]).put("samples", samples)
         val r = vm.query(JSONObject().put("plot", q).toString()).getJSONArray("ys").getJSONArray(0)
@@ -279,7 +292,7 @@ private fun SolverTab(vm: CalculatorViewModel, functions: List<Pair<String, Bool
         window = win
     }
 
-    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle("Function f(x)")
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Solve", Modifier.weight(1f))
