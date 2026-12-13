@@ -48,4 +48,17 @@ struct ScannedMathTests {
         let cyrillic = ScannedMath.Line(text: "Зе", minX: 0.32, maxX: 0.43, minY: 0.28, maxY: 0.44)
         #expect(ScannedMath.expression(from: [top, cyrillic]) == "(12+3)/(3e)")
     }
+
+    @Test("A handwritten = on its own line doesn't break the fraction; V reads as √")
+    func handwrittenEquals() {
+        // ML Kit on a Galaxy S25 for a handwritten 2π(1−√5)/3e = (boxes as the Android scanner sends them).
+        let top = ScannedMath.Line(text: "2r(1 - V5)", minX: 0.39, maxX: 1, minY: 0.35, maxY: 0.65)
+        let bottom = ScannedMath.Line(text: "3e", minX: 0.59, maxX: 0.75, minY: 0, maxY: 0.19)
+        let equals = ScannedMath.Line(text: "=", minX: 0.9, maxX: 1, minY: 0.2, maxY: 0.3)
+        #expect(ScannedMath.expression(from: [top, equals, bottom]) == "(2r(1 - √5))/(3e)")
+        // Vision's π (Cyrillic т) and √ (V).
+        let vision = ScannedMath.Line(text: "2т(1-V5)", minX: 0.39, maxX: 1, minY: 0.35, maxY: 0.65)
+        #expect(ScannedMath.expression(from: [vision, bottom]) == "(2π(1-√5))/(3e)")
+        #expect(eval(ScannedMath.expression(from: [vision, bottom])).isError == false)
+    }
 }

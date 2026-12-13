@@ -27,6 +27,9 @@ public enum ScannedMath {
     /// Other layouts are read top to bottom, left to right.
     // ponytail: only a single two-line fraction is rebuilt; nested fractions, radicals and exponents need the model path.
     public static func expression(from lines: [Line]) -> String {
+        // A written "=" often comes back as a line of its own; it isn't part of the expression.
+        let lines = lines.map { Line(text: ocrSymbols($0.text), minX: $0.minX, maxX: $0.maxX, minY: $0.minY, maxY: $0.maxY) }
+            .filter { !clean($0.text).isEmpty }
         if lines.count == 2 {
             let (top, bottom) = lines[0].midY >= lines[1].midY ? (lines[0], lines[1]) : (lines[1], lines[0])
             let stacked = top.minY >= bottom.maxY && top.minX < bottom.maxX && bottom.minX < top.maxX
@@ -199,6 +202,16 @@ public enum ScannedMath {
     static let lookAlikes: [Character: Character] = [
         "З": "3", "з": "3", "О": "0", "о": "0", "б": "6", "е": "e", "х": "x", "Х": "x", "с": "c", "а": "a", "р": "p",
     ]
+
+    /// Text OCR has no math symbols: π comes back as Cyrillic т, √ as V (before a digit or bracket).
+    static func ocrSymbols(_ s: String) -> String {
+        let c = Array(s)
+        return String(c.indices.map { i -> Character in
+            if c[i] == "т" { return "π" }
+            if c[i] == "V", i + 1 < c.count, c[i + 1].isNumber || c[i + 1] == "(" { return "√" }
+            return c[i]
+        })
+    }
 
     static func clean(_ raw: String) -> String {
         String(raw.map { lookAlikes[$0] ?? $0 })
