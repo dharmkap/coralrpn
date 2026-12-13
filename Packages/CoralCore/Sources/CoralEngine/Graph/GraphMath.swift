@@ -38,6 +38,32 @@ public enum GraphMath {
     /// nil when the inputs don't parse (the button then does nothing).
     public static func solve(_ op: SolverOperation, expression: String, a aText: String, b bText: String, x0 x0Text: String)
         -> (output: String, value: Double?, roots: [Double])? {
+        solveWithExact(op, expression: expression, a: aText, b: bText, x0: x0Text).map { ($0.output, $0.value, $0.roots) }
+    }
+
+    /// `solve`, plus the output with each result in its exact form (π/2, √2, 1/3) where `ExactReal.recognize`
+    /// finds one: nil when none has a form other than its decimal, so there's nothing to switch to.
+    public static func solveWithExact(_ op: SolverOperation, expression: String, a aText: String, b bText: String, x0 x0Text: String)
+        -> (output: String, exactOutput: String?, value: Double?, roots: [Double])? {
+        guard let r = solveDecimal(op, expression: expression, a: aText, b: bText, x0: x0Text) else { return nil }
+        let values = op == .roots ? r.roots : r.value.map { [$0] } ?? []
+        let exact = values.map { ExactReal.recognize($0) }
+        guard exact.contains(where: { $0?.hasExactSymbolicForm == true }) else { return (r.output, nil, r.value, r.roots) }
+        let lines = r.output.split(separator: "\n").map(String.init)
+        let exactLines = zip(lines, exact).map { line, e -> String in
+            guard let e, let eq = line.lastIndex(of: "=") else { return line }  // stdlib only: Android lacks range(of:)
+            return line[...eq] + " " + e.description
+        }
+        return (r.output, exactLines.joined(separator: "\n"), r.value, r.roots)
+    }
+
+    /// The value Push sends: in exact mode the recognized exact form (pushes π/2 rather than 1.5707963…).
+    public static func pushValue(_ v: Double, exact: Bool) -> ExactReal {
+        (exact ? ExactReal.recognize(v) : nil) ?? ExactReal(BigDecimal(v))
+    }
+
+    private static func solveDecimal(_ op: SolverOperation, expression: String, a aText: String, b bText: String, x0 x0Text: String)
+        -> (output: String, value: Double?, roots: [Double])? {
         let tokens = AlgebraicEvaluator.tokenize(expression)
         let f = { (x: Double) in evaluate(tokens, at: x) }
         switch op {

@@ -483,3 +483,38 @@ public enum ExactReal: Sendable, Hashable, Codable, CustomStringConvertible {
         case sin, cos, tan
     }
 }
+
+extension ExactReal {
+    /// The simple exact form a floating-point result most likely stands for: a fraction (denominator up to 100),
+    /// a fraction times π (denominator up to 12) or a fraction times a square root (√n, √3/2, 3√2), when it agrees
+    /// with `x` to about 9 significant digits; nil otherwise. For numerical results (the GRAPH solver), which
+    /// never carry their exact form; small denominators keep a chance match by a random decimal under 1 in 10,000.
+    public static func recognize(_ x: Double) -> ExactReal? {
+        // ponytail: |x| ≥ 10,000 is left alone: 9 matching digits leave too little room after the point to tell 1/3 from noise.
+        guard x.isFinite, abs(x) < 1e4 else { return nil }
+        let tol = 1e-9 * max(1, abs(x))
+        func fraction(_ y: Double, maxDen: Int, scale: Double) -> Rational? {
+            for q in 1...maxDen {
+                let p = (y * Double(q)).rounded()
+                if abs(p / Double(q) - y) * scale <= tol, abs(p) < 1e12 { return Rational(Int(p), q) }
+            }
+            return nil
+        }
+        if let r = fraction(x, maxDen: 100, scale: 1) { return .rational(r) }
+        if let r = fraction(x / .pi, maxDen: 12, scale: .pi) { return .piMultiple(r) }
+        // x² = p/q, so |x| = √(pq)/q; pull the square factor s² out of pq to leave a square-free radicand n.
+        let y = x * x
+        for q in 1...100 {
+            let p = (y * Double(q)).rounded()
+            guard p > 0, p * Double(q) <= 1e6, abs((p / Double(q)).squareRoot() - abs(x)) <= tol else { continue }
+            var n = Int(p) * q, s = 1, f = 2
+            while f * f <= n {
+                while n % (f * f) == 0 { n /= f * f; s *= f }
+                f += 1
+            }
+            if n == 1 { return nil }  // a rational, which the fraction check above would have found
+            return .radical(coeff: Rational(x < 0 ? -s : s, q), radicand: BigInt(n))
+        }
+        return nil
+    }
+}

@@ -1,4 +1,6 @@
 @testable import CoralEngine
+import CoralMath
+import Foundation
 import Testing
 
 @Suite("GRAPH math")
@@ -40,5 +42,40 @@ struct GraphMathTests {
         let sine = GraphMath.solverWindow(expression: "sin(x)", a: "-8", b: "8", x0: "1", fallback: (-8, 8), roots: [-2 * .pi, 0, 2 * .pi])
         #expect(abs(sine.xMin + 9.6) < 1e-9 && abs(sine.xMax - 9.6) < 1e-9)
         #expect(GraphMath.rangeText(-8) == "-8" && GraphMath.rangeText(2.3456789) == "2.346" && GraphMath.rangeText(1e-15) == "0")
+    }
+}
+
+@Suite struct SolverExactFormTests {
+    @Test func recognizesSimpleExactForms() {
+        let cases: [(Double, String)] = [
+            (.pi / 2, "π/2"), (-3 * .pi / 4, "-3π/4"), (2 * .pi, "2π"), (1.0 / 3, "1/3"), (-5.0 / 7, "-5/7"),
+            (2.0.squareRoot(), "√2"), (-(2.0.squareRoot()), "-√2"), (3.0.squareRoot() / 2, "√3/2"), (3 * 2.0.squareRoot(), "3√2"),
+            (2, "2"), (0, "0"),
+        ]
+        for (x, text) in cases { #expect(ExactReal.recognize(x)?.description == text, "\(x)") }
+    }
+
+    @Test func leavesOrdinaryDecimalsAlone() {
+        // Things with no simple exact form, and random decimals: none may come back as a fake exact value.
+        for x in [M_E, log(2.0), 0.123456789, 6.87298334621 - 0.0001, 12345678.937, 1e12, .nan, .infinity] {
+            #expect(ExactReal.recognize(x) == nil, "\(x)")
+        }
+        var rng = SystemRandomNumberGenerator()
+        let hits = (0..<2000).filter { _ in ExactReal.recognize(Double.random(in: -10...10, using: &rng)) != nil }.count
+        #expect(hits <= 2)
+    }
+
+    @Test func solverOffersExactFormsOnlyWhenThereIsOne() throws {
+        let cosRoot = try #require(GraphMath.solveWithExact(.roots, expression: "cos(x)", a: "0", b: "3", x0: "1"))
+        #expect(cosRoot.output == "x = 1.5707963" && cosRoot.exactOutput == "x = π/2")
+        let sqrt2 = try #require(GraphMath.solveWithExact(.roots, expression: "x^2 - 2", a: "-3", b: "3", x0: "1"))
+        #expect(sqrt2.exactOutput == "x = -√2\nx = √2")
+        let third = try #require(GraphMath.solveWithExact(.integral, expression: "x^2", a: "0", b: "1", x0: "1"))
+        #expect(third.exactOutput == "∫ f(x) dx = 1/3")
+        // Integer and no-form results: nothing to switch to.
+        #expect(GraphMath.solveWithExact(.integral, expression: "sin(x)", a: "0", b: "3.14159265358979", x0: "1")?.exactOutput == nil)
+        #expect(GraphMath.solveWithExact(.derivative, expression: "exp(x)", a: "0", b: "1", x0: "1")?.exactOutput == nil)
+        #expect(GraphMath.pushValue(.pi / 2, exact: true) == .piMultiple(Rational(1, 2)))
+        #expect(GraphMath.pushValue(.pi / 2, exact: false).hasExactSymbolicForm == false)
     }
 }

@@ -233,7 +233,11 @@ func graph() {
     let s = BridgeSession()
     #expect(s.queryJSON(#"{"plot":{"expressions":["2*x","1/x"],"xMin":-1,"xMax":1,"samples":2}}"#) == #"{"ys":[[-2,0,2],[-1,null,1]]}"#)
     #expect(s.queryJSON(#"{"evaluate":{"expression":"x^2","x":3}}"#) == #"{"y":9}"#)
-    #expect(s.queryJSON(#"{"graphSolve":{"op":"roots","expression":"x^2 - 2","a":"0","b":"3","x0":"1"}}"#) .hasPrefix(#"{"output":"x = 1.4142136","roots":[1.41421356"#))
+    #expect(s.queryJSON(#"{"graphSolve":{"op":"roots","expression":"x^2 - 2","a":"0","b":"3","x0":"1"}}"#) .hasPrefix(#"{"exactOutput":"x = √2","output":"x = 1.4142136","roots":[1.41421356"#))
+    // Exact push: the stack gets √2 itself, not its decimal.
+    var pushed = BridgeSession()
+    _ = pushed.performJSON(#"{"pushNumber":{"value":1.4142135623730951,"exact":true}}"#)
+    #expect(pushed.state.stack.last?.value == "√2")
     #expect(s.queryJSON(#"{"solverWindow":{"expression":"x","a":"","b":"","x0":"","xMin":-1,"xMax":1}}"#) .hasPrefix(#"{"xMax":1.2,"xMin":-1.2,"yMax":1."#))
     #expect(s.queryJSON(#"{"rangeText":{"x":-8}}"#) == #"{"text":"-8"}"#)
     #expect(s.queryJSON(#"{"solverWindow":{"expression":"x^3 - 6*x^2 + 11*x - 6","a":"-8","b":"8","x0":"1","xMin":-8,"xMax":8,"roots":[3,1,2]}}"#).hasPrefix(#"{"xMax":4,"xMin":0,"#))

@@ -231,6 +231,10 @@ private fun SolverTab(vm: CalculatorViewModel, functions: List<Pair<String, Bool
     var autoA by rememberSaveable { mutableStateOf("0") }
     var autoB by rememberSaveable { mutableStateOf("3") }
     var output by rememberSaveable { mutableStateOf("") }
+    // The result with π/2, √2, 1/3 in place of their decimals (null when none has such a form), and the
+    // Decimal / Exact switch, kept across Compute taps like the main display's S↔D.
+    var exactOutput by rememberSaveable { mutableStateOf<String?>(null) }
+    var showExact by rememberSaveable { mutableStateOf(false) }
     var value by rememberSaveable { mutableStateOf<Double?>(null) }
     var marks by remember { mutableStateOf<SolverMarks?>(null) }
     // Bumped on every Compute tap, so the screen scrolls to the result even when it reads the same as before.
@@ -261,6 +265,7 @@ private fun SolverTab(vm: CalculatorViewModel, functions: List<Pair<String, Bool
         val r = vm.query(JSONObject().put("graphSolve", q).toString())
         if (r.isNull("output")) return@launch
         output = r.getString("output")
+        exactOutput = if (r.isNull("exactOutput")) null else r.getString("exactOutput")
         value = if (r.isNull("value")) null else r.getDouble("value")
         val roots = r.optJSONArray("roots")?.let { arr -> (0 until arr.length()).map(arr::getDouble) } ?: emptyList()
         val px = x0.trim().toDoubleOrNull()
@@ -345,10 +350,18 @@ private fun SolverTab(vm: CalculatorViewModel, functions: List<Pair<String, Bool
         Button({ run("derivative") }, Modifier.fillMaxWidth()) { Text("Derivative f'(x₀)") }
         if (output.isNotEmpty()) {
             SectionTitle("Result")
-            Text(output, fontFamily = FontFamily.Monospace)
+            val exact = exactOutput?.takeIf { showExact }
+            if (exactOutput != null) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    listOf("Decimal", "Exact").forEachIndexed { i, label ->
+                        SegmentedButton(showExact == (i == 1), { showExact = i == 1 }, SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
+                    }
+                }
+            }
+            Text(exact ?: output, fontFamily = FontFamily.Monospace)
             value?.let { v ->
                 OutlinedButton({
-                    vm.perform(JSONObject().put("pushNumber", JSONObject().put("value", v)).toString()); onClose()
+                    vm.perform(JSONObject().put("pushNumber", JSONObject().put("value", v).put("exact", exact != null)).toString()); onClose()
                 }) { Text("Push Result to Calculator") }
             }
         }

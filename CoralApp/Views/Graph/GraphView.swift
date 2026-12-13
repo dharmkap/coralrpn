@@ -32,6 +32,10 @@ struct GraphView: View {
     @State private var solverB = "3"
     @State private var solverX0 = "1"
     @State private var solverOutput: String = ""
+    /// The result with π/2, √2, 1/3 in place of their decimals; nil when no result has such a form.
+    @State private var solverExactOutput: String? = nil
+    /// Decimal / Exact switch on the result, kept across Compute taps like the main display's S↔D.
+    @State private var solverShowExact = false
     @State private var solverLastValue: Double? = nil
     /// nil: the first plotted function; -1: the custom expression; n: functions[n].
     @State private var solverSource: Int? = nil
@@ -325,12 +329,20 @@ struct GraphView: View {
 
             if !solverOutput.isEmpty {
                 Section("Result") {
-                    Text(solverOutput)
+                    let exact = solverShowExact ? solverExactOutput : nil
+                    if solverExactOutput != nil {
+                        Picker("Show result as", selection: $solverShowExact) {
+                            Text("Decimal").tag(false)
+                            Text("Exact").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                    Text(exact ?? solverOutput)
                         .font(.system(.body, design: .monospaced))
                         .id("solverResult")
                     if let val = solverLastValue, val.isFinite {
                         Button("Push Result to Calculator") {
-                            vm.perform(.pushValue(CalcValue(BigDecimal(val))))
+                            vm.perform(.pushValue(.real(GraphMath.pushValue(val, exact: exact != nil))))
                             dismiss()
                         }
                     }
@@ -421,8 +433,9 @@ struct GraphView: View {
     /// The shared GraphMath (CoralEngine) does the work, as in the Android app.
     private func runSolver(_ op: GraphMath.SolverOperation) {
         let expr = solverExpression
-        guard let r = GraphMath.solve(op, expression: expr, a: solverA, b: solverB, x0: solverX0) else { return }
+        guard let r = GraphMath.solveWithExact(op, expression: expr, a: solverA, b: solverB, x0: solverX0) else { return }
         solverOutput = r.output
+        solverExactOutput = r.exactOutput
         solverLastValue = r.value
         solverMarks = SolverMarks(op: op, expression: expr, roots: r.roots, a: Double(solverA), b: Double(solverB),
                                   x0: Double(solverX0), value: r.value)

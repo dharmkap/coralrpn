@@ -67,7 +67,7 @@ public enum BridgeCommand: Decodable {
     case pushConversion(value: String, from: String, to: String)
     case pushConstant(symbol: String)
     /** A STAT result, pushed as iOS does: the Double converted to an exact decimal. */
-    case pushNumber(value: Double)
+    case pushNumber(value: Double, exact: Bool?)
     case pushMatrix(op: String, a: [[String]], b: [[String]])
     case pushRoot(degree: Int, a: String, b: String, c: String, d: String, index: Int)
     // PROG (see Programs.swift)
@@ -131,8 +131,9 @@ extension BridgeSession {
             let y = GraphMath.evaluate(expression, at: x)
             return Self.encode(["y": y.isFinite ? y : nil])
         case .graphSolve(let op, let expression, let a, let b, let x0):
-            guard let r = GraphMath.solve(op, expression: expression, a: a, b: b, x0: x0) else { return #"{"output":null}"# }
-            return Self.encode(GraphSolveReply(output: r.output, value: r.value.flatMap { $0.isFinite ? $0 : nil }, roots: r.roots))
+            guard let r = GraphMath.solveWithExact(op, expression: expression, a: a, b: b, x0: x0) else { return #"{"output":null}"# }
+            return Self.encode(GraphSolveReply(output: r.output, exactOutput: r.exactOutput,
+                                               value: r.value.flatMap { $0.isFinite ? $0 : nil }, roots: r.roots))
         case .solverWindow(let expression, let a, let b, let x0, let xMin, let xMax, let roots):
             let w = GraphMath.solverWindow(expression: expression, a: a, b: b, x0: x0, fallback: (xMin, xMax), roots: roots ?? [])
             return Self.encode(["xMin": w.xMin, "xMax": w.xMax, "yMin": w.yMin, "yMax": w.yMax])
@@ -172,8 +173,8 @@ extension BridgeSession {
             if let c = UnitCatalog.physicalConstants.first(where: { $0.symbol == symbol }) {
                 perform(.pushValue(.quantity(c.quantity)))
             }
-        case .pushNumber(let value):
-            if value.isFinite { perform(.pushValue(CalcValue(BigDecimal(value)))) }
+        case .pushNumber(let value, let exact):
+            if value.isFinite { perform(.pushValue(.real(GraphMath.pushValue(value, exact: exact ?? false)))) }
         case .pushMatrix(let op, let a, let b):
             if let v = Self.matrixResult(op, a, b) { perform(.pushValue(v)) }
         case .pushRoot(let degree, let a, let b, let c, let d, let index):
@@ -352,7 +353,7 @@ struct StatsReply: Encodable {
     }
 }
 
-struct GraphSolveReply: Encodable { var output: String; var value: Double?; var roots: [Double] }
+struct GraphSolveReply: Encodable { var output: String; var exactOutput: String?; var value: Double?; var roots: [Double] }
 
 /// The AI screen's card for one question, as iOS's CoralAIService builds it (without Apple Intelligence).
 struct AnswerReply: Encodable {

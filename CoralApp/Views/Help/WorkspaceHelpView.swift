@@ -98,7 +98,7 @@ enum WorkspaceHelpTopic: String {
             return [
                 ("Plotting Functions", "Enable or edit y = f(x) expressions using standard syntax like sin(x), 0.25*x^2 - 1, or exp(-x^2)."),
                 ("Pan, Zoom & Trace", "Drag the plot to pan, pinch to zoom in or out around your fingers (or use the zoom buttons), and tap along the curve to trace exact (x, y) coordinates."),
-                ("Numerical Solver", "Switch to Numerical Solver and pick a plotted function (f₁, f₂, …) or Custom. Find the roots of f(x) = 0 on [a, b], compute f'(x₀), or evaluate the definite integral ∫ₐᵇ f(x) dx, then push the result to X. a and b start as the graph's visible x-range (Use Visible Range resets them). The solver's plot marks each root with a dot, shades the integral's area, and draws the tangent line at x₀.")
+                ("Numerical Solver", "Switch to Numerical Solver and pick a plotted function (f₁, f₂, …) or Custom. Find the roots of f(x) = 0 on [a, b], compute f'(x₀), or evaluate the definite integral ∫ₐᵇ f(x) dx, then push the result to X. a and b start as the graph's visible x-range (Use Visible Range resets them). The solver's plot marks each root with a dot, shades the integral's area, and draws the tangent line at x₀. When a result matches a simple exact form (a fraction, a multiple of π, or a square root such as √2 or √3/2), a Decimal / Exact switch appears: Exact shows it as π/2, √2 or 1/3, and Push then puts that exact value on the stack. The match is made from the decimal (to about 9 digits), so a result with no simple form stays a decimal.")
             ]
         case .finance:
             return [
