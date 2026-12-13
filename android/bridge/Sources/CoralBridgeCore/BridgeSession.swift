@@ -82,7 +82,7 @@ public struct BridgeSession {
     /// Returns false for a value the engine doesn't know.
     public mutating func setInputMode(_ raw: String) -> Bool {
         guard let mode = InputMode(rawValue: raw) else { return false }
-        engine.inputMode = mode
+        engine.switchMode(to: mode)   // as iOS: X carries into ALG's ANS, and the result back into X
         return true
     }
 

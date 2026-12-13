@@ -82,6 +82,9 @@ public enum BridgeCommand: Decodable {
     case pullRegister(label: String)
     case storeRegister(label: String, name: String)
     case flash(text: String)
+    /// Settings ▸ Reset to Defaults, as iOS's resetToDefaults: RPN, classic stack, DEG, DEC 64-bit
+    /// signed, NORM, exact, separators and SI prefixes. Stack, variables and history are kept.
+    case resetSettings
 }
 
 extension BridgeSession {
@@ -183,6 +186,18 @@ extension BridgeSession {
         case .storeRegister(let label, let name):
             if let v = register(label) { engine.variables[name] = v; message = "STORED → \(name)" }
         case .flash(let text): message = text
+        case .resetSettings:
+            engine.switchMode(to: .rpn)
+            engine.rpn.mode = .classic4
+            engine.angleMode = .deg
+            engine.numberBase = .dec
+            engine.wordSize = .bits64
+            engine.isSignedBaseN = true
+            engine.displayFormat = .normal
+            engine.preferExact = true
+            engine.useThousandsSeparator = true
+            engine.useSIPrefixes = true
+            message = "DEFAULTS RESTORED"
         case .loadExpression(let expression):
             // As iOS's Load in ALG: switch to ALG and type the expression in.
             undoHistory.record(engine)

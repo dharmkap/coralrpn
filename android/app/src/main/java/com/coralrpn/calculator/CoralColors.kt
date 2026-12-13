@@ -27,6 +27,9 @@ internal class CoralColors(val dark: Boolean) {
     // The LCD is ivory in both themes, as on iOS.
     val lcdTop = rgb(0.862f, 0.858f, 0.824f)
     val lcdBottom = rgb(0.820f, 0.816f, 0.780f)
+    // iOS's WP-34S sage LCD.
+    val lcdSageTop = rgb(0.788f, 0.835f, 0.725f)
+    val lcdSageBottom = rgb(0.735f, 0.788f, 0.672f)
     val lcdBezel = c(rgb(0.36f, 0.39f, 0.43f), rgb(0.11f, 0.118f, 0.130f))
     val lcdInk = rgb(0.07f, 0.08f, 0.09f)
     val lcdSecondaryInk = rgb(0.24f, 0.26f, 0.27f)

@@ -1,5 +1,17 @@
 package com.coralrpn.calculator
 
+import androidx.compose.material.icons.filled.Restore
+
+import androidx.compose.material.icons.filled.Check
+
+import androidx.compose.material.icons.filled.Remove
+
+import androidx.compose.material.icons.filled.Add
+
+import androidx.compose.material3.OutlinedIconButton
+
+import androidx.compose.material3.AlertDialog
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -39,7 +51,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -50,7 +61,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
@@ -61,6 +71,16 @@ fun SettingsScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
     val version = rememberAppVersion()
     var about by rememberSaveable { mutableStateOf(false) }
     if (about) AboutSheet(version) { about = false }
+    var confirmReset by rememberSaveable { mutableStateOf(false) }
+    if (confirmReset) AlertDialog(
+        onDismissRequest = { confirmReset = false },
+        title = { Text("Reset all settings to their default values?") },
+        text = { Text("This restores theme, LCD tint, font size, startup mode, stack model, angle unit, and display formatting. Your saved variables, formulas, and history will not be deleted.") },
+        confirmButton = {
+            TextButton({ confirmReset = false; vm.resetSettings(); onClose() }) { Text("Reset to Defaults", color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = { TextButton({ confirmReset = false }) { Text("Cancel") } },
+    )
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -71,30 +91,46 @@ fun SettingsScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
                 TextButton(onClick = onClose) { Text("Done") }
             }
 
-            Section("Display")
+            Section("Appearance")
+            Choice("Theme", AppPrefs.Theme.entries.map { it.name }, prefs.theme.name) {
+                vm.prefs.update(prefs.copy(theme = AppPrefs.Theme.valueOf(it)))
+            }
+            Choice("LCD tint", AppPrefs.Tint.entries.map { it.label }, prefs.tint.label) { label ->
+                vm.prefs.update(prefs.copy(tint = AppPrefs.Tint.entries.first { it.label == label }))
+            }
+            Stepper("Register font size: ${prefs.registerFont} pt", prefs.registerFont, 16..28, step = 2) {
+                vm.prefs.update(prefs.copy(registerFont = it))
+            }
+
+            Section("Startup Mode")
+            Text("Choose which mode Coral RPN opens in on launch. You can still switch between RPN and ALG anytime from the top bar.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Choice("Default startup mode", listOf("RPN", "Algebraic (ALG)"), if (prefs.startupMode == "ALG") "Algebraic (ALG)" else "RPN") {
+                vm.prefs.update(prefs.copy(startupMode = if (it == "RPN") "RPN" else "ALG"))
+            }
+
+            if (prefs.startupMode == "RPN") {
+                Section("RPN Stack Model")
+                StackModel("Classic 4-level", "X, Y, Z, T registers with T-replication", !s.unlimitedStack) { vm.configure(s.copy(unlimitedStack = false)) }
+                StackModel("Unlimited", "Scrollable L1…Ln unlimited depth", s.unlimitedStack) { vm.configure(s.copy(unlimitedStack = true)) }
+            }
+
+            Section("Math & Display")
+            Choice("Angle unit", listOf("DEG", "RAD", "GRAD"), state.angle) { vm.setAngleMode(it) }
             Choice("Number format", listOf("NORM", "FIX", "SCI", "ENG"), s.format) { vm.configure(s.copy(format = it)) }
             if (s.format != "NORM") {
-                Text("Decimal places: ${s.places}")
-                Slider(
-                    value = s.places.toFloat(), valueRange = 0f..12f, steps = 11,
-                    onValueChange = { if (it.roundToInt() != s.places) vm.configure(s.copy(places = it.roundToInt())) },
-                )
+                Stepper("Decimal places: ${s.places}", s.places, 0..12) { vm.configure(s.copy(places = it)) }
             }
-            Toggle("Prefer exact symbolic display", s.preferExact) { vm.configure(s.copy(preferExact = it)) }
+            Toggle("Prefer exact symbolic display (S↔D)", s.preferExact) { vm.configure(s.copy(preferExact = it)) }
             Toggle("Thousands separator", s.thousandsSeparator) { vm.configure(s.copy(thousandsSeparator = it)) }
             Toggle("SI prefixes in ENG mode (k, M, µ, n)", s.siPrefixes) { vm.configure(s.copy(siPrefixes = it)) }
-            Toggle("Unlimited RPN stack", s.unlimitedStack) { vm.configure(s.copy(unlimitedStack = it)) }
 
             Section("Feedback")
             Toggle("Haptic feedback", prefs.haptics) { vm.prefs.update(prefs.copy(haptics = it)) }
             Toggle("Key-click sound", prefs.keyClick) { vm.prefs.update(prefs.copy(keyClick = it)) }
 
-            Section("Appearance")
-            Choice("Theme", AppPrefs.Theme.entries.map { it.name }, prefs.theme.name) {
-                vm.prefs.update(prefs.copy(theme = AppPrefs.Theme.valueOf(it)))
-            }
-
             Section("About")
+            Toggle("Show splash screen on launch", prefs.showSplash) { vm.prefs.update(prefs.copy(showSplash = it)) }
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { about = true }.padding(vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -104,6 +140,13 @@ fun SettingsScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
                 Text("About Coral RPN", Modifier.weight(1f))
                 Text("v${version.name}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
+            HorizontalDivider()
+            TextButton({ confirmReset = true }, Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.Restore, null, tint = MaterialTheme.colorScheme.error)
+                Spacer(Modifier.width(8.dp))
+                Text("Reset Settings to Defaults", color = MaterialTheme.colorScheme.error)
             }
         }
     }
@@ -168,6 +211,32 @@ private fun AboutSheet(version: AppVersion, onDismiss: () -> Unit) {
 private fun Section(title: String) {
     HorizontalDivider()
     Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+}
+
+/** iOS's Stepper: a label with − and + buttons. */
+@Composable
+private fun Stepper(label: String, value: Int, range: IntRange, step: Int = 1, onChange: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f))
+        OutlinedIconButton({ onChange(value - step) }, enabled = value - step >= range.first) { Icon(Icons.Default.Remove, "Decrease") }
+        Spacer(Modifier.width(8.dp))
+        OutlinedIconButton({ onChange(value + step) }, enabled = value + step <= range.last) { Icon(Icons.Default.Add, "Increase") }
+    }
+}
+
+/** One of iOS's RPN Stack Model rows: name, description, and a checkmark when chosen. */
+@Composable
+private fun StackModel(title: String, detail: String, selected: Boolean, onSelect: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = onSelect).padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (selected) Icon(Icons.Default.Check, "Selected", tint = MaterialTheme.colorScheme.primary)
+    }
 }
 
 @Composable

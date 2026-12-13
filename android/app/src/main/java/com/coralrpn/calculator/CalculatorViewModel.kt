@@ -20,16 +20,29 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
     private val engineThread = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
     private val stateFile = AtomicFile(File(app.filesDir, "engine-state.json"))
 
+    /** Android-only preferences: haptics, key click, theme, LCD tint, font size, startup mode, splash. */
+    val prefs = AppPrefs(app)
+
+    /** The state whose message the LCD banner last showed, so it isn't shown twice. */
+    var bannerShownFor: DisplayState? = null
+
     private val _state = MutableStateFlow(DisplayState())
     val state: StateFlow<DisplayState> = _state
 
-    init { call { load(); CoralBridge.state() } }
+    // Opens in Settings' startup mode, as iOS.
+    init { call { load(); CoralBridge.setInputMode(prefs.values.value.startupMode); CoralBridge.state() } }
 
     fun perform(actionJson: String) = call { CoralBridge.perform(actionJson) }
     fun undo() = call { CoralBridge.undo() }
     fun setInputMode(mode: String) = call { CoralBridge.setInputMode(mode) }
     fun setAngleMode(mode: String) = call { CoralBridge.setAngleMode(mode) }
     fun configure(settings: EngineSettings) = call { CoralBridge.configure(settings.toJson()) }
+
+    /** Settings ▸ Reset to Defaults: engine settings and these preferences; user data is kept. */
+    fun resetSettings() {
+        prefs.update(AppPrefs.Values())
+        perform("""{"resetSettings":{}}""")
+    }
 
     private val _history = MutableStateFlow<List<HistoryItem>>(emptyList())
     val history: StateFlow<List<HistoryItem>> = _history
@@ -62,8 +75,6 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearAnswers() { _aiAnswers.value = emptyList() }
 
-    /** Android-only preferences: haptics, key click and theme. */
-    val prefs = AppPrefs(app)
 
     /** Saves the stack, settings and user data; called when the app leaves the screen. */
     fun save() {

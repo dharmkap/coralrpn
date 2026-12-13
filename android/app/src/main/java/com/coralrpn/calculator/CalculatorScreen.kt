@@ -149,6 +149,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     var screen by rememberSaveable { mutableStateOf("calculator") }
+    val prefs by vm.prefs.values.collectAsStateWithLifecycle()
+    // iOS's welcome splash, once per launch until "Don't show this splash screen again".
+    var splash by rememberSaveable { mutableStateOf(vm.prefs.values.value.showSplash) }
+    if (splash && screen == "calculator") WelcomeSplash { hide ->
+        splash = false
+        if (hide) vm.prefs.update(vm.prefs.values.value.copy(showSplash = false))
+    }
     when (screen) {
         "settings" -> { SettingsScreen(vm) { screen = "calculator" }; return }
         "history" -> { HistoryScreen(vm) { screen = "calculator" }; return }
@@ -202,7 +209,8 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
                 }
             } else {
                 // The LCD keeps room for the strip and all four stack levels; the keypad gives way.
-                val keypadHeight = min(min(KeypadFullHeight, maxHeight * 0.72f), maxHeight - ModeBarHeight - LcdMinHeight - 16.dp)
+                val fontBoost = (prefs.registerFont - 24).coerceAtLeast(0) * 3.5f
+                val keypadHeight = min(min(KeypadFullHeight, maxHeight * 0.72f - fontBoost.dp), maxHeight - ModeBarHeight - LcdMinHeight - fontBoost.dp - 16.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     modeBar()
                     Lcd(state, Modifier.weight(1f), helpMode, shiftState.value, vm, inspect)
@@ -265,10 +273,12 @@ private fun Segments(options: List<String>, selected: String, onSelect: (String)
 @Composable
 private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, shifted: Boolean, vm: CalculatorViewModel, inspect: (String, String?) -> Unit) {
     val onCursor: (String) -> Unit = vm::perform
+    val prefs by vm.prefs.values.collectAsStateWithLifecycle()
     val colors = CoralColors.current
     val shape = RoundedCornerShape(10.dp)
     Column(
-        modifier.fillMaxWidth().clip(shape).background(Brush.verticalGradient(listOf(colors.lcdTop, colors.lcdBottom)))
+        modifier.fillMaxWidth().clip(shape).background(Brush.verticalGradient(
+            if (prefs.tint == AppPrefs.Tint.Sage) listOf(colors.lcdSageTop, colors.lcdSageBottom) else listOf(colors.lcdTop, colors.lcdBottom)))
             .border(2.dp, colors.lcdBezel, shape),
     ) { CompositionLocalProvider(
         LocalContentColor provides colors.lcdInk,
@@ -276,7 +286,7 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, shif
         LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = LcdFont, fontFeatureSettings = "zero"),
     ) {
         state.recording?.let { (name, steps) -> RecordingBar(name, steps, onCursor) }
-        StatusBanner(state)
+        StatusBanner(state, vm)
         if (helpMode) {
             Text("KEY HELP · tap any key or palette · tap ? to finish", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
                 color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -304,21 +314,22 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, shif
                     val isX = label == "X"
                     // iOS's hairline above X.
                     if (isX) Box(Modifier.fillMaxWidth().padding(vertical = 2.dp).height(0.75.dp).background(colors.lcdDivider))
-                    RegisterLine(label, if (isX) state.entry ?: value else value, isX, scale, clip.takeUnless { helpMode }, caret = isX && state.entry != null)
+                    RegisterLine(label, if (isX) state.entry ?: value else value, isX, scale, clip.takeUnless { helpMode }, caret = isX && state.entry != null, fontSize = prefs.registerFont)
                 }
             } else {
                 if (state.lastExpression.isNotEmpty()) LcdLine("", state.lastExpression, big = false)
                 if (state.expression.isEmpty()) {
                     ResultMenuBox(clip.takeUnless { helpMode }, state.ans) { LcdLine("ANS", state.ans, big = true) }
                 } else {
+                    val exprSize = (prefs.registerFont - 2).coerceAtLeast(18)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { onCursor(Action.op("cursorLeft")) }, Modifier.size(28.dp)) {
                             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Cursor left", tint = colors.lcdMutedInk)
                         }
                         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                            Text(state.beforeCursor, fontFamily = LcdFont, fontWeight = FontWeight.Medium, fontSize = 22.sp, maxLines = 1, overflow = TextOverflow.StartEllipsis, modifier = Modifier.weight(1f, fill = false))
-                            BlinkingCaret((22 * 0.92f).dp)
-                            Text(state.afterCursor, fontFamily = LcdFont, fontWeight = FontWeight.Medium, fontSize = 22.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(state.beforeCursor, fontFamily = LcdFont, fontWeight = FontWeight.Medium, fontSize = exprSize.sp, maxLines = 1, overflow = TextOverflow.StartEllipsis, modifier = Modifier.weight(1f, fill = false))
+                            BlinkingCaret((exprSize * 0.92f).dp)
+                            Text(state.afterCursor, fontFamily = LcdFont, fontWeight = FontWeight.Medium, fontSize = exprSize.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         IconButton(onClick = { onCursor(Action.op("cursorRight")) }, Modifier.size(28.dp)) {
                             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Cursor right", tint = colors.lcdMutedInk)
@@ -390,9 +401,10 @@ private fun RecordingBar(name: String, steps: Int, perform: (String) -> Unit) {
 
 /** The engine's one-shot message (SAVED AREA, REC CANCELLED…), shown for two seconds as iOS's status banner. */
 @Composable
-private fun StatusBanner(state: DisplayState) {
-    var shown by remember(state) { mutableStateOf(state.message) }
-    LaunchedEffect(state) { delay(2000); shown = null }
+private fun StatusBanner(state: DisplayState, vm: CalculatorViewModel) {
+    // Each message shows once, as on iOS: not again when the display returns from another screen.
+    var shown by remember(state) { mutableStateOf(state.message.takeIf { vm.bannerShownFor !== state }) }
+    LaunchedEffect(state) { vm.bannerShownFor = state; delay(2000); shown = null }
     shown?.let {
         Text(it, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary,
             maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -443,7 +455,7 @@ private fun Annunciators(state: DisplayState, vm: CalculatorViewModel, helpMode:
 
 /** An RPN register as iOS draws it: every level the same 24 sp, X set apart by its darker ink. */
 @Composable
-private fun RegisterLine(label: String, value: String, isX: Boolean, scale: Float, clip: LcdClipboard?, caret: Boolean = false) {
+private fun RegisterLine(label: String, value: String, isX: Boolean, scale: Float, clip: LcdClipboard?, caret: Boolean = false, fontSize: Int = 24) {
     val colors = CoralColors.current
     var menu by remember { mutableStateOf(false) }
     // As iOS: tap Y, Z or T to pull a copy into X; press and hold any register for its menu.
@@ -455,9 +467,9 @@ private fun RegisterLine(label: String, value: String, isX: Boolean, scale: Floa
         Text(label, fontFamily = LcdFont, fontWeight = FontWeight.Bold, fontSize = (if (isX) 11.sp else 10.sp) * scale, lineHeight = 1.15.em,
             color = if (isX) colors.lcdAccentInk else colors.lcdMutedInk)
         Spacer(Modifier.weight(1f))
-        Text(value, fontFamily = LcdFont, fontWeight = FontWeight.Medium, fontSize = 24.sp * scale, lineHeight = 1.15.em,
+        Text(value, fontFamily = LcdFont, fontWeight = FontWeight.Medium, fontSize = fontSize.sp * scale, lineHeight = 1.15.em,
             color = if (isX) colors.lcdInk else colors.lcdSecondaryInk, maxLines = 1, overflow = TextOverflow.StartEllipsis)
-        if (caret) { Spacer(Modifier.width(2.dp)); BlinkingCaret((24 * 0.88f * scale).dp) }
+        if (caret) { Spacer(Modifier.width(2.dp)); BlinkingCaret((fontSize * 0.88f * scale).dp) }
     }
     if (clip != null) DropdownMenu(menu, { menu = false }) {
         if (!isX) DropdownMenuItem({ Text("Pull $label to X") }, { menu = false; clip.pull(label) }, leadingIcon = { Icon(Icons.Default.ArrowDownward, null) })

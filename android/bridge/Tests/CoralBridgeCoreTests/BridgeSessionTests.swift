@@ -1,4 +1,5 @@
 @testable import CoralBridgeCore
+import CoralEngine
 import Foundation
 import Testing
 
@@ -143,7 +144,7 @@ func history() {
     let five = s.history[1]
     let used = s.useHistory(id: five.id)
     #expect(used)
-    #expect(s.state.stack.last?.value == "5")
+    #expect(s.state.stack.last?.value == "5", "\(s.state.stack)")
     s.undo()
     #expect(s.state.stack.last?.value == "20")
     let missing = s.useHistory(id: "nope")
@@ -250,7 +251,7 @@ func programs() throws {
     _ = s.performJSON(#"{"pushNumber":{"value":4}}"#)
     _ = s.performJSON(#"{"runFormula":{"id":"\#(hyp.id)"}}"#)
     #expect(s.state.message == "hyp → 5")
-    #expect(s.state.stack.last?.value == "5")
+    #expect(s.state.stack.last?.value == "5", "\(s.state.stack)")
     s.undo()
     #expect(s.state.stack.last?.value == "4")
 
@@ -351,4 +352,29 @@ func displayActions() {
     #expect(s.queryJSON(#"{"variables":{}}"#).contains(#"{"name":"M","value":"7"}"#) && s.state.message == "STORED → M")
     _ = s.performJSON(#"{"flash":{"text":"COPIED"}}"#)
     #expect(s.state.message == "COPIED")
+}
+
+@Test("Reset settings restores iOS's defaults and keeps the stack")
+func resetSettings() {
+    var s = BridgeSession()
+    _ = s.performJSON(#"{"pushNumber":{"value":5}}"#)
+    _ = s.setAngleMode("RAD")
+    _ = s.configure(#"{"format":"FIX","places":2,"preferExact":false,"thousandsSeparator":false,"siPrefixes":false,"unlimitedStack":true}"#)
+    _ = s.performJSON(#"{"resetSettings":{}}"#)
+    #expect(s.state.mode == "RPN" && s.state.angle == "DEG" && s.state.message == "DEFAULTS RESTORED")
+    #expect(s.state.settings == EngineSettings(CalculatorEngine()))
+    #expect(s.state.stack.last?.value == "5", "\(s.state.stack)")
+    _ = s.setInputMode("ALG")
+    _ = s.performJSON(#"{"resetSettings":{}}"#)
+    #expect(s.state.mode == "RPN")
+}
+
+@Test("Switching RPN ↔ ALG carries X to ANS and the result back, as iOS")
+func modeCarry() {
+    var s = BridgeSession()
+    _ = s.performJSON(#"{"pushNumber":{"value":42}}"#)
+    _ = s.setInputMode("ALG")
+    #expect(s.state.ans == "42")
+    _ = s.setInputMode("RPN")
+    #expect(s.state.stack.last?.value == "42")
 }

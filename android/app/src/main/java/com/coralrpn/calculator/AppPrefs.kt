@@ -9,7 +9,19 @@ import org.json.JSONArray
 class AppPrefs(context: Context) {
     enum class Theme { System, Light, Dark }
 
-    data class Values(val haptics: Boolean = true, val keyClick: Boolean = false, val theme: Theme = Theme.System)
+    enum class Tint(val label: String) { Ivory("Warm Ivory"), Sage("Sage Green") }
+
+    data class Values(
+        val haptics: Boolean = true,
+        val keyClick: Boolean = false,
+        val theme: Theme = Theme.System,
+        val tint: Tint = Tint.Ivory,
+        /** iOS's Register Font Size, 16–28 in steps of 2. */
+        val registerFont: Int = 24,
+        /** "RPN" or "ALG": the mode Coral opens in. */
+        val startupMode: String = "RPN",
+        val showSplash: Boolean = true,
+    )
 
     private val store = context.getSharedPreferences("coral", Context.MODE_PRIVATE)
     private val _values = MutableStateFlow(
@@ -17,6 +29,10 @@ class AppPrefs(context: Context) {
             haptics = store.getBoolean("haptics", true),
             keyClick = store.getBoolean("keyClick", false),
             theme = runCatching { Theme.valueOf(store.getString("theme", null) ?: "System") }.getOrDefault(Theme.System),
+            tint = runCatching { Tint.valueOf(store.getString("tint", null) ?: "Ivory") }.getOrDefault(Tint.Ivory),
+            registerFont = store.getInt("registerFont", 24).coerceIn(16, 28),
+            startupMode = store.getString("startupMode", "RPN")!!,
+            showSplash = store.getBoolean("showSplash", true),
         )
     )
     val values: StateFlow<Values> = _values
@@ -44,6 +60,7 @@ class AppPrefs(context: Context) {
     fun update(new: Values) {
         _values.value = new
         store.edit().putBoolean("haptics", new.haptics).putBoolean("keyClick", new.keyClick)
-            .putString("theme", new.theme.name).apply()
+            .putString("theme", new.theme.name).putString("tint", new.tint.name).putInt("registerFont", new.registerFont)
+            .putString("startupMode", new.startupMode).putBoolean("showSplash", new.showSplash).apply()
     }
 }
