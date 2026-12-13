@@ -1,5 +1,6 @@
 package com.coralrpn.calculator
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
@@ -25,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.DocumentScanner
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Button
@@ -41,7 +43,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import com.google.mlkit.genai.common.DownloadStatus
+import com.google.mlkit.genai.common.FeatureStatus
+import com.google.mlkit.genai.prompt.Generation
+import com.google.mlkit.genai.prompt.ImagePart
+import com.google.mlkit.genai.prompt.TextPart
+import com.google.mlkit.genai.prompt.generateContentRequest
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -78,43 +91,55 @@ fun ScannerScreen(vm: CalculatorViewModel, onClose: () -> Unit, onDone: () -> Un
     var scanning by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    // Gemini Nano: FeatureStatus, or null while checking / on phones without it. Downloaded only when the user asks.
+    var nano by remember { mutableStateOf<Int?>(null) }
+    var nanoProgress by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { nano = runCatching { Generation.getClient().run { try { checkStatus() } finally { close() } } }.getOrNull() }
+    fun downloadNano() = scope.launch {
+        val model = Generation.getClient()
+        var total = 0L
+        try {
+            model.download().collect { st ->
+                when (st) {
+                    is DownloadStatus.DownloadStarted -> { total = st.bytesToDownload; nano = FeatureStatus.DOWNLOADING; nanoProgress = "Downloading Gemini Nano…" }
+                    is DownloadStatus.DownloadProgress -> nanoProgress = "Downloading Gemini Nano… " +
+                        (if (total > 0) "${st.totalBytesDownloaded * 100 / total}% of ${total / 1_000_000} MB" else "${st.totalBytesDownloaded / 1_000_000} MB")
+                    is DownloadStatus.DownloadFailed -> { nano = FeatureStatus.DOWNLOADABLE; nanoProgress = "Download failed: ${st.e.message}" }
+                    DownloadStatus.DownloadCompleted -> { nano = FeatureStatus.AVAILABLE; nanoProgress = null }
+                }
+            }
+        } catch (e: Exception) { nano = FeatureStatus.DOWNLOADABLE; nanoProgress = "Download failed: ${e.localizedMessage}" }
+        finally { model.close() }
+    }
 
     fun recognize(uri: Uri) {
         photo = uri
         scanning = true
         error = null
-        // Decode upright: ML Kit reads a rotated photo's text but reports its boxes in the sideways frame,
-        // so a stacked fraction looked side by side. ImageDecoder applies the EXIF rotation.
-        val image = try {
-            if (Build.VERSION.SDK_INT >= 28) InputImage.fromBitmap(ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { d, info, _ ->
-                val scale = (2400.0 / maxOf(info.size.width, info.size.height)).coerceAtMost(1.0)
-                d.setTargetSize((info.size.width * scale).toInt().coerceAtLeast(1), (info.size.height * scale).toInt().coerceAtLeast(1))
-                d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-            }, 0) else InputImage.fromFilePath(context, uri)
-        } catch (e: Exception) {
-            scanning = false; error = "Could not read image."; return
-        }
-        TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(image)
-            .addOnSuccessListener { text ->
-                val lines = text.textBlocks.flatMap { it.lines }.filter { it.boundingBox != null }
-                // ScannedMath compares positions only: scale by the text's extent, origin at the bottom left (Vision's).
-                val w = lines.maxOfOrNull { it.boundingBox!!.right }?.coerceAtLeast(1)?.toDouble() ?: 1.0
-                val h = lines.maxOfOrNull { it.boundingBox!!.bottom }?.coerceAtLeast(1)?.toDouble() ?: 1.0
-                val json = JSONArray(lines.map { l ->
-                    val b = l.boundingBox!!
-                    JSONObject().put("text", l.text).put("minX", b.left / w).put("maxX", b.right / w)
-                        .put("minY", 1 - b.bottom / h).put("maxY", 1 - b.top / h)
-                })
-                scope.launch {
-                    expression = vm.query("""{"scan":{"lines":$json}}""").optString("expression")
+        scope.launch {
+            // Decode upright: ML Kit reads a rotated photo's text but reports its boxes in the sideways frame,
+            // so a stacked fraction looked side by side. ImageDecoder applies the EXIF rotation.
+            val bitmap = withContext(Dispatchers.IO) { runCatching { uprightBitmap(context, uri) }.getOrNull() }
+            val image = bitmap?.let { InputImage.fromBitmap(it, 0) } ?: runCatching { InputImage.fromFilePath(context, uri) }.getOrNull()
+            if (image == null) { scanning = false; error = "Could not read image."; return@launch }
+            suspend fun evaluates(e: String) = vm.query("""{"scanPreview":{"expression":${JSONObject.quote(e)}}}""").optString("result").let { it.isNotEmpty() && it != "null" }
+            // As on iOS: whichever read evaluates, the model first; otherwise keep the model's text to edit.
+            val model = bitmap?.let { readWithGeminiNano(it) }
+                ?.let { vm.query("""{"scanModel":{"text":${JSONObject.quote(it)}}}""").optString("expression") }
+                ?.takeIf { it.isNotBlank() }
+            expression = if (model != null && evaluates(model)) model else try {
+                val ocr = vm.query("""{"scan":{"lines":${readWithMlKit(image)}}}""").optString("expression")
+                if (model == null || evaluates(ocr)) ocr else model
+            } catch (e: Exception) {
+                model ?: run {
                     scanning = false
-                    if (expression.isBlank()) error = "No text detected. Try a clearer photo."
+                    error = "Recognition failed: ${e.localizedMessage ?: "unknown error"}. Google Play services may still be downloading the text model; try again in a minute."
+                    return@launch
                 }
             }
-            .addOnFailureListener { e ->
-                scanning = false
-                error = "Recognition failed: ${e.localizedMessage ?: "unknown error"}. Google Play services may still be downloading the text model; try again in a minute."
-            }
+            scanning = false
+            if (expression.isBlank()) error = "No text detected. Try a clearer photo."
+        }
     }
 
     val camera = remember { File(context.cacheDir, "scans").apply { mkdirs() } }
@@ -161,6 +186,17 @@ fun ScannerScreen(vm: CalculatorViewModel, onClose: () -> Unit, onDone: () -> Un
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else Unit
+            if (nano == FeatureStatus.DOWNLOADABLE || nano == FeatureStatus.DOWNLOADING) Column(
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)).padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text("Handwriting, π and √ read far better with Gemini Nano, Google's on-device AI model. It runs on your phone; nothing is uploaded.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                nanoProgress?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                if (nano == FeatureStatus.DOWNLOADABLE) FilledTonalButton({ downloadNano() }) {
+                    Icon(Icons.Default.Download, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Download Gemini Nano")
+                }
+            }
             if (scanning) Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp); Spacer(Modifier.width(10.dp)); Text("Recognizing math…")
             }
@@ -191,4 +227,44 @@ fun ScannerScreen(vm: CalculatorViewModel, onClose: () -> Unit, onDone: () -> Un
             }
         }
     }
+}
+
+private fun uprightBitmap(context: Context, uri: Uri): Bitmap? = if (Build.VERSION.SDK_INT < 28) null else
+    ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { d, info, _ ->
+        val scale = (2400.0 / maxOf(info.size.width, info.size.height)).coerceAtMost(1.0)
+        d.setTargetSize((info.size.width * scale).toInt().coerceAtLeast(1), (info.size.height * scale).toInt().coerceAtLeast(1))
+        d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+    }
+
+/**
+ * Gemini Nano reads the image itself, so stacked fractions, π and √ survive (iOS uses Apple's on-device model the same way).
+ * Null when the phone has no Gemini Nano, or it isn't downloaded yet, or it gives no answer.
+ */
+// ponytail: never starts the model download itself (AICore's is several GB); phones that ship with it use it.
+private suspend fun readWithGeminiNano(bitmap: Bitmap): String? = runCatching {
+    val model = Generation.getClient()
+    try {
+        if (model.checkStatus() != FeatureStatus.AVAILABLE) return@runCatching null
+        // LaTeX is the model's native form and comes back stable (as on iOS).
+        model.generateContent(generateContentRequest(ImagePart(bitmap), TextPart(
+            "Transcribe the one handwritten or printed math expression in this image as LaTeX. A horizontal line with writing above and below it is a fraction bar: write it as \\frac{what is above}{what is below}. Copy every symbol exactly (π as \\pi, a root sign as \\sqrt{}); do not simplify, evaluate or rewrite. Leave out an = at the end. Output only the LaTeX."
+        )) { temperature = 0f }).candidates.firstOrNull()?.text?.takeIf { it.isNotBlank() }
+    } finally { model.close() }
+}.getOrNull()
+
+/** ML Kit's text reader: lines with boxes, for CoralCore's ScannedMath. Throws when recognition fails. */
+private suspend fun readWithMlKit(image: InputImage): JSONArray = suspendCancellableCoroutine { cont ->
+    TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(image)
+        .addOnSuccessListener { text ->
+            val lines = text.textBlocks.flatMap { it.lines }.filter { it.boundingBox != null }
+            // ScannedMath compares positions only: scale by the text's extent, origin at the bottom left (Vision's).
+            val w = lines.maxOfOrNull { it.boundingBox!!.right }?.coerceAtLeast(1)?.toDouble() ?: 1.0
+            val h = lines.maxOfOrNull { it.boundingBox!!.bottom }?.coerceAtLeast(1)?.toDouble() ?: 1.0
+            cont.resume(JSONArray(lines.map { l ->
+                val b = l.boundingBox!!
+                JSONObject().put("text", l.text).put("minX", b.left / w).put("maxX", b.right / w)
+                    .put("minY", 1 - b.bottom / h).put("maxY", 1 - b.top / h)
+            }))
+        }
+        .addOnFailureListener { cont.resumeWithException(it) }
 }

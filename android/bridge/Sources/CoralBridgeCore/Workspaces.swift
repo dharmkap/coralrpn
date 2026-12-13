@@ -51,6 +51,8 @@ public enum BridgeQuery: Decodable {
     case scan(lines: [ScanLine])
     /// The scanner's live result for its (editable) expression; no result when it doesn't evaluate.
     case scanPreview(expression: String)
+    /// The scanner: Gemini Nano's transcription (LaTeX) as calculator syntax.
+    case scanModel(text: String)
 }
 
 public enum BridgeCommand: Decodable {
@@ -131,6 +133,8 @@ extension BridgeSession {
             return Self.encode(["expression": ScannedMath.expression(from: lines.map {
                 ScannedMath.Line(text: $0.text, minX: $0.minX, maxX: $0.maxX, minY: $0.minY, maxY: $0.maxY)
             })])
+        case .scanModel(let text):
+            return Self.encode(["expression": ScannedMath.cleanModelOutput(text)])
         case .scanPreview(let expression):
             return Self.encode(["result": scannedValue(expression).map(engine.format)])
         case .variables:

@@ -328,6 +328,7 @@ func scanner() {
     #expect(s.queryJSON(lines) == #"{"expression":"(3+1)\/(4)"}"#)
     #expect(s.queryJSON(#"{"scanPreview":{"expression":"(3+1)/(4)"}}"#) == #"{"result":"1"}"#)
     #expect(s.queryJSON(#"{"scanPreview":{"expression":"(3+"}}"#) == #"{"result":null}"#)
+    #expect(s.queryJSON(#"{"scanModel":{"text":"\\frac{2\\pi(1-\\sqrt{5})}{3e} ="}}"#) == #"{"expression":"(2π(1-sqrt(5)))\/(3e)"}"#)
     _ = s.performJSON(#"{"pushExpression":{"expression":"2^10"}}"#)
     #expect(s.state.stack.last?.value == "1,024")
     _ = s.performJSON(#"{"loadExpression":{"expression":"sin(30)+1"}}"#)
