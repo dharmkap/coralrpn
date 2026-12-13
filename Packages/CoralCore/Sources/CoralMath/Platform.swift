@@ -45,7 +45,9 @@ public func cFormat(_ format: String, _ args: CVarArg...) -> String {
         buffer = [CChar](repeating: 0, count: needed + 1)
         _ = withVaList(args) { vsnprintf(&buffer, buffer.count, format, $0) }
     }
-    return String(cString: buffer)
+    // vsnprintf returns the length it wrote (without the null terminator), or < 0 on an encoding error.
+    let length = min(max(needed, 0), buffer.count - 1)
+    return String(decoding: buffer.prefix(length).map { UInt8(bitPattern: $0) }, as: UTF8.self)
 }
 
 extension StringProtocol {
