@@ -19,6 +19,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -131,9 +132,8 @@ fun MatrixScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
 private fun Stepper(label: String, value: Int, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("$label: $value")
-        OutlinedButton(onClick = { onChange(value - 1) }, enabled = value > 1,
-            modifier = Modifier.padding(start = 6.dp).semantics { contentDescription = "Fewer ${label.lowercase()}" }) { Icon(Icons.Default.Remove, null) }
-        OutlinedButton(onClick = { onChange(value + 1) }, enabled = value < 4,
-            modifier = Modifier.semantics { contentDescription = "More ${label.lowercase()}" }) { Icon(Icons.Default.Add, null) }
+        OutlinedIconButton(onClick = { onChange(value - 1) }, enabled = value > 1,
+            modifier = Modifier.padding(start = 6.dp)) { Icon(Icons.Default.Remove, "Fewer ${label.lowercase()}") }
+        OutlinedIconButton(onClick = { onChange(value + 1) }, enabled = value < 4) { Icon(Icons.Default.Add, "More ${label.lowercase()}") }
     }
 }
