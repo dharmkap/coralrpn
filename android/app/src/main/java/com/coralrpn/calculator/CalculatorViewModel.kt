@@ -7,9 +7,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.coralrpn.bridge.CoralBridge
 import java.io.File
-import org.json.JSONObject
 import java.util.concurrent.Executors
 import kotlinx.coroutines.asCoroutineDispatcher
+import org.json.JSONObject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -17,7 +17,7 @@ import kotlinx.coroutines.withContext
 
 class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
     // The bridge must be called from one thread; this one also keeps slow math off the UI thread.
-    private val engineThread = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+    private val engineThread = EngineThread
     private val stateFile = AtomicFile(File(app.filesDir, "engine-state.json"))
 
     /** Android-only preferences: haptics, key click, theme, LCD tint, font size, startup mode, splash. */
@@ -99,6 +99,11 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Saved data couldn't be read at launch: the calculator shows iOS's Storage Unavailable alert. */
+    private val _storageProblem = MutableStateFlow(false)
+    val storageProblem: StateFlow<Boolean> = _storageProblem
+    fun dismissStorageProblem() { _storageProblem.value = false }
+
     private fun load() {
         if (!stateFile.baseFile.exists()) return
         val json = try { String(stateFile.readFully()) } catch (e: Exception) { "" }
@@ -106,6 +111,7 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
             // Keep the unreadable file for recovery instead of overwriting it on the next save.
             val aside = File(stateFile.baseFile.parentFile, "engine-state.unreadable-${System.currentTimeMillis()}.json")
             stateFile.baseFile.renameTo(aside)
+            _storageProblem.value = true
             Log.w(TAG, "Saved state couldn't be read; kept it as ${aside.name}")
         }
     }
@@ -123,7 +129,11 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    override fun onCleared() = engineThread.close()
-
     private companion object { const val TAG = "Coral" }
 }
+
+/**
+ * The one thread that talks to the native engine session, shared by the calculator and Calculate
+ * with Coral so they never use the session at the same time. Lives as long as the process.
+ */
+internal val EngineThread = Executors.newSingleThreadExecutor().asCoroutineDispatcher()

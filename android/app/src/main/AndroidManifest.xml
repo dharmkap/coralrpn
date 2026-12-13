@@ -13,6 +13,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- "Calculate with Coral" in other apps' text-selection menus (iOS's Siri Calculate). -->
+        <activity
+            android:name=".CalculateTextActivity"
+            android:exported="true"
+            android:label="Calculate with Coral"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
         <!-- Photos the scanner takes with the camera app. -->
         <provider
             android:name="androidx.core.content.FileProvider"

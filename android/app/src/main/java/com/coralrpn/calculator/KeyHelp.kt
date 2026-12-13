@@ -163,7 +163,8 @@ fun QuickGuideSheet(onDismiss: () -> Unit) {
             "Tap the **scanner icon** inside **AI** to read a printed or handwritten equation from the camera or a photo. Check the recognized expression before using it: handwriting can be misread.",
             "Tap the **✨ button** next to any entry in **History** for a step-by-step explanation.",
         ),
-        "Widget, Backup & Sharing" to listOf(
+        "Calculate Anywhere, Widget, Backup & Sharing" to listOf(
+            "Select math in any app, such as `12×7` or `convert 100 km to mi`, and choose **Calculate with Coral** from the selection menu.",
             "Add the **Last Result** widget to your home screen to see your latest answer at a glance.",
             "With Android backup on, your history, variables, formulas and programs come back when you reinstall or move to a new phone.",
             "In **Programs & Formulas**, tap **⋮** to export or import formulas and programs as a file, the same format as Coral on iPhone and iPad.",

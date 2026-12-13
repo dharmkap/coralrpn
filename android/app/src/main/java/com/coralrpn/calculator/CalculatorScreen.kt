@@ -1,5 +1,7 @@
 package com.coralrpn.calculator
 
+import androidx.compose.material3.AlertDialog
+
 import androidx.compose.ui.draw.drawWithContent
 
 import androidx.compose.foundation.layout.offset
@@ -164,6 +166,14 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
         splash = false
         if (hide) vm.prefs.update(vm.prefs.values.value.copy(showSplash = false))
     }
+    // iOS's Storage Unavailable alert, after the splash so the two never compete.
+    val storageProblem by vm.storageProblem.collectAsStateWithLifecycle()
+    if (storageProblem && !splash) AlertDialog(
+        onDismissRequest = vm::dismissStorageProblem,
+        title = { Text("Storage Unavailable") },
+        text = { Text("Coral couldn't open its saved data, so it started fresh. The unreadable copy is kept on this device. New history, variables, formulas, and macros will be saved as usual.") },
+        confirmButton = { TextButton(vm::dismissStorageProblem) { Text("OK") } },
+    )
     when (screen) {
         "settings" -> { SettingsScreen(vm) { screen = "calculator" }; return }
         "history" -> { HistoryScreen(vm) { screen = "calculator" }; return }
