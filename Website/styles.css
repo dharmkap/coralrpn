@@ -567,11 +567,13 @@ textarea.form-control {
 .hero-phones {
   display: flex;
   justify-content: center;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 18px;
 }
 
 .hero-phone {
+  flex: 1;
+  max-width: 220px;
   margin: 0;
   text-align: center;
   font-size: 0.82rem;
@@ -588,10 +590,6 @@ textarea.form-control {
   border-radius: 26px;
   border: 1px solid var(--border);
   box-shadow: var(--shadow-md);
-}
-
-.hero-phone.back img {
-  max-width: 196px;
 }
 
 .platform-head {
