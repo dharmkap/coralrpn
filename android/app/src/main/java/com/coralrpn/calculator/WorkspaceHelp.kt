@@ -108,7 +108,7 @@ enum class WorkspaceHelp(
             "Custom Formulas" to "Describe a formula in plain English (e.g., \"cylinder volume\" or \"compound interest\") and tap ✦ Fill to fill in Name, Parameters, and Body from Coral's templates, or write your own expression.",
             "Live Keystroke Recording" to "In RPN Keystroke, enter a macro name and tap Record Live to record keystrokes directly on the main keypad (with a red ● REC counter on the LCD), or tap ✦ Generate to add a macro from a description.",
             "Running Macros" to "Tap XEQ on any saved keystroke program to execute it directly against your live RPN stack.",
-            "Share & Import" to "Tap ⋮ to export all formulas and programs as a file, or import one, including a file shared from Coral on iPhone or iPad. Items already in Coral are skipped.",
+            "Share & Import" to "Tap ⋮ to share or export all formulas and programs as a file, or import one, including a file shared from Coral on iPhone or iPad. Items already in Coral are skipped.",
         ),
     ),
     Ai(

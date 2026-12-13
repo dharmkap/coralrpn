@@ -52,9 +52,6 @@ import kotlin.coroutines.resumeWithException
 import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
-import com.google.mlkit.genai.prompt.ImagePart
-import com.google.mlkit.genai.prompt.TextPart
-import com.google.mlkit.genai.prompt.generateContentRequest
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -94,7 +91,7 @@ fun ScannerScreen(vm: CalculatorViewModel, onClose: () -> Unit, onDone: () -> Un
     // Gemini Nano: FeatureStatus, or null while checking / on phones without it. Downloaded only when the user asks.
     var nano by remember { mutableStateOf<Int?>(null) }
     var nanoProgress by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { nano = runCatching { Generation.getClient().run { try { checkStatus() } finally { close() } } }.getOrNull() }
+    LaunchedEffect(Unit) { nano = GeminiNano.status() }
     fun downloadNano() = scope.launch {
         val model = Generation.getClient()
         var total = 0L
@@ -236,21 +233,11 @@ private fun uprightBitmap(context: Context, uri: Uri): Bitmap? = if (Build.VERSI
         d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
     }
 
-/**
- * Gemini Nano reads the image itself, so stacked fractions, π and √ survive (iOS uses Apple's on-device model the same way).
- * Null when the phone has no Gemini Nano, or it isn't downloaded yet, or it gives no answer.
- */
-// ponytail: never starts the model download itself (AICore's is several GB); phones that ship with it use it.
-private suspend fun readWithGeminiNano(bitmap: Bitmap): String? = runCatching {
-    val model = Generation.getClient()
-    try {
-        if (model.checkStatus() != FeatureStatus.AVAILABLE) return@runCatching null
-        // LaTeX is the model's native form and comes back stable (as on iOS).
-        model.generateContent(generateContentRequest(ImagePart(bitmap), TextPart(
-            "Transcribe the one handwritten or printed math expression in this image as LaTeX. A horizontal line with writing above and below it is a fraction bar: write it as \\frac{what is above}{what is below}. Copy every symbol exactly (π as \\pi, a root sign as \\sqrt{}); do not simplify, evaluate or rewrite. Leave out an = at the end. Output only the LaTeX."
-        )) { temperature = 0f }).candidates.firstOrNull()?.text?.takeIf { it.isNotBlank() }
-    } finally { model.close() }
-}.getOrNull()
+/** Gemini Nano reads the image itself, so stacked fractions, π and √ survive (iOS uses Apple's on-device model the same way). */
+private suspend fun readWithGeminiNano(bitmap: Bitmap): String? = GeminiNano.ask(
+    "Transcribe the one handwritten or printed math expression in this image as LaTeX. A horizontal line with writing above and below it is a fraction bar: write it as \\frac{what is above}{what is below}. Copy every symbol exactly (π as \\pi, a root sign as \\sqrt{}); do not simplify, evaluate or rewrite. Leave out an = at the end. Output only the LaTeX.",
+    bitmap,
+)
 
 /** ML Kit's text reader: lines with boxes, for CoralCore's ScannedMath. Throws when recognition fails. */
 private suspend fun readWithMlKit(image: InputImage): JSONArray = suspendCancellableCoroutine { cont ->

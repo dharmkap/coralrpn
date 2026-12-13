@@ -1,5 +1,13 @@
 package com.coralrpn.calculator
 
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.runtime.key
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,8 +52,10 @@ fun VariablesScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
     var items by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     var name by rememberSaveable { mutableStateOf("") }
 
-    // Every action returns a new state, so the list refreshes after each store or delete.
-    LaunchedEffect(state) {
+    // Storing or deleting often leaves the display as it was, so count edits too; the engine thread runs them in order.
+    var edits by remember { mutableIntStateOf(0) }
+    fun edit(action: String) { vm.perform(action); edits++ }
+    LaunchedEffect(state, edits) {
         val r = vm.query("""{"variables":{}}""")
         current = r.getString("current")
         items = r.getJSONArray("items").let { a -> List(a.length()) { a.getJSONObject(it).let { o -> o.getString("name") to o.getString("value") } } }
@@ -53,7 +63,7 @@ fun VariablesScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
     fun store() {
         val clean = name.trim()
         if (clean.isEmpty()) return
-        vm.perform(Action.store(clean))
+        edit(Action.store(clean))
         name = ""
     }
 
@@ -73,7 +83,16 @@ fun VariablesScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
             if (items.isEmpty()) {
                 Text("No variables stored yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            items.forEach { (key, value) ->
+            items.forEach { (key, value) -> key(key) {
+                // Swipe left to delete, as on iOS; the trash button stays for TalkBack and precision.
+                val swipe = rememberSwipeToDismissBoxState()
+                LaunchedEffect(swipe.currentValue) { if (swipe.currentValue == SwipeToDismissBoxValue.EndToStart) edit(Action.memoryClear(key)) }
+                SwipeToDismissBox(swipe, enableDismissFromStartToEnd = false,
+                    backgroundContent = {
+                        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.error, CardDefaults.shape).padding(end = 20.dp), contentAlignment = Alignment.CenterEnd) {
+                            Text("Delete", color = MaterialTheme.colorScheme.onError, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }) {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                     Row(
                         Modifier.clickable(onClickLabel = "Recall $key") { vm.perform(Action.recall(key)); onClose() }.padding(start = 14.dp),
@@ -82,10 +101,11 @@ fun VariablesScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
                         Text(key, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                         Text(value, fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.StartEllipsis,
                             modifier = Modifier.weight(1f).padding(horizontal = 12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
-                        IconButton({ vm.perform(Action.memoryClear(key)) }) { Icon(Icons.Outlined.Delete, "Delete $key", tint = MaterialTheme.colorScheme.error) }
+                        IconButton({ edit(Action.memoryClear(key)) }) { Icon(Icons.Outlined.Delete, "Delete $key", tint = MaterialTheme.colorScheme.error) }
                     }
                 }
             }
+            } }
         }
     }
 }

@@ -142,6 +142,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.platform.LocalView
+import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.SoundEffectConstants
 import androidx.compose.ui.semantics.contentDescription
@@ -660,9 +661,18 @@ private fun Keypad(
     val layout = keypadLayout(state.isRpn)
     // CPLX and BASE swap the soft row, as on iOS; the other palettes open their workspace.
     var palette by rememberSaveable { mutableStateOf("SCI") }
+    LaunchedEffect(state.error) {
+        if (state.error != null && prefs.haptics) view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS)
+    }
     // long: pressed and held, which runs the 2nd function directly, as on iOS.
     val press = { key: Key, long: Boolean ->
-        if (prefs.haptics) view.performHapticFeedback(if (long) HapticFeedbackConstants.LONG_PRESS else HapticFeedbackConstants.KEYBOARD_TAP)
+        // iOS's four strengths: light for digits, firmer for functions, a confirm for ENTER / =, a reject on errors (below).
+        if (prefs.haptics) view.performHapticFeedback(when {
+            long -> HapticFeedbackConstants.LONG_PRESS
+            key.style == KeyStyle.Digit -> HapticFeedbackConstants.KEYBOARD_TAP
+            key.style == KeyStyle.Primary && Build.VERSION.SDK_INT >= 30 -> HapticFeedbackConstants.CONFIRM
+            else -> HapticFeedbackConstants.VIRTUAL_KEY
+        })
         if (prefs.keyClick) view.playSoundEffect(SoundEffectConstants.CLICK)
         when {
             helpMode -> inspect(key.label, key.shiftLabel)

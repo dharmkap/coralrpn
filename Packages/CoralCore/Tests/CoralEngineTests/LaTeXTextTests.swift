@@ -18,6 +18,8 @@ struct LaTeXTextTests {
     @Test("Delimiters, powers, roots and operators")
     func pieces() {
         #expect(LaTeXText.readable("So $x^2 + y^{2}$ holds.") == "So x² + y² holds.")
+        // Gemini Nano explaining R↔P on a polar value.
+        #expect(LaTeXText.readable("Enter $20.8\\angle 95.8°$, then $\\leftrightarrow$ converts it.") == "Enter 20.8∠ 95.8°, then ↔ converts it.")
         #expect(LaTeXText.readable("\\[ \\sqrt{16 + 9} = 5 \\]") == "√(16 + 9) = 5")
         #expect(LaTeXText.readable("$$\\sqrt{2}$$") == "√2")
         #expect(LaTeXText.readable("That is \\(10^{-3}\\) m.") == "That is 10⁻³ m.")

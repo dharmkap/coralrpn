@@ -1,5 +1,9 @@
 package com.coralrpn.calculator
 
+import androidx.compose.material.icons.filled.Share
+import java.io.File
+import androidx.core.content.FileProvider
+import android.content.Intent
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -102,6 +106,20 @@ fun ProgramsScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
             }
         }
     }
+    // iOS's share sheet: the same backup file, sent to any app (Drive, Gmail, Quick Share, …).
+    fun share() = scope.launch {
+        val json = vm.query("""{"backupExport":{}}""").getString("json")
+        val uri = withContext(Dispatchers.IO) {
+            runCatching {
+                val file = File(context.cacheDir, "exports").apply { mkdirs() }.resolve("Coral Formulas & Programs.json")
+                file.writeText(json)
+                FileProvider.getUriForFile(context, "${context.packageName}.scans", file)
+            }.getOrNull()
+        } ?: run { dialog = "Couldn't prepare the file."; return@launch }
+        val send = Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        context.startActivity(Intent.createChooser(send, "Share Formulas & Programs"))
+    }
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         scope.launch {
@@ -121,6 +139,7 @@ fun ProgramsScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
         Box {
             IconButton({ open = true }) { Icon(Icons.Default.MoreVert, "Share or Import") }
             DropdownMenu(open, { open = false }) {
+                DropdownMenuItem({ Text("Share Formulas & Programs…") }, leadingIcon = { Icon(Icons.Default.Share, null) }, onClick =  { open = false; share() })
                 DropdownMenuItem({ Text("Export Formulas & Programs") }, leadingIcon = { Icon(Icons.Default.Upload, null) }, onClick =  { open = false; exporter.launch("Coral Formulas & Programs.json") })
                 DropdownMenuItem({ Text("Import…") }, leadingIcon = { Icon(Icons.Default.Download, null) }, onClick =  { open = false; importer.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) })
             }

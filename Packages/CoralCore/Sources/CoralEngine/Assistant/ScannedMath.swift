@@ -68,7 +68,7 @@ public enum ScannedMath {
 
         static let symbols: [String: String] = [
             "le": "≤", "leq": "≤", "ge": "≥", "geq": "≥", "ne": "≠", "neq": "≠", "approx": "≈", "pm": "±",
-            "infty": "∞", "to": "→", "rightarrow": "→", "Rightarrow": "⇒", "cdots": "⋯", "ldots": "…", "dots": "…",
+            "infty": "∞", "to": "→", "rightarrow": "→", "Rightarrow": "⇒", "leftrightarrow": "↔", "Leftrightarrow": "⇔", "leftarrow": "←", "angle": "∠", "cdots": "⋯", "ldots": "…", "dots": "…",
             "circ": "°", "degree": "°", "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "Delta": "Δ",
             "theta": "θ", "lambda": "λ", "mu": "μ", "sigma": "σ", "Sigma": "Σ", "phi": "φ", "omega": "ω",
             "%": "%", "$": "$", "&": "&", "#": "#",

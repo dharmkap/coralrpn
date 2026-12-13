@@ -53,6 +53,8 @@ public enum BridgeQuery: Decodable {
     case scanPreview(expression: String)
     /// The scanner: Gemini Nano's transcription (LaTeX) as calculator syntax.
     case scanModel(text: String)
+    /// Model prose with stray LaTeX made readable (iOS's LaTeXText.readable), for History's Explain.
+    case readable(text: String)
 }
 
 public enum BridgeCommand: Decodable {
@@ -133,6 +135,8 @@ extension BridgeSession {
             return Self.encode(["expression": ScannedMath.expression(from: lines.map {
                 ScannedMath.Line(text: $0.text, minX: $0.minX, maxX: $0.maxX, minY: $0.minY, maxY: $0.maxY)
             })])
+        case .readable(let text):
+            return Self.encode(["text": LaTeXText.readable(text)])
         case .scanModel(let text):
             return Self.encode(["expression": ScannedMath.cleanModelOutput(text)])
         case .scanPreview(let expression):

@@ -1,5 +1,7 @@
 package com.coralrpn.calculator
 
+import androidx.compose.material3.CircularProgressIndicator
+import org.json.JSONObject
 import androidx.compose.ui.unit.sp
 
 import androidx.compose.ui.draw.clip
@@ -75,7 +77,7 @@ fun HistoryScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var confirmClear by remember { mutableStateOf(false) }
     var explained by remember { mutableStateOf<HistoryItem?>(null) }
-    explained?.let { ExplainSheet(it) { explained = null } }
+    explained?.let { ExplainSheet(vm, it) { explained = null } }
     val context = LocalContext.current
     val shown = if (query.isBlank()) history else history.filter {
         it.expression.contains(query, ignoreCase = true) || it.result.contains(query, ignoreCase = true)
@@ -148,10 +150,25 @@ fun HistoryScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
     }
 }
 
-/** iOS's Explain Result sheet, with its Step-by-Step Breakdown (iOS asks Apple Intelligence first; Android has none). */
+/** iOS's Explain Result sheet: Gemini Nano explains when the phone has it (iOS asks Apple Intelligence), else the Step-by-Step Breakdown. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ExplainSheet(item: HistoryItem, onDismiss: () -> Unit) {
+private fun ExplainSheet(vm: CalculatorViewModel, item: HistoryItem, onDismiss: () -> Unit) {
+    // Null while asking; then the text and whether Gemini Nano wrote it.
+    var explanation by remember(item.id) { mutableStateOf<Pair<String, Boolean>?>(null) }
+    LaunchedEffect(item.id) {
+        // iOS's instructions and prompt, word for word.
+        val reply = GeminiNano.ask(
+            "Explain the following scientific calculator computation clearly in 2-4 short steps.\n" +
+                "Be accurate, concise, and helpful for an engineering/math student.\n" +
+                "Write plain text with Unicode math (×, ÷, √, π, x², fractions as a/b). Do not use LaTeX.\n\n" +
+                "Mode: ${item.mode}\nExpression: ${item.expression}\nResult: ${item.result}",
+            temperature = 0.3f,
+        )
+        // The model writes LaTeX anyway at times.
+        explanation = reply?.let { vm.query("""{"readable":{"text":${JSONObject.quote(it)}}}""").optString("text", it) to true }
+            ?: (explainCalculation(item) to false)
+    }
     ModalBottomSheet(onDismiss) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text("Explain Result", style = MaterialTheme.typography.titleMedium, modifier = Modifier.align(Alignment.CenterHorizontally))
@@ -162,9 +179,13 @@ private fun ExplainSheet(item: HistoryItem, onDismiss: () -> Unit) {
             Card {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     Icon(Icons.Default.AutoAwesome, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
-                    Text("Step-by-Step Breakdown", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (explanation?.second == true) "Gemini Nano Explanation" else "Step-by-Step Breakdown",
+                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text(codeSpans(explainCalculation(item)), style = MaterialTheme.typography.bodyMedium)
+                explanation?.let { Text(codeSpans(it.first), style = MaterialTheme.typography.bodyMedium) } ?: Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(10.dp))
+                    Text("Explaining…", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
