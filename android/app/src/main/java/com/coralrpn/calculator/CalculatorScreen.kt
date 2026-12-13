@@ -1,5 +1,31 @@
 package com.coralrpn.calculator
 
+import org.json.JSONObject
+
+import androidx.compose.material.icons.filled.ContentPaste
+
+import androidx.compose.material.icons.filled.ContentCopy
+
+import androidx.compose.material.icons.filled.ArrowDownward
+
+import androidx.compose.material3.DropdownMenuItem
+
+import androidx.compose.material3.DropdownMenu
+
+import androidx.compose.ui.platform.LocalContext
+
+import androidx.compose.ui.input.pointer.pointerInput
+
+import androidx.compose.foundation.gestures.detectTapGestures
+
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+
+import android.content.Context
+
+import android.content.ClipboardManager
+
+import android.content.ClipData
+
 import androidx.compose.material3.LocalTextStyle
 
 import androidx.compose.ui.text.font.Font
@@ -241,7 +267,13 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, vm: 
         Box(Modifier.fillMaxWidth().padding(top = 4.dp).height(0.75.dp).background(colors.lcdDivider))
         // Bottom-anchored: when the LCD is short, upper stack levels scroll off, never X. The classic
         // four-level stack instead shrinks to fit, so T stays on screen whatever the banners leave.
-        FitHeight(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 6.dp), enabled = state.isRpn && state.stack.size <= 4) { scale ->
+        val clip = rememberLcdClipboard(vm)
+        val current = if (state.isRpn) state.stack.lastOrNull()?.second ?: "0" else state.ans
+        FitHeight(
+            Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 6.dp)
+                .then(if (helpMode) Modifier else Modifier.lcdGestures(state.isRpn, vm) { clip.copy(current) }),
+            enabled = state.isRpn && state.stack.size <= 4,
+        ) { scale ->
         Column(
             Modifier.verticalScroll(rememberScrollState(), reverseScrolling = true),
             verticalArrangement = Arrangement.spacedBy(1.dp),
@@ -251,12 +283,12 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, vm: 
                     val isX = label == "X"
                     // iOS's hairline above X.
                     if (isX) Box(Modifier.fillMaxWidth().padding(vertical = 2.dp).height(0.75.dp).background(colors.lcdDivider))
-                    RegisterLine(label, if (isX) state.entry ?: value else value, isX, scale)
+                    RegisterLine(label, if (isX) state.entry ?: value else value, isX, scale, clip.takeUnless { helpMode })
                 }
             } else {
                 if (state.lastExpression.isNotEmpty()) LcdLine("", state.lastExpression, big = false)
                 if (state.expression.isEmpty()) {
-                    LcdLine("ANS", state.ans, big = true)
+                    ResultMenuBox(clip.takeUnless { helpMode }, state.ans) { LcdLine("ANS", state.ans, big = true) }
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { onCursor(Action.op("cursorLeft")) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Cursor left") }
@@ -356,16 +388,85 @@ private fun Annunciators(state: DisplayState, vm: CalculatorViewModel, helpMode:
 
 /** An RPN register as iOS draws it: every level the same 24 sp, X set apart by its darker ink. */
 @Composable
-private fun RegisterLine(label: String, value: String, isX: Boolean, scale: Float) {
+private fun RegisterLine(label: String, value: String, isX: Boolean, scale: Float, clip: LcdClipboard?) {
     val colors = CoralColors.current
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    var menu by remember { mutableStateOf(false) }
+    // As iOS: tap Y, Z or T to pull a copy into X; press and hold any register for its menu.
+    val actions = if (clip == null) Modifier else Modifier.combinedClickable(
+        onClick = { if (!isX) clip.pull(label) }, onLongClick = { menu = true },
+    )
+    Box {
+    Row(actions, verticalAlignment = Alignment.CenterVertically) {
         Text(label, fontFamily = LcdFont, fontWeight = FontWeight.Bold, fontSize = (if (isX) 11.sp else 10.sp) * scale, lineHeight = 1.15.em,
             color = if (isX) colors.lcdAccentInk else colors.lcdMutedInk)
         Spacer(Modifier.weight(1f))
         Text(value, fontFamily = LcdFont, fontWeight = FontWeight.Medium, fontSize = 24.sp * scale, lineHeight = 1.15.em,
             color = if (isX) colors.lcdInk else colors.lcdSecondaryInk, maxLines = 1, overflow = TextOverflow.StartEllipsis)
     }
+    if (clip != null) DropdownMenu(menu, { menu = false }) {
+        if (!isX) DropdownMenuItem({ Text("Pull $label to X") }, { menu = false; clip.pull(label) }, leadingIcon = { Icon(Icons.Default.ArrowDownward, null) })
+        DropdownMenuItem({ Text("Copy Value") }, { menu = false; clip.copy(value) }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) })
+        if (isX) DropdownMenuItem({ Text("Paste into X") }, { menu = false; clip.paste() }, leadingIcon = { Icon(Icons.Default.ContentPaste, null) })
+        DropdownMenuItem({ Text("Store to Memory (M)") }, { menu = false; clip.store(label) }, leadingIcon = { Icon(Icons.Default.Memory, null) })
+    }
+    }
 }
+
+/** ALG's result line with iOS's menu: Copy Value, Paste, Store to Memory (M). */
+@Composable
+private fun ResultMenuBox(clip: LcdClipboard?, value: String, content: @Composable () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    Box(if (clip == null) Modifier else Modifier.combinedClickable(onClick = {}, onLongClick = { menu = true })) {
+        content()
+        if (clip != null) DropdownMenu(menu, { menu = false }) {
+            DropdownMenuItem({ Text("Copy Value") }, { menu = false; clip.copy(value) }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) })
+            DropdownMenuItem({ Text("Paste") }, { menu = false; clip.paste() }, leadingIcon = { Icon(Icons.Default.ContentPaste, null) })
+            DropdownMenuItem({ Text("Store to Memory (M)") }, { menu = false; clip.store("ANS") }, leadingIcon = { Icon(Icons.Default.Memory, null) })
+        }
+    }
+}
+
+/** The display's clipboard and register actions; banners (COPIED, PASTED, PULLED…) come from the engine. */
+internal class LcdClipboard(private val context: Context, private val vm: CalculatorViewModel) {
+    private val board get() = context.getSystemService(ClipboardManager::class.java)
+    fun copy(text: String) {
+        board.setPrimaryClip(ClipData.newPlainText("Coral RPN", text))
+        vm.perform("""{"flash":{"text":"COPIED"}}""")
+    }
+    fun paste() {
+        val text = board.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
+        vm.perform("""{"paste":{"text":${JSONObject.quote(text)}}}""")
+    }
+    fun pull(label: String) = vm.perform("""{"pullRegister":{"label":${JSONObject.quote(label)}}}""")
+    fun store(label: String) = vm.perform("""{"storeRegister":{"label":${JSONObject.quote(label)},"name":"M"}}""")
+}
+
+@Composable
+private fun rememberLcdClipboard(vm: CalculatorViewModel): LcdClipboard {
+    val context = LocalContext.current
+    return remember(vm) { LcdClipboard(context, vm) }
+}
+
+/**
+ * iOS's display gestures: press and hold copies the current value; swipe left is backspace; swipe
+ * right is x↔y in RPN and undo in ALG.
+ */
+private fun Modifier.lcdGestures(isRpn: Boolean, vm: CalculatorViewModel, onCopy: () -> Unit): Modifier =
+    pointerInput(isRpn) { detectTapGestures(onLongPress = { onCopy() }) }
+        .pointerInput(isRpn) {
+            val threshold = 36.dp.toPx()
+            var dx = 0f
+            detectHorizontalDragGestures(
+                onDragStart = { dx = 0f },
+                onHorizontalDrag = { _, d -> dx += d },
+                onDragEnd = {
+                    when {
+                        dx < -threshold -> vm.perform(Action.op("backspace"))
+                        dx > threshold -> if (isRpn) vm.perform(Action.op("swapXY")) else vm.undo()
+                    }
+                },
+            )
+        }
 
 /**
  * Lays [content] out at full size and, when [enabled] and it's taller than the space, again scaled

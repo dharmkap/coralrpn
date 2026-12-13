@@ -334,3 +334,21 @@ func scanner() {
     s.undo()  // the engine's undo restores the entry, not the mode
     #expect(s.state.expression.isEmpty)
 }
+
+@Test("Display: paste, pull, store, banners")
+func displayActions() {
+    var s = BridgeSession()
+    _ = s.performJSON(#"{"paste":{"text":"1,024"}}"#)
+    #expect(s.state.stack.last?.value == "1,024" && s.state.message == "PASTED")
+    _ = s.performJSON(#"{"paste":{"text":"nonsense"}}"#)
+    #expect(s.state.message == "INVALID PASTE")
+    _ = s.performJSON(#"{"paste":{"text":" "}}"#)
+    #expect(s.state.message == "CLIPBOARD EMPTY")
+    _ = s.performJSON(#"{"pushNumber":{"value":7}}"#)
+    _ = s.performJSON(#"{"pullRegister":{"label":"Y"}}"#)
+    #expect(s.state.stack.last?.value == "1,024" && s.state.message == "PULLED Y → X")
+    _ = s.performJSON(#"{"storeRegister":{"label":"Y","name":"M"}}"#)
+    #expect(s.queryJSON(#"{"variables":{}}"#).contains(#"{"name":"M","value":"7"}"#) && s.state.message == "STORED → M")
+    _ = s.performJSON(#"{"flash":{"text":"COPIED"}}"#)
+    #expect(s.state.message == "COPIED")
+}

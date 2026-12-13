@@ -460,41 +460,7 @@ final class CalculatorViewModel {
             showStatusBanner("CLIPBOARD EMPTY")
             return
         }
-        let cleaned = raw
-            .replacingOccurrences(of: ",", with: "")
-            .replacingOccurrences(of: "−", with: "-")
-            .replacingOccurrences(of: "×", with: "*")
-            .replacingOccurrences(of: "÷", with: "/")
-
-        let parsed: CalcValue? = {
-            if cleaned.hasPrefix("0x") || cleaned.hasPrefix("-0x") {
-                if let b = BaseNInteger(cleaned, base: .hex, wordSize: engine.wordSize, isSigned: engine.isSignedBaseN) {
-                    return .integer(b)
-                }
-            } else if cleaned.hasPrefix("0b") || cleaned.hasPrefix("-0b") {
-                if let b = BaseNInteger(cleaned, base: .bin, wordSize: engine.wordSize, isSigned: engine.isSignedBaseN) {
-                    return .integer(b)
-                }
-            } else if cleaned.hasPrefix("0o") || cleaned.hasPrefix("-0o") {
-                if let b = BaseNInteger(cleaned, base: .oct, wordSize: engine.wordSize, isSigned: engine.isSignedBaseN) {
-                    return .integer(b)
-                }
-            }
-            if engine.numberBase != .dec,
-               let b = BaseNInteger(cleaned, base: engine.numberBase, wordSize: engine.wordSize, isSigned: engine.isSignedBaseN) {
-                return .integer(b)
-            }
-            if let direct = CalcValue(cleaned) {
-                return direct
-            }
-            let evaluated = AlgebraicEvaluator.evaluateString(
-                cleaned,
-                angleMode: engine.angleMode,
-                ans: engine.currentValue,
-                variables: engine.variables
-            )
-            return evaluated.isError ? nil : evaluated
-        }()
+        let parsed = engine.valueFromPaste(raw)
 
         guard let value = parsed else {
             FeedbackService.shared.trigger(.error, haptics: hapticsEnabled, sound: soundEnabled)

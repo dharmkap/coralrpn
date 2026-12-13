@@ -76,6 +76,12 @@ public enum BridgeCommand: Decodable {
     /// The scanner's Push Result to X and Load in ALG.
     case pushExpression(expression: String)
     case loadExpression(expression: String)
+    /// The display's clipboard and register actions, as iOS: paste text, pull a stack register (Y, Z, T,
+    /// L2…) to X, store a register (or ANS) to a variable, and show a banner (COPIED: Android copies).
+    case paste(text: String)
+    case pullRegister(label: String)
+    case storeRegister(label: String, name: String)
+    case flash(text: String)
 }
 
 extension BridgeSession {
@@ -168,6 +174,15 @@ extension BridgeSession {
             if let v = NaturalLanguageSolver.solve(q, engine: engine)?.verifiedValue { perform(.pushValue(v)) }
         case .pushExpression(let expression):
             if let v = scannedValue(expression) { perform(.pushValue(v)) }
+        case .paste(let text):
+            if text.trimmed().isEmpty { message = "CLIPBOARD EMPTY" }
+            else if let v = engine.valueFromPaste(text) { perform(.pushValue(v)); message = "PASTED" }
+            else { message = "INVALID PASTE" }
+        case .pullRegister(let label):
+            if let v = register(label) { perform(.pushValue(v)); message = "PULLED \(label) → X" }
+        case .storeRegister(let label, let name):
+            if let v = register(label) { engine.variables[name] = v; message = "STORED → \(name)" }
+        case .flash(let text): message = text
         case .loadExpression(let expression):
             // As iOS's Load in ALG: switch to ALG and type the expression in.
             undoHistory.record(engine)
@@ -176,6 +191,12 @@ extension BridgeSession {
             for token in AlgebraicEvaluator.tokenize(expression) { engine.algebraic.insertToken(token) }
         }
         return true
+    }
+
+    /// A register by its display label (X, Y, Z, T, L1…), or ANS / the current value.
+    func register(_ label: String) -> CalcValue? {
+        if label == "ANS" { return engine.currentValue }
+        return engine.rpn.displayLevelsTopToBottom.first { $0.label == label }?.value
     }
 
     /// The scanner's expression evaluated as iOS's MathScannerView does; nil when it doesn't.
