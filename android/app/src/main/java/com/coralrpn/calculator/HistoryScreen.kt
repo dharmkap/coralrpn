@@ -1,5 +1,33 @@
 package com.coralrpn.calculator
 
+import androidx.compose.ui.unit.sp
+
+import androidx.compose.ui.draw.clip
+
+import androidx.compose.foundation.shape.RoundedCornerShape
+
+import androidx.compose.foundation.background
+
+import androidx.compose.foundation.rememberScrollState
+
+import androidx.compose.foundation.verticalScroll
+
+import androidx.compose.material3.ModalBottomSheet
+
+import androidx.compose.material3.ExperimentalMaterial3Api
+
+import androidx.compose.material.icons.filled.AutoAwesome
+
+import androidx.compose.material3.IconButtonDefaults
+
+import androidx.compose.material3.IconButton
+
+import androidx.compose.foundation.layout.size
+
+import androidx.compose.foundation.layout.width
+
+import androidx.compose.foundation.layout.Spacer
+
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
@@ -46,6 +74,8 @@ fun HistoryScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
     val history by vm.history.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     var confirmClear by remember { mutableStateOf(false) }
+    var explained by remember { mutableStateOf<HistoryItem?>(null) }
+    explained?.let { ExplainSheet(it) { explained = null } }
     val context = LocalContext.current
     val shown = if (query.isBlank()) history else history.filter {
         it.expression.contains(query, ignoreCase = true) || it.result.contains(query, ignoreCase = true)
@@ -90,6 +120,11 @@ fun HistoryScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
                                 Text(item.result, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
                             }
                             Text(item.mode, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(Modifier.width(10.dp))
+                            // iOS's ✨: explain this calculation.
+                            IconButton({ explained = item }, Modifier.size(30.dp), colors = IconButtonDefaults.iconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.primary,
+                            )) { Icon(Icons.Default.AutoAwesome, "Explain calculation", Modifier.size(16.dp)) }
                         }
                         HorizontalDivider()
                     }
@@ -111,4 +146,47 @@ fun HistoryScreen(vm: CalculatorViewModel, onClose: () -> Unit) {
             dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
         )
     }
+}
+
+/** iOS's Explain Result sheet, with its Step-by-Step Breakdown (iOS asks Apple Intelligence first; Android has none). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ExplainSheet(item: HistoryItem, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismiss) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text("Explain Result", style = MaterialTheme.typography.titleMedium, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Card {
+                Text(item.expression, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                MathPretty(item.result, 28.sp, weight = FontWeight.SemiBold)
+            }
+            Card {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Icon(Icons.Default.AutoAwesome, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
+                    Text("Step-by-Step Breakdown", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(codeSpans(explainCalculation(item)), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Card(content: @Composable () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) { content() }
+}
+
+/** iOS's explainCalculation fallback (CoralAIService.swift), word for word. */
+internal fun explainCalculation(item: HistoryItem): String {
+    val modeNote = if (item.mode == "RPN") "Evaluated in **RPN (Reverse Polish Notation)** mode using the stack registers (Y and X)."
+    else "Evaluated in **Algebraic** mode respecting standard operator precedence (parentheses → exponents → multiply/divide → add/subtract)."
+    val r = item.result
+    val last = when {
+        "/" in r -> "• **Exact Form:** Coral preserved an exact rational/symbolic fraction. Tap `S↔D` (`EXACT / DEC`) on the display to inspect its decimal approximation."
+        "i" in r || "∠" in r -> "• **Complex Value:** Tap `R↔P` (or `2nd` + `3`) to toggle between rectangular (`a + bi`) and polar (`r ∠ θ`) forms."
+        else -> "• **Tip:** Tap this entry in History to recall `$r` back onto your active register."
+    }
+    return "$modeNote\n\n• **Input:** `${item.expression}`\n• **Result:** `$r`\n$last"
 }

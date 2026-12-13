@@ -207,9 +207,12 @@ private fun AnswerCard(a: AiAnswer, onEdit: () -> Unit, onPush: () -> Unit) {
     }
 }
 
-/** `code` spans in monospace without the backticks, as iOS's Markdown text shows them. */
-private fun codeSpans(text: String) = buildAnnotatedString {
+/** `code` in monospace and **bold** in bold, without the marks, as iOS's Markdown text shows them. */
+internal fun codeSpans(text: String) = buildAnnotatedString {
     text.split('`').forEachIndexed { i, part ->
-        if (i % 2 == 1) withStyle(SpanStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium)) { append(part) } else append(part)
+        if (i % 2 == 1) withStyle(SpanStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium)) { append(part) }
+        else part.split("**").forEachIndexed { j, run ->
+            if (j % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(run) } else append(run)
+        }
     }
 }
