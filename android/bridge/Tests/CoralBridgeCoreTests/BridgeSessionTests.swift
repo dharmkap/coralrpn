@@ -99,7 +99,7 @@ extension DisplayState {
         DisplayState(mode: mode, angle: angle, stack: stack, entry: entry, expression: expression,
                      beforeCursor: beforeCursor, afterCursor: afterCursor, lastExpression: lastExpression,
                      ans: ans, preview: preview, error: error, canUndo: false, settings: settings,
-                     base: base, wordSize: wordSize, signed: signed, recording: recording, message: message)
+                     base: base, wordSize: wordSize, signed: signed, recording: recording, message: message, exact: exact)
     }
 }
 
@@ -377,4 +377,19 @@ func modeCarry() {
     #expect(s.state.ans == "42")
     _ = s.setInputMode("RPN")
     #expect(s.state.stack.last?.value == "42")
+}
+
+@Test("iOS's UNDONE, BIT and SIGNED banners; EXACT lights for exact values")
+func bannersAndExact() {
+    var s = BridgeSession()
+    _ = s.performJSON(#"{"pushNumber":{"value":2}}"#)
+    _ = s.performJSON(#"{"pushNumber":{"value":3}}"#)
+    _ = s.performJSON(#"{"divide":{}}"#)
+    #expect(s.state.exact)
+    s.undo()
+    #expect(s.state.message == "UNDONE")
+    _ = s.performJSON(#"{"cycleWordSize":{}}"#)
+    #expect(s.state.message?.hasSuffix("-BIT") == true)
+    _ = s.performJSON(#"{"toggleSignedBaseN":{}}"#)
+    #expect(s.state.message == "UNSIGNED")
 }

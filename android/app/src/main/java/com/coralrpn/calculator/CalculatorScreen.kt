@@ -1,5 +1,13 @@
 package com.coralrpn.calculator
 
+import androidx.compose.ui.draw.drawWithContent
+
+import androidx.compose.foundation.layout.offset
+
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+
+import androidx.compose.foundation.interaction.MutableInteractionSource
+
 import androidx.compose.material.icons.filled.Warning
 
 import androidx.compose.ui.graphics.graphicsLayer
@@ -176,7 +184,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
         if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
         val n = e.nativeKeyEvent
         val char = n.unicodeChar.takeIf { it != 0 }?.toChar()
-        when (val k = hardwareKey(n.keyCode, char, n.isCtrlPressed || n.isMetaPressed, state.isRpn)) {
+        when (val k = hardwareKey(n.keyCode, char, n.isCtrlPressed || n.isMetaPressed, state.isRpn, hex = state.base == 16)) {
             is HardwareKey.Perform -> { vm.perform(k.actionJson); true }
             HardwareKey.Undo -> { vm.undo(); true }
             null -> false
@@ -197,13 +205,14 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
         BoxWithConstraints(Modifier.safeDrawingPadding().padding(12.dp)) {
             // Full-size keys where they fit; on short phones the keypad shrinks to 72% of the
             // height so the LCD keeps room for X.
-            val modeBar = @Composable { ModeBar(state, vm, helpMode, { helpMode = !helpMode }) { screen = it } }
+            val modeBar = @Composable { ModeBar(state, vm, helpMode, { helpMode = !helpMode }, inspect) { screen = it } }
+            val helpBanner = HelpBanner(onGuide = { helpMode = false; guide = true }, onDone = { helpMode = false })
             if (maxWidth > maxHeight) {
                 // Landscape, as on iOS: display on the left 37%, compact keypad on the right.
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(0.37f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         modeBar()
-                        Lcd(state, Modifier.weight(1f), helpMode, shiftState.value, vm, inspect)
+                        Lcd(state, Modifier.weight(1f), helpMode, shiftState.value, vm, inspect, helpBanner)
                     }
                     Keypad(state, vm, Modifier.weight(0.63f).fillMaxHeight().keypadDeck(toLeftEdge = false), compact = true, helpMode, shiftState, inspect, onOpen = { screen = it })
                 }
@@ -213,7 +222,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
                 val keypadHeight = min(min(KeypadFullHeight, maxHeight * 0.72f - fontBoost.dp), maxHeight - ModeBarHeight - LcdMinHeight - fontBoost.dp - 16.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     modeBar()
-                    Lcd(state, Modifier.weight(1f), helpMode, shiftState.value, vm, inspect)
+                    Lcd(state, Modifier.weight(1f), helpMode, shiftState.value, vm, inspect, helpBanner)
                     Keypad(state, vm, Modifier.height(keypadHeight).keypadDeck(toLeftEdge = true), compact = keypadHeight < KeypadFullHeight * 0.85f, helpMode, shiftState, inspect, onOpen = { screen = it })
                 }
             }
@@ -222,11 +231,11 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
 }
 
 @Composable
-private fun ModeBar(state: DisplayState, vm: CalculatorViewModel, helpMode: Boolean, onHelp: () -> Unit, onOpen: (String) -> Unit) {
+private fun ModeBar(state: DisplayState, vm: CalculatorViewModel, helpMode: Boolean, onHelp: () -> Unit, inspect: (String, String?) -> Unit, onOpen: (String) -> Unit) {
     // As iOS: RPN/ALG on the left, the tools in one capsule on the right; the angle mode is the LCD's chip.
     val colors = CoralColors.current
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Segments(listOf("RPN", "ALG"), state.mode, vm::setInputMode, Modifier.width(116.dp))
+        Segments(listOf("RPN", "ALG"), state.mode, { if (helpMode) inspect(it, null) else vm.setInputMode(it) }, Modifier.width(116.dp))
         Spacer(Modifier.weight(1f))
         Row(
             Modifier.clip(CircleShape).background(colors.pillTrack).border(1.dp, colors.keyBorder, CircleShape).padding(horizontal = 2.dp),
@@ -271,7 +280,7 @@ private fun Segments(options: List<String>, selected: String, onSelect: (String)
 }
 
 @Composable
-private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, shifted: Boolean, vm: CalculatorViewModel, inspect: (String, String?) -> Unit) {
+private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, shifted: Boolean, vm: CalculatorViewModel, inspect: (String, String?) -> Unit, helpBanner: HelpBanner) {
     val onCursor: (String) -> Unit = vm::perform
     val prefs by vm.prefs.values.collectAsStateWithLifecycle()
     val colors = CoralColors.current
@@ -288,9 +297,17 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, shif
         state.recording?.let { (name, steps) -> RecordingBar(name, steps, onCursor) }
         StatusBanner(state, vm)
         if (helpMode) {
-            Text("KEY HELP · tap any key or palette · tap ? to finish", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
-                color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().background(ShiftAmber).padding(horizontal = 12.dp, vertical = 4.dp))
+            // iOS's help banner: Guide opens the Quick Guide, Done leaves help mode.
+            Row(
+                Modifier.fillMaxWidth().background(ShiftAmber).padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(Icons.AutoMirrored.Filled.HelpOutline, null, Modifier.size(14.dp), tint = Color.White)
+                Text("Tap any key for help", fontSize = 12.sp, lineHeight = 1.2.em, fontWeight = FontWeight.SemiBold, color = Color.White,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                BannerButton("Guide", Color.White.copy(alpha = 0.22f), helpBanner.onGuide)
+                BannerButton("Done", Color.Black.copy(alpha = 0.22f), helpBanner.onDone)
+            }
         }
         Annunciators(state, vm, helpMode, shifted, inspect)
         // iOS's hairline under the strip.
@@ -343,6 +360,14 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, shif
         state.error?.let { ErrorCapsule(it, Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 6.dp)) }
         }
     } }
+}
+
+internal class HelpBanner(val onGuide: () -> Unit, val onDone: () -> Unit)
+
+@Composable
+private fun BannerButton(text: String, fill: Color, onClick: () -> Unit) {
+    Text(text, fontSize = 11.sp, lineHeight = 1.2.em, fontWeight = FontWeight.Bold, color = Color.White,
+        modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(fill).clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 3.dp))
 }
 
 /** iOS's error capsule: white text and a warning sign on red, over the top of the display. */
@@ -439,7 +464,7 @@ private fun Annunciators(state: DisplayState, vm: CalculatorViewModel, helpMode:
         Chip(if (s.format == "NORM") "NORM" else "${s.format} ${s.places}", "FMT_${s.format}") {
             vm.configure(s.copy(format = next(listOf("NORM", "FIX", "SCI", "ENG"), s.format)))
         }
-        Chip(if (s.preferExact) "EXACT" else "FLT", if (s.preferExact) "EXACT" else "DEC_MODE") { vm.configure(s.copy(preferExact = !s.preferExact)) }
+        Chip(if (s.preferExact) "EXACT" else "FLT", if (s.preferExact) "EXACT" else "DEC_MODE", highlighted = state.exact) { vm.configure(s.copy(preferExact = !s.preferExact)) }
         Chip(base, base, highlighted = state.base != 10) {
             vm.perform(Action.convertBase(bases[(bases.indexOfFirst { it.first == state.base } + 1) % bases.size].first))
         }
@@ -631,7 +656,7 @@ private fun Keypad(
         if (prefs.keyClick) view.playSoundEffect(SoundEffectConstants.CLICK)
         when {
             helpMode -> inspect(key.label, key.shiftLabel)
-            key.style == KeyStyle.Shift && !long -> shifted = !shifted
+            key.style == KeyStyle.Shift && !long -> if (shifted) { shifted = false; onOpen("ai") } else shifted = true
             shifted || long -> {
                 key.shiftScreen?.let(onOpen) ?: key.shiftAction?.let(vm::perform)
                 shifted = false
@@ -659,9 +684,9 @@ private fun Keypad(
             }
             else -> KeyRow(soft, false, compact, Modifier.weight(34f), press)
         }
-        layout.scientific.forEach { row -> KeyRow(row, shifted, compact, Modifier.weight(57f), press) }
+        layout.scientific.forEach { row -> KeyRow(row, shifted, compact, Modifier.weight(57f), press, state.base) }
         HorizontalDivider(Modifier.padding(vertical = if (compact) 0.dp else 2.dp), color = CoralColors.current.deckDivider)
-        layout.numeric.forEach { row -> KeyRow(row, shifted, compact, Modifier.weight(57f), press) }
+        layout.numeric.forEach { row -> KeyRow(row, shifted, compact, Modifier.weight(57f), press, state.base) }
     }
 }
 
@@ -723,26 +748,34 @@ private fun BlankSoftRow(modifier: Modifier) {
 }
 
 @Composable
-private fun KeyRow(row: List<Key>, shifted: Boolean, compact: Boolean, modifier: Modifier, press: (Key, Boolean) -> Unit) {
+private fun KeyRow(row: List<Key>, shifted: Boolean, compact: Boolean, modifier: Modifier, press: (Key, Boolean) -> Unit, base: Int = 10) {
     // As on iOS, a row with any 2nd legend reserves legend space above every key, so the caps line up.
     val legends = row.any { it.shiftLabel != null }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        row.forEach { key -> KeyButton(key, shifted, compact, legends) { press(key, it) } }
+        row.forEach { key -> KeyButton(key, shifted, compact, legends, dimmed = !shifted && key.style == KeyStyle.Digit && !validInBase(key.label, base)) { press(key, it) } }
     }
 }
 
 /** Upper-deck caps (the scientific rows) are a little squarer, as on iOS. */
 private val UpperDeck = setOf(KeyStyle.Function, KeyStyle.Trig, KeyStyle.Power, KeyStyle.Memory, KeyStyle.Shift)
 
+/** iOS's isDigitEnabledInCurrentBase. */
+private fun validInBase(label: String, base: Int) = label.length != 1 || label[0] !in "0123456789." || when (base) {
+    16 -> label != "."
+    8 -> label in listOf("0", "1", "2", "3", "4", "5", "6", "7")
+    2 -> label == "0" || label == "1"
+    else -> true
+}
+
 /** iOS's HardwareKeyButton: the amber 2nd legend above a sculpted, colour-grouped cap. */
 @Composable
-private fun RowScope.KeyButton(key: Key, shifted: Boolean, compact: Boolean, reserveLegend: Boolean = key.shiftLabel != null, onPress: (long: Boolean) -> Unit) {
+private fun RowScope.KeyButton(key: Key, shifted: Boolean, compact: Boolean, reserveLegend: Boolean = key.shiftLabel != null, dimmed: Boolean = false, onPress: (long: Boolean) -> Unit) {
     val colors = CoralColors.current
     val enabled = !(shifted && key.shiftLabel != null && key.shiftAction == null && key.shiftScreen == null)
     val cap = colors.cap(key.style)
     val shape = RoundedCornerShape(if (key.style in UpperDeck) 5.dp else 6.dp)
     Column(
-        Modifier.weight(key.span.toFloat()).fillMaxHeight().alpha(if (enabled) 1f else 0.4f),
+        Modifier.weight(key.span.toFloat()).fillMaxHeight().alpha(if (!enabled) 0.4f else if (dimmed) 0.42f else 1f),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(if (compact) 1.dp else 2.dp),
     ) {
@@ -755,10 +788,15 @@ private fun RowScope.KeyButton(key: Key, shifted: Boolean, compact: Boolean, res
                 }
             }
         }
+        val interaction = remember { MutableInteractionSource() }
+        val pressed by interaction.collectIsPressedAsState()
         Box(
-            Modifier.fillMaxWidth().weight(1f).shadow(if (enabled) 1.5.dp else 0.dp, shape).clip(shape)
+            Modifier.fillMaxWidth().weight(1f).offset(y = if (pressed) 1.4.dp else 0.dp).shadow(if (enabled && !pressed) 1.5.dp else 0.dp, shape).clip(shape)
                 .background(Brush.verticalGradient(cap.gradient)).border(0.75.dp, colors.keyBorder, shape)
+                .then(if (key.style == KeyStyle.Shift && shifted) Modifier.border(1.35.dp, colors.amberBright.copy(alpha = 0.85f), shape) else Modifier)
+                .drawWithContent { drawContent(); if (pressed) drawRect(Color.Black.copy(alpha = 0.08f)) }
                 .combinedClickable(
+                    interactionSource = interaction, indication = null,
                     enabled = enabled, onClick = { onPress(false) },
                     // Press and hold runs the 2nd function, when the key has one Android can run.
                     onLongClick = if (key.shiftAction != null || key.shiftScreen != null) ({ onPress(true) }) else null,

@@ -34,6 +34,7 @@ public struct DisplayState: Codable, Equatable {
     public struct Recording: Codable, Equatable { public let name: String; public let steps: Int }
     public let recording: Recording? // a live keystroke macro being recorded (PROG), if any
     public let message: String?      // one-shot status from the last call ("SAVED AREA", "Imported 2 items.")
+    public let exact: Bool           // the current value has an exact symbolic form (lights iOS's EXACT chip)
 }
 
 /// The engine plus undo, driven by JSON. Same rules as the iOS view model's perform().
@@ -67,7 +68,8 @@ public struct BridgeSession {
             wordSize: engine.wordSize.rawValue,
             signed: engine.isSignedBaseN,
             recording: macro.isRecording ? .init(name: macro.name, steps: macro.steps.count) : nil,
-            message: message
+            message: message,
+            exact: { if case .real(let v) = engine.currentValue { return v.hasExactSymbolicForm } else { return false } }()
         )
     }
 
@@ -77,7 +79,8 @@ public struct BridgeSession {
         _ = engine.perform(action)
     }
 
-    public mutating func undo() { undoHistory.undo(&engine) }
+    /// Undoes the last change, with iOS's UNDONE banner.
+    public mutating func undo() { message = undoHistory.undo(&engine) ? "UNDONE" : nil }
 
     /// Returns false for a value the engine doesn't know.
     public mutating func setInputMode(_ raw: String) -> Bool {
@@ -143,6 +146,9 @@ public struct BridgeSession {
         if let extra = Self.extraActions[json] {
             if extra.undoable { undoHistory.record(engine) }
             extra.run(&engine)
+            // iOS's banners for the BASE row's word size and sign keys.
+            if json == #"{"cycleWordSize":{}}"# { message = "\(engine.wordSize.rawValue)-BIT" }
+            if json == #"{"toggleSignedBaseN":{}}"# { message = engine.isSignedBaseN ? "SIGNED" : "UNSIGNED" }
             return stateJSON
         }
         if performCommand(json) { return stateJSON }

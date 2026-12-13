@@ -67,11 +67,18 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
         val p = prompt.trim()
         if (p.isEmpty()) return
         prefs.recordPrompt(p)
+        _solving.value = true
         viewModelScope.launch {
-            val r = query(JSONObject().put("solve", JSONObject().put("prompt", p)).toString())
-            _aiAnswers.value = listOf(AiAnswer.parse(r)) + _aiAnswers.value
+            try {
+                val r = query(JSONObject().put("solve", JSONObject().put("prompt", p)).toString())
+                _aiAnswers.value = listOf(AiAnswer.parse(r)) + _aiAnswers.value
+            } finally { _solving.value = false }
         }
     }
+
+    /** Coral AI is working on a question: the send button shows iOS's spinner. */
+    private val _solving = MutableStateFlow(false)
+    val solving: StateFlow<Boolean> = _solving
 
     fun clearAnswers() { _aiAnswers.value = emptyList() }
 
@@ -106,7 +113,13 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
     private fun call(block: () -> String) {
         viewModelScope.launch {
             val json = withContext(engineThread) { block() }
-            DisplayState.parse(json)?.let { _state.value = it } ?: Log.w(TAG, "Bridge refused an action: $json")
+            val new = DisplayState.parse(json) ?: return@launch Log.w(TAG, "Bridge refused an action: $json").let {}
+            _state.value = new
+            // The Last Result widget follows each new result, as iOS's WidgetBridge (publish skips repeats).
+            // ponytail: reads the history after every non-typing action; add a result counter to the state if that shows up.
+            if (new.entry == null) withContext(engineThread) {
+                LastResultWidget.publish(getApplication(), HistoryItem.parseList(CoralBridge.history()).firstOrNull())
+            }
         }
     }
 

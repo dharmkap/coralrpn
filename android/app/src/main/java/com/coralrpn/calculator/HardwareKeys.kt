@@ -8,7 +8,7 @@ internal sealed interface HardwareKey {
     data object Undo : HardwareKey
 }
 
-internal fun hardwareKey(keyCode: Int, char: Char?, ctrlOrMeta: Boolean, isRpn: Boolean): HardwareKey? {
+internal fun hardwareKey(keyCode: Int, char: Char?, ctrlOrMeta: Boolean, isRpn: Boolean, hex: Boolean = false): HardwareKey? {
     if (ctrlOrMeta) return if (keyCode == KeyEvent.KEYCODE_Z) HardwareKey.Undo else null
     val op = { name: String -> HardwareKey.Perform(Action.op(name)) }
     when (keyCode) {
@@ -17,6 +17,8 @@ internal fun hardwareKey(keyCode: Int, char: Char?, ctrlOrMeta: Boolean, isRpn: 
         KeyEvent.KEYCODE_ESCAPE -> return op("clearEntry")
         KeyEvent.KEYCODE_TAB -> return if (isRpn) op("swapXY") else null
     }
+    // In HEX, a–f type hex digits (before e = exponent, c = cos), as iOS.
+    if (hex && char != null && char in "abcdefABCDEF") return HardwareKey.Perform(Action.digit(char.uppercase()))
     return when (char) {
         in '0'..'9', '.' -> HardwareKey.Perform(Action.digit(char.toString()))
         '+' -> op("add")

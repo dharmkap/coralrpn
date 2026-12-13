@@ -1,5 +1,9 @@
 package com.coralrpn.calculator
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
+import androidx.compose.material3.CircularProgressIndicator
+
 import androidx.compose.material.icons.filled.DocumentScanner
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -146,7 +150,9 @@ fun AiScreen(vm: CalculatorViewModel, onClose: () -> Unit, onScan: () -> Unit = 
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { run(input) }),
             )
-            IconButton({ run(input) }, enabled = input.isNotBlank()) {
+            val solving by vm.solving.collectAsStateWithLifecycle()
+            if (solving) CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp), strokeWidth = 2.5.dp)
+            else IconButton({ run(input) }, enabled = input.isNotBlank()) {
                 Icon(Icons.AutoMirrored.Filled.Send, "Ask", tint = if (input.isNotBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
             }
         }

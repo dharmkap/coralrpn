@@ -26,6 +26,8 @@ data class DisplayState(
     val recording: Pair<String, Int>? = null,
     /** One-shot status from the last action ("SAVED AREA", "Imported 2 items."). */
     val message: String? = null,
+    /** The current value has an exact symbolic form: iOS lights the EXACT chip. */
+    val exact: Boolean = false,
 ) {
     val isRpn get() = mode == "RPN"
 
@@ -56,6 +58,7 @@ data class DisplayState(
                 signed = o.getBoolean("signed"),
                 recording = o.optJSONObject("recording")?.let { it.getString("name") to it.getInt("steps") },
                 message = o.optString("message").takeIf { o.has("message") },
+                exact = o.optBoolean("exact"),
             )
         }
     }

@@ -20,6 +20,10 @@ class HardwareKeysTest {
         assertEquals(HardwareKey.Perform(Action.op("swapXY")), key(null, KeyEvent.KEYCODE_TAB))
         assertNull(key(null, KeyEvent.KEYCODE_TAB, rpn = false))
         assertEquals(HardwareKey.Undo, key('z', KeyEvent.KEYCODE_Z, ctrl = true))
+        // HEX: a–f are digits; otherwise e is the exponent key.
+        assertEquals(HardwareKey.Perform(Action.digit("E")), hardwareKey(KeyEvent.KEYCODE_UNKNOWN, 'e', false, true, hex = true))
+        assertEquals(HardwareKey.Perform(Action.digit("C")), hardwareKey(KeyEvent.KEYCODE_UNKNOWN, 'c', false, true, hex = true))
+        assertEquals(HardwareKey.Perform(Action.op("exponent")), key('e'))
         assertNull(key('q'))
     }
 

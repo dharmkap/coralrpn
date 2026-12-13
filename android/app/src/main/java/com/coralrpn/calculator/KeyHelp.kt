@@ -149,17 +149,24 @@ fun QuickGuideSheet(onDismiss: () -> Unit) {
             "Tap the ? in the top bar, then any key or palette, to see what it does. Tap ? again to finish.",
         ),
         "Display Controls" to listOf(
-            "Tap DEG / RAD / GRAD in the top bar to change the angle mode; RPN / ALG switches the entry mode.",
-            "Use the undo arrow in the top bar to step back through your last actions.",
+            "Tap **DEG / RAD / GRAD**, **NORM / FIX / SCI / ENG**, **EXACT / FLT** or **DEC / HEX / OCT / BIN** in the top strip of the display to cycle modes.",
+            "**Press and hold** the display to copy the current value; press and hold a register for Copy, Paste and Store to M.",
+            "**Tap any upper stack row** (`Y`, `Z`, `T`, `L2+`) to pull a copy down into `X`. **Swipe left** on the display to backspace, **swipe right** to swap `x↔y` (or undo in ALG), and use the **Undo** arrow in the top bar anytime.",
         ),
         "RPN vs. Algebraic Mode" to listOf(
-            "RPN: enter numbers first, then the operator. Example: 3, ENTER, 4, + gives 7. Use x↔y, R↓ and 2nd + ENTER (LASTx) to work the stack.",
-            "ALG: type full expressions with parentheses and live preview, then tap =. Example: sin(30) + 5!",
+            "**RPN:** enter numbers first, then the operator. Example: `3`, `ENTER`, `4`, `+` gives `7`. Use `x↔y`, `R↓` and `2nd` + `ENTER` (`LASTx`) to work the stack.",
+            "**ALG:** type full expressions with parentheses and live preview, then tap `=`. Example: `sin(30) + 5!`",
         ),
-        "Workspaces & AI" to listOf(
+        "Workspaces, AI, Scanner & Explanations" to listOf(
             "The palette strip above the keys opens MAT, UNIT, STAT, GRAPH, FIN, PROG and AI; CPLX and BASE swap in extra keys. Each workspace has its own ? help.",
-            "Open AI to ask math, unit or finance questions in plain English, see the RPN keystrokes, and push verified results to X.",
-            "In Programs & Formulas, tap ⋮ to export or import formulas and programs as a file, the same format as Coral on iPhone and iPad.",
+            "Open **AI** to ask math, unit or finance questions in plain English, see the RPN keystrokes, and push verified results to `X`.",
+            "Tap the **scanner icon** inside **AI** to read a printed or handwritten equation from the camera or a photo. Check the recognized expression before using it: handwriting can be misread.",
+            "Tap the **✨ button** next to any entry in **History** for a step-by-step explanation.",
+        ),
+        "Widget, Backup & Sharing" to listOf(
+            "Add the **Last Result** widget to your home screen to see your latest answer at a glance.",
+            "With Android backup on, your history, variables, formulas and programs come back when you reinstall or move to a new phone.",
+            "In **Programs & Formulas**, tap **⋮** to export or import formulas and programs as a file, the same format as Coral on iPhone and iPad.",
         ),
     )
     ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -170,7 +177,7 @@ fun QuickGuideSheet(onDismiss: () -> Unit) {
             Text("Quick Guide", style = MaterialTheme.typography.titleLarge)
             sections.forEach { (heading, items) ->
                 Text(heading, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                items.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                items.forEach { Text(codeSpans("• $it"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
     }
