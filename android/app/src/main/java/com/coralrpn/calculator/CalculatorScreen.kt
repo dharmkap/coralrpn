@@ -1,5 +1,23 @@
 package com.coralrpn.calculator
 
+import androidx.compose.material.icons.filled.Warning
+
+import androidx.compose.ui.graphics.graphicsLayer
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+
+import androidx.compose.animation.core.RepeatMode
+
+import androidx.compose.animation.core.tween
+
+import androidx.compose.animation.core.infiniteRepeatable
+
+import androidx.compose.animation.core.animateFloat
+
+import androidx.compose.animation.core.rememberInfiniteTransition
+
+import androidx.compose.runtime.MutableState
+
 import org.json.JSONObject
 
 import androidx.compose.material.icons.filled.ContentPaste
@@ -159,6 +177,8 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
     }
     // iOS's ? mode: while on, a key or palette tap opens its help instead of running it.
     var helpMode by rememberSaveable { mutableStateOf(false) }
+    // 2nd applies to one key press, as on iOS; the LCD shows a 2ND badge while it's armed.
+    val shiftState = rememberSaveable { mutableStateOf(false) }
     var inspected by remember { mutableStateOf<Pair<String, String?>?>(null) }
     var guide by rememberSaveable { mutableStateOf(false) }
     inspected?.let { (primary, secondary) ->
@@ -176,17 +196,17 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(0.37f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         modeBar()
-                        Lcd(state, Modifier.weight(1f), helpMode, vm, inspect)
+                        Lcd(state, Modifier.weight(1f), helpMode, shiftState.value, vm, inspect)
                     }
-                    Keypad(state, vm, Modifier.weight(0.63f).fillMaxHeight().keypadDeck(toLeftEdge = false), compact = true, helpMode, inspect, onOpen = { screen = it })
+                    Keypad(state, vm, Modifier.weight(0.63f).fillMaxHeight().keypadDeck(toLeftEdge = false), compact = true, helpMode, shiftState, inspect, onOpen = { screen = it })
                 }
             } else {
                 // The LCD keeps room for the strip and all four stack levels; the keypad gives way.
                 val keypadHeight = min(min(KeypadFullHeight, maxHeight * 0.72f), maxHeight - ModeBarHeight - LcdMinHeight - 16.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     modeBar()
-                    Lcd(state, Modifier.weight(1f), helpMode, vm, inspect)
-                    Keypad(state, vm, Modifier.height(keypadHeight).keypadDeck(toLeftEdge = true), compact = keypadHeight < KeypadFullHeight * 0.85f, helpMode, inspect, onOpen = { screen = it })
+                    Lcd(state, Modifier.weight(1f), helpMode, shiftState.value, vm, inspect)
+                    Keypad(state, vm, Modifier.height(keypadHeight).keypadDeck(toLeftEdge = true), compact = keypadHeight < KeypadFullHeight * 0.85f, helpMode, shiftState, inspect, onOpen = { screen = it })
                 }
             }
         }
@@ -243,7 +263,7 @@ private fun Segments(options: List<String>, selected: String, onSelect: (String)
 }
 
 @Composable
-private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, vm: CalculatorViewModel, inspect: (String, String?) -> Unit) {
+private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, shifted: Boolean, vm: CalculatorViewModel, inspect: (String, String?) -> Unit) {
     val onCursor: (String) -> Unit = vm::perform
     val colors = CoralColors.current
     val shape = RoundedCornerShape(10.dp)
@@ -262,13 +282,14 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, vm: 
                 color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth().background(ShiftAmber).padding(horizontal = 12.dp, vertical = 4.dp))
         }
-        Annunciators(state, vm, helpMode, inspect)
+        Annunciators(state, vm, helpMode, shifted, inspect)
         // iOS's hairline under the strip.
         Box(Modifier.fillMaxWidth().padding(top = 4.dp).height(0.75.dp).background(colors.lcdDivider))
         // Bottom-anchored: when the LCD is short, upper stack levels scroll off, never X. The classic
         // four-level stack instead shrinks to fit, so T stays on screen whatever the banners leave.
         val clip = rememberLcdClipboard(vm)
         val current = if (state.isRpn) state.stack.lastOrNull()?.second ?: "0" else state.ans
+        Box(Modifier.fillMaxSize()) {
         FitHeight(
             Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 6.dp)
                 .then(if (helpMode) Modifier else Modifier.lcdGestures(state.isRpn, vm) { clip.copy(current) }),
@@ -283,7 +304,7 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, vm: 
                     val isX = label == "X"
                     // iOS's hairline above X.
                     if (isX) Box(Modifier.fillMaxWidth().padding(vertical = 2.dp).height(0.75.dp).background(colors.lcdDivider))
-                    RegisterLine(label, if (isX) state.entry ?: value else value, isX, scale, clip.takeUnless { helpMode })
+                    RegisterLine(label, if (isX) state.entry ?: value else value, isX, scale, clip.takeUnless { helpMode }, caret = isX && state.entry != null)
                 }
             } else {
                 if (state.lastExpression.isNotEmpty()) LcdLine("", state.lastExpression, big = false)
@@ -291,18 +312,47 @@ private fun Lcd(state: DisplayState, modifier: Modifier, helpMode: Boolean, vm: 
                     ResultMenuBox(clip.takeUnless { helpMode }, state.ans) { LcdLine("ANS", state.ans, big = true) }
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { onCursor(Action.op("cursorLeft")) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Cursor left") }
-                        IconButton(onClick = { onCursor(Action.op("cursorRight")) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Cursor right") }
-                        Spacer(Modifier.weight(1f))
-                        Text(state.beforeCursor + "│" + state.afterCursor, fontFamily = LcdFont, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.StartEllipsis)
+                        IconButton(onClick = { onCursor(Action.op("cursorLeft")) }, Modifier.size(28.dp)) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Cursor left", tint = colors.lcdMutedInk)
+                        }
+                        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                            Text(state.beforeCursor, fontFamily = LcdFont, fontWeight = FontWeight.Medium, fontSize = 22.sp, maxLines = 1, overflow = TextOverflow.StartEllipsis, modifier = Modifier.weight(1f, fill = false))
+                            BlinkingCaret((22 * 0.92f).dp)
+                            Text(state.afterCursor, fontFamily = LcdFont, fontWeight = FontWeight.Medium, fontSize = 22.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        IconButton(onClick = { onCursor(Action.op("cursorRight")) }, Modifier.size(28.dp)) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Cursor right", tint = colors.lcdMutedInk)
+                        }
                     }
                     LcdLine("=", state.preview ?: " ", big = true)
                 }
             }
-            state.error?.let { Text(it, color = colors.lcdAccentInk, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) }
         }
+        }
+        state.error?.let { ErrorCapsule(it, Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 6.dp)) }
         }
     } }
+}
+
+/** iOS's error capsule: white text and a warning sign on red, over the top of the display. */
+@Composable
+private fun ErrorCapsule(text: String, modifier: Modifier) {
+    Row(
+        modifier.clip(CircleShape).background(Color(0xD9E53935)).padding(horizontal = 9.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Icon(Icons.Default.Warning, null, Modifier.size(11.dp), tint = Color.White)
+        Text(text, color = Color.White, fontFamily = LcdFont, fontSize = 11.sp, lineHeight = 1.2.em, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** iOS's blinking caret: a 2 dp bar fading between full and 15%. */
+@Composable
+private fun BlinkingCaret(height: Dp) {
+    val alpha by rememberInfiniteTransition(label = "caret").animateFloat(
+        1f, 0.15f, infiniteRepeatable(tween(550, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "caret",
+    )
+    Box(Modifier.width(2.dp).height(height).graphicsLayer { this.alpha = alpha }.background(CoralColors.current.lcdAccentInk))
 }
 
 /**
@@ -355,7 +405,7 @@ private fun StatusBanner(state: DisplayState) {
  * setting (or opens its help in ? mode).
  */
 @Composable
-private fun Annunciators(state: DisplayState, vm: CalculatorViewModel, helpMode: Boolean, inspect: (String, String?) -> Unit) {
+private fun Annunciators(state: DisplayState, vm: CalculatorViewModel, helpMode: Boolean, shifted: Boolean, inspect: (String, String?) -> Unit) {
     val colors = CoralColors.current
     val s = state.settings
     @Composable
@@ -382,13 +432,18 @@ private fun Annunciators(state: DisplayState, vm: CalculatorViewModel, helpMode:
             vm.perform(Action.convertBase(bases[(bases.indexOfFirst { it.first == state.base } + 1) % bases.size].first))
         }
         Spacer(Modifier.weight(1f))
-        Text(if (state.isRpn) "STACK" else "EXPR", fontFamily = LcdFont, fontSize = 10.sp, lineHeight = 1.2.em, fontWeight = FontWeight.SemiBold, color = colors.lcdMutedInk)
+        if (shifted) {
+            Text("2ND", fontFamily = LcdFont, fontSize = 10.sp, lineHeight = 1.2.em, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp, color = colors.lcdInk,
+                modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(colors.amberBright).padding(horizontal = 6.dp, vertical = 2.dp))
+        } else {
+            Text(if (state.isRpn) "STACK" else "EXPR", fontFamily = LcdFont, fontSize = 10.sp, lineHeight = 1.2.em, fontWeight = FontWeight.SemiBold, color = colors.lcdMutedInk)
+        }
     }
 }
 
 /** An RPN register as iOS draws it: every level the same 24 sp, X set apart by its darker ink. */
 @Composable
-private fun RegisterLine(label: String, value: String, isX: Boolean, scale: Float, clip: LcdClipboard?) {
+private fun RegisterLine(label: String, value: String, isX: Boolean, scale: Float, clip: LcdClipboard?, caret: Boolean = false) {
     val colors = CoralColors.current
     var menu by remember { mutableStateOf(false) }
     // As iOS: tap Y, Z or T to pull a copy into X; press and hold any register for its menu.
@@ -402,6 +457,7 @@ private fun RegisterLine(label: String, value: String, isX: Boolean, scale: Floa
         Spacer(Modifier.weight(1f))
         Text(value, fontFamily = LcdFont, fontWeight = FontWeight.Medium, fontSize = 24.sp * scale, lineHeight = 1.15.em,
             color = if (isX) colors.lcdInk else colors.lcdSecondaryInk, maxLines = 1, overflow = TextOverflow.StartEllipsis)
+        if (caret) { Spacer(Modifier.width(2.dp)); BlinkingCaret((24 * 0.88f * scale).dp) }
     }
     if (clip != null) DropdownMenu(menu, { menu = false }) {
         if (!isX) DropdownMenuItem({ Text("Pull $label to X") }, { menu = false; clip.pull(label) }, leadingIcon = { Icon(Icons.Default.ArrowDownward, null) })
@@ -552,10 +608,9 @@ internal data class KeypadLayout(val scientific: List<List<Key>>, val numeric: L
 @Composable
 private fun Keypad(
     state: DisplayState, vm: CalculatorViewModel, modifier: Modifier, compact: Boolean,
-    helpMode: Boolean, inspect: (String, String?) -> Unit, onOpen: (String) -> Unit,
+    helpMode: Boolean, shiftState: MutableState<Boolean>, inspect: (String, String?) -> Unit, onOpen: (String) -> Unit,
 ) {
-    // 2nd applies to one key press, as on iOS.
-    var shifted by rememberSaveable { mutableStateOf(false) }
+    var shifted by shiftState
     LaunchedEffect(helpMode) { if (helpMode) shifted = false }
     val prefs by vm.prefs.values.collectAsStateWithLifecycle()
     val view = LocalView.current
