@@ -39,6 +39,10 @@ public enum BridgeQuery: Decodable {
     case evaluate(expression: String, x: Double)
     /** GRAPH numerical solver tab: roots, integral or derivative. */
     case graphSolve(op: GraphMath.SolverOperation, expression: String, a: String, b: String, x0: String)
+    /** GRAPH numerical solver tab: its plot's window, framing a, b and x₀ (or [xMin, xMax], the visible range). */
+    case solverWindow(expression: String, a: String, b: String, x0: String, xMin: Double, xMax: Double)
+    /** GRAPH numerical solver tab: a visible-range edge as a and b field text. */
+    case rangeText(x: Double)
     /** PROG: saved formulas and keystroke programs. */
     case programs
     /** PROG: a formula drafted from a description (template, or the starter formula). */
@@ -128,7 +132,12 @@ extension BridgeSession {
             return Self.encode(["y": y.isFinite ? y : nil])
         case .graphSolve(let op, let expression, let a, let b, let x0):
             guard let r = GraphMath.solve(op, expression: expression, a: a, b: b, x0: x0) else { return #"{"output":null}"# }
-            return Self.encode(GraphSolveReply(output: r.output, value: r.value.flatMap { $0.isFinite ? $0 : nil }))
+            return Self.encode(GraphSolveReply(output: r.output, value: r.value.flatMap { $0.isFinite ? $0 : nil }, roots: r.roots))
+        case .solverWindow(let expression, let a, let b, let x0, let xMin, let xMax):
+            let w = GraphMath.solverWindow(expression: expression, a: a, b: b, x0: x0, fallback: (xMin, xMax))
+            return Self.encode(["xMin": w.xMin, "xMax": w.xMax, "yMin": w.yMin, "yMax": w.yMax])
+        case .rangeText(let x):
+            return Self.encode(["text": GraphMath.rangeText(x)])
         case .programs: return Self.encode(ProgramsReply(engine))
         case .formulaTemplate(let description): return Self.encode(TemplateReply(description))
         case .backupExport:
@@ -343,7 +352,7 @@ struct StatsReply: Encodable {
     }
 }
 
-struct GraphSolveReply: Encodable { var output: String; var value: Double? }
+struct GraphSolveReply: Encodable { var output: String; var value: Double?; var roots: [Double] }
 
 /// The AI screen's card for one question, as iOS's CoralAIService builds it (without Apple Intelligence).
 struct AnswerReply: Encodable {

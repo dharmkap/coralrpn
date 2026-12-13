@@ -33,6 +33,12 @@ struct GraphView: View {
     @State private var solverX0 = "1"
     @State private var solverOutput: String = ""
     @State private var solverLastValue: Double? = nil
+    /// nil: the first plotted function; -1: the custom expression; n: functions[n].
+    @State private var solverSource: Int? = nil
+    /// a and b as last filled from the graph's visible range; they follow the view until the user edits them.
+    @State private var autoA = "0"
+    @State private var autoB = "3"
+    @State private var solverMarks: SolverMarks? = nil
 
     var body: some View {
         NavigationStack {
@@ -52,6 +58,7 @@ struct GraphView: View {
                 }
             }
             .navigationTitle("Graphing & Solver")
+            .onChange(of: tab) { if tab == 1 { fillRangeIfUntouched() } }
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 // POLY's Graph button: plot the polynomial it sent.
@@ -63,13 +70,18 @@ struct GraphView: View {
             }
             #if DEBUG
             .onAppear {
-                if DebugDemo.name == "graph",
+                if DebugDemo.name == "graph" || DebugDemo.name == "graph_solver",
                    functions.count == 1,
                    functions[0].expression.isEmpty {
                     functions = [
                         GraphFunctionItem(expression: "sin(x)", color: .accentColor),
                         GraphFunctionItem(expression: "0.25*x^2 - 1", color: .blue)
                     ]
+                    if DebugDemo.name == "graph_solver" {
+                        tab = 1
+                        useVisibleRange()
+                        runSolver(.roots)
+                    }
                 }
             }
             #endif
@@ -198,76 +210,14 @@ struct GraphView: View {
                 let w = size.width
                 let h = size.height
 
-                func toScreenX(_ x: Double) -> CGFloat {
-                    CGFloat((x - minX) / (maxX - minX)) * w
-                }
-                func toScreenY(_ y: Double) -> CGFloat {
-                    h - CGFloat((y - minY) / (maxY - minY)) * h
-                }
-
-                // Grid lines
-                let gridStepX = niceStep((xMax - xMin) / 6.0)
-                let gridStepY = niceStep((yMax - yMin) / 6.0)
-                var gx = ceil(xMin / gridStepX) * gridStepX
-                while gx <= xMax {
-                    let sx = toScreenX(gx)
-                    var p = Path()
-                    p.move(to: CGPoint(x: sx, y: 0))
-                    p.addLine(to: CGPoint(x: sx, y: h))
-                    ctx.stroke(p, with: .color(.secondary.opacity(0.18)), lineWidth: 0.7)
-                    gx += gridStepX
-                }
-                var gy = ceil(yMin / gridStepY) * gridStepY
-                while gy <= yMax {
-                    let sy = toScreenY(gy)
-                    var p = Path()
-                    p.move(to: CGPoint(x: 0, y: sy))
-                    p.addLine(to: CGPoint(x: w, y: sy))
-                    ctx.stroke(p, with: .color(.secondary.opacity(0.18)), lineWidth: 0.7)
-                    gy += gridStepY
-                }
-
-                // Axes
-                let axisY = toScreenY(0)
-                if axisY >= 0 && axisY <= h {
-                    var p = Path()
-                    p.move(to: CGPoint(x: 0, y: axisY))
-                    p.addLine(to: CGPoint(x: w, y: axisY))
-                    ctx.stroke(p, with: .color(.primary.opacity(0.5)), lineWidth: 1.2)
-                }
-                let axisX = toScreenX(0)
-                if axisX >= 0 && axisX <= w {
-                    var p = Path()
-                    p.move(to: CGPoint(x: axisX, y: 0))
-                    p.addLine(to: CGPoint(x: axisX, y: h))
-                    ctx.stroke(p, with: .color(.primary.opacity(0.5)), lineWidth: 1.2)
-                }
+                let bounds = GraphViewport.Bounds(xMin: minX, xMax: maxX, yMin: minY, yMax: maxY)
+                GraphDrawing.gridAndAxes(ctx, size: size, bounds)
+                func toScreenX(_ x: Double) -> CGFloat { GraphDrawing.point(x, 0, size, bounds).x }
 
                 // Plot enabled functions
-                let samples = max(120, Int(w))
                 for fn in functions where fn.isEnabled && !fn.expression.trimmingCharacters(in: .whitespaces).isEmpty {
                     let tokens = AlgebraicEvaluator.tokenize(fn.expression)
-                    var path = Path()
-                    var penDown = false
-                    var prevSY: CGFloat = 0
-
-                    for i in 0...samples {
-                        let x = xMin + (xMax - xMin) * Double(i) / Double(samples)
-                        let y = evalTokens(tokens, at: x)
-                        if y.isFinite && abs(y) < 1e6 {
-                            let sx = toScreenX(x)
-                            let sy = toScreenY(y)
-                            if penDown && abs(sy - prevSY) < h * 1.5 {
-                                path.addLine(to: CGPoint(x: sx, y: sy))
-                            } else {
-                                path.move(to: CGPoint(x: sx, y: sy))
-                                penDown = true
-                            }
-                            prevSY = sy
-                        } else {
-                            penDown = false
-                        }
-                    }
+                    let path = GraphDrawing.curve({ GraphMath.evaluate(tokens, at: $0) }, size: size, bounds, samples: max(120, Int(w)))
                     ctx.stroke(path, with: .color(fn.color), lineWidth: 2.2)
                 }
 
@@ -323,10 +273,23 @@ struct GraphView: View {
     private var solverTab: some View {
         Form {
             Section("Function f(x)") {
-                TextField("e.g. x^2 - 2", text: $solverExpr)
-                    .font(.system(.body, design: .monospaced))
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
+                Picker("Solve", selection: Binding(get: { solverIndex ?? -1 }, set: { solverSource = $0; solverMarks = nil })) {
+                    ForEach(namedFunctionIndices, id: \.self) { idx in
+                        Text("f\(subscriptDigit(idx + 1))(x) = \(functions[idx].expression)").tag(idx)
+                    }
+                    Text("Custom").tag(-1)
+                }
+                if solverIndex == nil {
+                    TextField("e.g. x^2 - 2", text: $solverExpr)
+                        .font(.system(.body, design: .monospaced))
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                }
+            }
+
+            Section {
+                solverPlot
+                    .listRowInsets(EdgeInsets())
             }
 
             Section("Interval / Point") {
@@ -345,6 +308,7 @@ struct GraphView: View {
                     Spacer()
                     TextField("1", text: $solverX0).multilineTextAlignment(.trailing).keyboardType(.numbersAndPunctuation)
                 }
+                Button("Use Visible Range") { useVisibleRange() }
             }
 
             Section("Compute") {
@@ -366,23 +330,93 @@ struct GraphView: View {
                 }
             }
         }
+        .onAppear { fillRangeIfUntouched() }
+    }
+
+    /// The chosen function over a, b and x₀, with the last result marked: roots as dots, the integral's
+    /// area shaded, the tangent at x₀.
+    private var solverPlot: some View {
+        let expr = solverExpression
+        let w = GraphMath.solverWindow(expression: expr, a: solverA, b: solverB, x0: solverX0, fallback: (xMin, xMax))
+        let bounds = GraphViewport.Bounds(xMin: w.xMin, xMax: w.xMax, yMin: w.yMin, yMax: w.yMax)
+        let marks = solverMarks?.expression == expr ? solverMarks : nil
+        let color = solverColor
+        return Canvas { ctx, size in
+            let tokens = AlgebraicEvaluator.tokenize(expr)
+            let f = { (x: Double) in GraphMath.evaluate(tokens, at: x) }
+            let pt = { (x: Double, y: Double) in GraphDrawing.point(x, y, size, bounds) }
+            GraphDrawing.gridAndAxes(ctx, size: size, bounds)
+            if let m = marks, m.op == .integral, let a = m.a, let b = m.b {
+                let span = bounds.yMax - bounds.yMin
+                var area = Path()
+                area.move(to: pt(min(a, b), 0))
+                for i in 0...160 {
+                    let x = min(a, b) + abs(b - a) * Double(i) / 160
+                    let y = f(x)
+                    if y.isFinite { area.addLine(to: pt(x, min(max(y, bounds.yMin - span), bounds.yMax + span))) }
+                }
+                area.addLine(to: pt(max(a, b), 0))
+                area.closeSubpath()
+                ctx.fill(area, with: .color(color.opacity(0.25)))
+            }
+            ctx.stroke(GraphDrawing.curve(f, size: size, bounds, samples: max(120, Int(size.width))), with: .color(color), lineWidth: 2.2)
+            if let m = marks, m.op == .derivative, let x0 = m.x0, let slope = m.value, slope.isFinite, case let y0 = f(x0), y0.isFinite {
+                var tangent = Path()
+                tangent.move(to: pt(bounds.xMin, y0 + slope * (bounds.xMin - x0)))
+                tangent.addLine(to: pt(bounds.xMax, y0 + slope * (bounds.xMax - x0)))
+                ctx.stroke(tangent, with: .color(.orange), style: StrokeStyle(lineWidth: 1.6, dash: [6, 4]))
+                GraphDrawing.dot(ctx, at: pt(x0, y0), color: .orange)
+            }
+            for root in marks?.roots ?? [] {
+                GraphDrawing.dot(ctx, at: pt(root, 0), color: color)
+            }
+        }
+        .frame(height: 200)
+        .background(Color(.secondarySystemBackground))
+        .accessibilityElement()
+        .accessibilityLabel("Plot of \(expr)")
+        .accessibilityValue(solverOutput)
+    }
+
+    private var namedFunctionIndices: [Int] {
+        functions.indices.filter { !functions[$0].expression.trimmingCharacters(in: .whitespaces).isEmpty }
+    }
+
+    /// The plotted function the solver works on, or nil for the custom expression.
+    private var solverIndex: Int? {
+        if solverSource == -1 { return nil }
+        if let s = solverSource, namedFunctionIndices.contains(s) { return s }
+        return namedFunctionIndices.first
+    }
+
+    private var solverExpression: String { solverIndex.map { functions[$0].expression } ?? solverExpr }
+    private var solverColor: Color { solverIndex.map { functions[$0].color } ?? .accentColor }
+
+    private func useVisibleRange() {
+        solverA = GraphMath.rangeText(xMin)
+        solverB = GraphMath.rangeText(xMax)
+        autoA = solverA
+        autoB = solverB
+    }
+
+    private func fillRangeIfUntouched() {
+        if solverA == autoA && solverB == autoB { useVisibleRange() }
     }
 
     // MARK: - Helpers
 
     /// The shared GraphMath (CoralEngine) does the work, as in the Android app.
     private func runSolver(_ op: GraphMath.SolverOperation) {
-        guard let r = GraphMath.solve(op, expression: solverExpr, a: solverA, b: solverB, x0: solverX0) else { return }
+        let expr = solverExpression
+        guard let r = GraphMath.solve(op, expression: expr, a: solverA, b: solverB, x0: solverX0) else { return }
         solverOutput = r.output
         solverLastValue = r.value
+        solverMarks = SolverMarks(op: op, expression: expr, roots: r.roots, a: Double(solverA), b: Double(solverB),
+                                  x0: Double(solverX0), value: r.value)
     }
 
     private func evalExpr(_ expr: String, at x: Double) -> Double {
         GraphMath.evaluate(expr, at: x)
-    }
-
-    private func evalTokens(_ tokens: [ExprToken], at x: Double) -> Double {
-        GraphMath.evaluate(tokens, at: x)
     }
 
     private func zoom(factor: Double) {
@@ -394,15 +428,6 @@ struct GraphView: View {
 
     private func resetViewport() {
         xMin = -8; xMax = 8; yMin = -5; yMax = 5; traceX = nil
-    }
-
-    private func niceStep(_ raw: Double) -> Double {
-        let exp = pow(10.0, floor(log10(max(raw, 1e-9))))
-        let frac = raw / exp
-        if frac < 1.5 { return exp }
-        if frac < 3.5 { return 2 * exp }
-        if frac < 7.5 { return 5 * exp }
-        return 10 * exp
     }
 
     private func subscriptDigit(_ n: Int) -> String {
@@ -430,5 +455,93 @@ enum GraphViewport {
         let py = start.yMax - h * ay          // graph y under the fingers (screen y runs down)
         return Bounds(xMin: px - nw * ax, xMax: px - nw * ax + nw,
                       yMin: py + nh * ay - nh, yMax: py + nh * ay)
+    }
+}
+
+/// The solver's last result, for marking on its plot.
+struct SolverMarks {
+    var op: GraphMath.SolverOperation
+    var expression: String
+    var roots: [Double]
+    var a, b, x0: Double?
+    var value: Double?
+}
+
+/// Drawing shared by the graph and the solver's plot.
+enum GraphDrawing {
+    static func point(_ x: Double, _ y: Double, _ size: CGSize, _ b: GraphViewport.Bounds) -> CGPoint {
+        CGPoint(x: CGFloat((x - b.xMin) / (b.xMax - b.xMin)) * size.width,
+                y: size.height - CGFloat((y - b.yMin) / (b.yMax - b.yMin)) * size.height)
+    }
+
+    static func gridAndAxes(_ ctx: GraphicsContext, size: CGSize, _ b: GraphViewport.Bounds) {
+        let w = size.width, h = size.height
+        let stepX = niceStep((b.xMax - b.xMin) / 6.0), stepY = niceStep((b.yMax - b.yMin) / 6.0)
+        var gx = ceil(b.xMin / stepX) * stepX
+        while gx <= b.xMax {
+            let sx = point(gx, 0, size, b).x
+            var p = Path()
+            p.move(to: CGPoint(x: sx, y: 0))
+            p.addLine(to: CGPoint(x: sx, y: h))
+            ctx.stroke(p, with: .color(.secondary.opacity(0.18)), lineWidth: 0.7)
+            gx += stepX
+        }
+        var gy = ceil(b.yMin / stepY) * stepY
+        while gy <= b.yMax {
+            let sy = point(0, gy, size, b).y
+            var p = Path()
+            p.move(to: CGPoint(x: 0, y: sy))
+            p.addLine(to: CGPoint(x: w, y: sy))
+            ctx.stroke(p, with: .color(.secondary.opacity(0.18)), lineWidth: 0.7)
+            gy += stepY
+        }
+        let origin = point(0, 0, size, b)
+        if origin.y >= 0 && origin.y <= h {
+            var p = Path()
+            p.move(to: CGPoint(x: 0, y: origin.y))
+            p.addLine(to: CGPoint(x: w, y: origin.y))
+            ctx.stroke(p, with: .color(.primary.opacity(0.5)), lineWidth: 1.2)
+        }
+        if origin.x >= 0 && origin.x <= w {
+            var p = Path()
+            p.move(to: CGPoint(x: origin.x, y: 0))
+            p.addLine(to: CGPoint(x: origin.x, y: h))
+            ctx.stroke(p, with: .color(.primary.opacity(0.5)), lineWidth: 1.2)
+        }
+    }
+
+    /// f over the window, lifting the pen where it's undefined or jumps (asymptotes).
+    static func curve(_ f: (Double) -> Double, size: CGSize, _ b: GraphViewport.Bounds, samples: Int) -> Path {
+        var path = Path()
+        var penDown = false
+        var prevSY: CGFloat = 0
+        for i in 0...samples {
+            let x = b.xMin + (b.xMax - b.xMin) * Double(i) / Double(samples)
+            let y = f(x)
+            if y.isFinite && abs(y) < 1e6 {
+                let p = point(x, y, size, b)
+                if penDown && abs(p.y - prevSY) < size.height * 1.5 { path.addLine(to: p) } else { path.move(to: p); penDown = true }
+                prevSY = p.y
+            } else {
+                penDown = false
+            }
+        }
+        return path
+    }
+
+    static func dot(_ ctx: GraphicsContext, at p: CGPoint, color: Color) {
+        let r: CGFloat = 5
+        let circle = Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r))
+        ctx.fill(circle, with: .color(color))
+        ctx.stroke(circle, with: .color(.white), lineWidth: 1.5)
+    }
+
+    static func niceStep(_ raw: Double) -> Double {
+        let exp = pow(10.0, floor(log10(max(raw, 1e-9))))
+        let frac = raw / exp
+        if frac < 1.5 { return exp }
+        if frac < 3.5 { return 2 * exp }
+        if frac < 7.5 { return 5 * exp }
+        return 10 * exp
     }
 }

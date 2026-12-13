@@ -233,7 +233,9 @@ func graph() {
     let s = BridgeSession()
     #expect(s.queryJSON(#"{"plot":{"expressions":["2*x","1/x"],"xMin":-1,"xMax":1,"samples":2}}"#) == #"{"ys":[[-2,0,2],[-1,null,1]]}"#)
     #expect(s.queryJSON(#"{"evaluate":{"expression":"x^2","x":3}}"#) == #"{"y":9}"#)
-    #expect(s.queryJSON(#"{"graphSolve":{"op":"roots","expression":"x^2 - 2","a":"0","b":"3","x0":"1"}}"#) .hasPrefix(#"{"output":"x = 1.4142136","value":1.41421356"#))
+    #expect(s.queryJSON(#"{"graphSolve":{"op":"roots","expression":"x^2 - 2","a":"0","b":"3","x0":"1"}}"#) .hasPrefix(#"{"output":"x = 1.4142136","roots":[1.41421356"#))
+    #expect(s.queryJSON(#"{"solverWindow":{"expression":"x","a":"","b":"","x0":"","xMin":-1,"xMax":1}}"#) .hasPrefix(#"{"xMax":1.2,"xMin":-1.2,"yMax":1."#))
+    #expect(s.queryJSON(#"{"rangeText":{"x":-8}}"#) == #"{"text":"-8"}"#)
     #expect(s.queryJSON(#"{"graphSolve":{"op":"roots","expression":"x","a":"3","b":"0","x0":"1"}}"#) == #"{"output":null}"#)
 }
 

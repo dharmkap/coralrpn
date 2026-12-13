@@ -98,7 +98,7 @@ enum WorkspaceHelpTopic: String {
             return [
                 ("Plotting Functions", "Enable or edit y = f(x) expressions using standard syntax like sin(x), 0.25*x^2 - 1, or exp(-x^2)."),
                 ("Pan, Zoom & Trace", "Drag the plot to pan, pinch to zoom in or out around your fingers (or use the zoom buttons), and tap along the curve to trace exact (x, y) coordinates."),
-                ("Numerical Solver", "Switch to Numerical Solver to find a root of f(x) = 0 on [a, b], compute f'(x₀), or evaluate the definite integral ∫ₐᵇ f(x) dx and push the result to X.")
+                ("Numerical Solver", "Switch to Numerical Solver and pick a plotted function (f₁, f₂, …) or Custom. Find the roots of f(x) = 0 on [a, b], compute f'(x₀), or evaluate the definite integral ∫ₐᵇ f(x) dx, then push the result to X. a and b start as the graph's visible x-range (Use Visible Range resets them). The solver's plot marks each root with a dot, shades the integral's area, and draws the tangent line at x₀.")
             ]
         case .finance:
             return [

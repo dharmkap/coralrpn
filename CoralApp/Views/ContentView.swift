@@ -221,7 +221,7 @@ struct ContentView: View {
                 let reply = await CoralAIService.shared.solveNaturalLanguage(q, engine: vm.engine)
                 vm.aiResponses = [reply]
             }
-        case "graph":
+        case "graph", "graph_solver":
             vm.activeSheet = .graph
         case "matrix", "matrix_help":
             vm.activeSheet = .matrix

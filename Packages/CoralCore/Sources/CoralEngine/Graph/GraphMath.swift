@@ -34,26 +34,52 @@ public enum GraphMath {
 
     public enum SolverOperation: String, Sendable, Codable { case roots, integral, derivative }
 
-    /// The solver tab's output text and the value Push sends; nil when the inputs don't parse
-    /// (the button then does nothing, as on iOS).
+    /// The solver tab's output text, the value Push sends, and every root found (for marking on the plot);
+    /// nil when the inputs don't parse (the button then does nothing).
     public static func solve(_ op: SolverOperation, expression: String, a aText: String, b bText: String, x0 x0Text: String)
-        -> (output: String, value: Double?)? {
+        -> (output: String, value: Double?, roots: [Double])? {
         let tokens = AlgebraicEvaluator.tokenize(expression)
         let f = { (x: Double) in evaluate(tokens, at: x) }
         switch op {
         case .roots:
             guard let a = Double(aText), let b = Double(bText), a < b else { return nil }
             let roots = NumericalCalculus.findRoots(f, in: a...b)
-            if roots.isEmpty { return ("No roots found in [\(a), \(b)]", nil) }
-            return (roots.map { cFormat("x = %.8g", $0) }.joined(separator: "\n"), roots.first)
+            if roots.isEmpty { return ("No roots found in [\(a), \(b)]", nil, []) }
+            return (roots.map { cFormat("x = %.8g", $0) }.joined(separator: "\n"), roots.first, roots)
         case .integral:
             guard let a = Double(aText), let b = Double(bText) else { return nil }
             let v = NumericalCalculus.integrate(f, from: a, to: b)
-            return (cFormat("∫ f(x) dx = %.10g", v), v)
+            return (cFormat("∫ f(x) dx = %.10g", v), v, [])
         case .derivative:
             guard let x0 = Double(x0Text) else { return nil }
             let v = NumericalCalculus.derivative(f, at: x0)
-            return (cFormat("f'(\(x0)) = %.10g", v), v)
+            return (cFormat("f'(\(x0)) = %.10g", v), v, [])
         }
+    }
+
+    /// The solver tab's plot window: a, b and x₀ (whichever parse) with a 10% margin, or `fallback` when none do;
+    /// y from the middle 96% of the curve's values, so an asymptote doesn't flatten it, always including y = 0.
+    public static func solverWindow(expression: String, a: String, b: String, x0: String, fallback: (Double, Double))
+        -> (xMin: Double, xMax: Double, yMin: Double, yMax: Double) {
+        let xs = [a, b, x0].compactMap { Double($0.filter { !$0.isWhitespace }) }.filter(\.isFinite)
+        var lo = xs.min() ?? fallback.0, hi = xs.max() ?? fallback.1
+        if hi - lo < 1e-9 { lo -= 1; hi += 1 }
+        let padX = (hi - lo) * 0.1
+        lo -= padX; hi += padX
+        let ys = sample(expression, xMin: lo, xMax: hi, samples: 200).filter(\.isFinite).sorted()
+        var yLo = 0.0, yHi = 0.0
+        if !ys.isEmpty {
+            yLo = min(ys[Int(Double(ys.count - 1) * 0.02)], 0)
+            yHi = max(ys[Int(Double(ys.count - 1) * 0.98)], 0)
+        }
+        if yHi - yLo < 1e-9 { yLo -= 1; yHi += 1 }
+        let padY = (yHi - yLo) * 0.1
+        return (lo, hi, yLo - padY, yHi + padY)
+    }
+
+    /// A visible-range edge as text for the solver's a and b fields: 4 significant digits, e.g. -8, 2.346.
+    public static func rangeText(_ x: Double) -> String {
+        let text = cFormat("%.4g", abs(x) < 1e-12 ? 0 : x)
+        return text.contains("e") ? "\(x)" : text
     }
 }

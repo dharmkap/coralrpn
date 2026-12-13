@@ -19,5 +19,20 @@ struct GraphMathTests {
         #expect(abs(integral.value! - 9) < 1e-6)
         let d = try #require(GraphMath.solve(.derivative, expression: "x^2", a: "0", b: "3", x0: "1"))
         #expect(abs(d.value! - 2) < 1e-5)
+        let sine = try #require(GraphMath.solve(.roots, expression: "sin(x)", a: "-8", b: "8", x0: "0"))
+        #expect(sine.roots.count == 5 && sine.roots.contains { abs($0 - .pi) < 1e-7 })
+    }
+
+    @Test func solverWindowFramesTheInputsAndTheCurve() {
+        let w = GraphMath.solverWindow(expression: "x^2 - 2", a: "0", b: "3", x0: "1", fallback: (-8, 8))
+        #expect(abs(w.xMin + 0.3) < 1e-9 && abs(w.xMax - 3.3) < 1e-9)
+        #expect(w.yMin < -2 && w.yMax > 7 && w.yMax < 12)
+        // Nothing parses: the fallback (the visible range) plus the margin.
+        let f = GraphMath.solverWindow(expression: "x", a: "", b: "?", x0: "", fallback: (-8, 8))
+        #expect(abs(f.xMin + 9.6) < 1e-9 && abs(f.xMax - 9.6) < 1e-9)
+        // A pole at 0 doesn't blow the y range up.
+        let pole = GraphMath.solverWindow(expression: "1/x", a: "-1", b: "1", x0: "0.5", fallback: (-8, 8))
+        #expect(pole.yMax < 200)
+        #expect(GraphMath.rangeText(-8) == "-8" && GraphMath.rangeText(2.3456789) == "2.346" && GraphMath.rangeText(1e-15) == "0")
     }
 }
