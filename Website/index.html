@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Coral RPN — Scientific RPN &amp; Algebraic Calculator for iPhone</title>
-  <meta name="description" content="Coral RPN is a free, precision RPN and Algebraic scientific calculator for iPhone with 38-digit exact symbolic math, 2D graphing, matrices, programmer Base-N, and 100% on-device AI." />
+  <title>Coral RPN — Scientific RPN &amp; Algebraic Calculator for iPhone and Android</title>
+  <meta name="description" content="Coral RPN is a free, precision RPN and Algebraic scientific calculator, available now for iPhone with a native Android version in development, with 38-digit exact symbolic math, 2D graphing, matrices, programmer Base-N, and 100% on-device AI." />
   <link rel="icon" type="image/png" href="assets/app-icon.png" />
   <link rel="apple-touch-icon" href="assets/app-icon.png" />
   <link rel="stylesheet" href="styles.css" />
@@ -19,8 +19,9 @@
         <span>Coral RPN</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#features">Features</a>
-        <a href="#android">Android</a>
+        <a href="/#iphone">iPhone</a>
+        <a href="/#android">Android</a>
+        <a href="/#features">Features</a>
         <a href="/screenshots">Screenshots</a>
         <a href="/support">Support</a>
         <a href="/contact">Contact</a>
@@ -39,72 +40,134 @@
         <div>
           <div class="badge">
             <span class="badge-dot"></span>
-            Free for iPhone · 100% On-Device · Zero Ads
+            Free · On-Device · Zero Ads
           </div>
-          <h1>Classic RPN precision, built for modern iPhone.</h1>
+          <h1>Classic RPN precision, with exact math.</h1>
           <p class="hero-sub">
             Coral RPN pairs authentic 4-level and unlimited RPN stack workflows with a 38-digit exact symbolic engine, Algebraic mode, 2D graphing, programmer Base-N, and an on-device AI math assistant.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="https://apps.apple.com/app/id6844228748" target="_blank" rel="noopener">Download on the App Store</a>
-            <a class="btn btn-secondary" href="#features">Explore Features</a>
+            <a class="btn btn-primary" href="https://apps.apple.com/app/id6844228748" target="_blank" rel="noopener">Download for iPhone</a>
+            <a class="btn btn-dev" href="#android">Android · In Development</a>
           </div>
           <div class="hero-meta">
             <span>iOS 17+</span>
             <span>·</span>
-            <span>Android In Development</span>
+            <span>Android 8+ (in development)</span>
             <span>·</span>
             <span>No Subscriptions</span>
-            <span>·</span>
-            <span>No Data Collected</span>
           </div>
         </div>
 
-        <div class="calc-card" aria-label="Coral RPN Display Preview">
-          <div class="calc-topbar">
-            <div class="mode-pills">
-              <span class="mode-pill active">RPN</span>
-              <span class="mode-pill">ALG</span>
-            </div>
-            <span style="color: #8c94a3;">STACK</span>
+        <div class="hero-phones" aria-label="Coral RPN on iPhone and Android">
+          <figure class="hero-phone">
+            <img src="assets/ios-rpn-light.png" alt="Coral RPN on iPhone showing the exact symbolic stack" width="720" height="1565" />
+            <figcaption>iPhone</figcaption>
+          </figure>
+          <figure class="hero-phone back">
+            <img src="assets/android-rpn-exact.png" alt="Coral RPN on Android showing the exact symbolic stack" width="720" height="1465" />
+            <figcaption>Android (in development)</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="iphone">
+      <div class="container">
+        <div class="section-header">
+          <div class="platform-head">
+            <h2>Coral RPN for iPhone</h2>
+            <span class="status-pill live">Available now</span>
           </div>
-          <div class="calc-lcd">
-            <div class="lcd-annunciators">
-              <span class="lcd-chip">DEG</span>
-              <span class="lcd-chip">NORM</span>
-              <span class="lcd-chip accent">EXACT</span>
-              <span class="lcd-chip">DEC</span>
+          <p>Native SwiftUI app for iOS 17 and later, with Siri and Shortcuts, a Home Screen widget, optional iCloud Sync, and Apple Intelligence for the Math Scanner on iOS 27.</p>
+        </div>
+
+        <div class="gallery-grid cols-3">
+          <article class="shot-card">
+            <div class="shot-frame">
+              <img src="assets/ios-graph.png" alt="Coral RPN on iPhone graphing sin(x) and 0.25x^2 - 1" width="720" height="1565" loading="lazy" />
             </div>
-            <div class="lcd-row">
-              <span class="lcd-label">T</span>
-              <span>0</span>
+            <div class="shot-meta">
+              <span class="shot-tag">iPhone · Graphing</span>
+              <h3>2D Graphing &amp; Solver</h3>
+              <p>Plot several curves with pan, pinch-to-zoom and tracing, plus roots, derivatives and integrals.</p>
             </div>
-            <div class="lcd-row">
-              <span class="lcd-label">Z</span>
-              <span>√2/2</span>
+          </article>
+          <article class="shot-card">
+            <div class="shot-frame">
+              <img src="assets/ios-scanner.png" alt="Coral RPN on iPhone Math Scanner reading (3π/2) + 4/5" width="720" height="1565" loading="lazy" />
             </div>
-            <div class="lcd-row">
-              <span class="lcd-label">Y</span>
-              <span>4/5</span>
+            <div class="shot-meta">
+              <span class="shot-tag">iPhone · Math Scanner</span>
+              <h3>Scan an Equation</h3>
+              <p>Photograph printed or handwritten math, check the recognized expression, then push the exact result to X.</p>
             </div>
-            <div class="lcd-row x-row">
-              <span class="lcd-label">X</span>
-              <span>(15π + 8)/10</span>
+          </article>
+          <article class="shot-card">
+            <div class="shot-frame">
+              <img src="assets/ios-history-explain.png" alt="Coral RPN on iPhone History with a step-by-step explanation" width="720" height="1565" loading="lazy" />
             </div>
+            <div class="shot-meta">
+              <span class="shot-tag">iPhone · History</span>
+              <h3>History &amp; Explanations</h3>
+              <p>Every result is kept on the History tape, with an on-device step-by-step explanation on request.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="platform-more">
+          <a class="btn btn-primary" href="https://apps.apple.com/app/id6844228748" target="_blank" rel="noopener">Download on the App Store</a>
+          <a href="/screenshots#iphone">All iPhone screenshots →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="android">
+      <div class="container">
+        <div class="section-header">
+          <div class="platform-head">
+            <h2>Coral RPN for Android</h2>
+            <span class="status-pill dev">In development</span>
           </div>
-          <div class="calc-key-strip">
-            <div class="keycap shift">2nd</div>
-            <div class="keycap">ln</div>
-            <div class="keycap">log</div>
-            <div class="keycap">x²</div>
-            <div class="keycap">xʸ</div>
-            <div class="keycap">1/x</div>
-            <div class="keycap enter">ENTER ↑</div>
-            <div class="keycap">x↔y</div>
-            <div class="keycap">R↓</div>
-            <div class="keycap">π</div>
-            <div class="keycap">STO</div>
-          </div>
+          <p>A native Jetpack Compose app for Android 8 and later, running the same exact engine as the iPhone app: RPN and Algebraic entry, every workspace, Coral AI, the Math Scanner, and Key Help on every key. On phones with Gemini Nano, Google's on-device AI reads scanned equations and explains results in History.</p>
+        </div>
+
+        <div class="gallery-grid cols-3">
+          <article class="shot-card">
+            <div class="shot-frame">
+              <img src="assets/android-key-help.png" alt="Coral RPN on Android showing Key Help for the sin key and its 2nd function" width="720" height="1465" loading="lazy" />
+            </div>
+            <div class="shot-meta">
+              <span class="shot-tag">Android · Key Help</span>
+              <h3>Help on Every Key</h3>
+              <p>Tap ? and then any key for what it does, its RPN and Algebraic syntax, and worked examples.</p>
+            </div>
+          </article>
+          <article class="shot-card">
+            <div class="shot-frame">
+              <img src="assets/android-ai.png" alt="Coral AI on Android answering a monthly payment question with RPN keystrokes" width="720" height="1465" loading="lazy" />
+            </div>
+            <div class="shot-meta">
+              <span class="shot-tag">Android · Coral AI</span>
+              <h3>Coral AI, On-Device</h3>
+              <p>Ask in plain words. Every number comes from Coral's exact engine, with the RPN keystrokes to get there.</p>
+            </div>
+          </article>
+          <article class="shot-card">
+            <div class="shot-frame">
+              <img src="assets/android-matrix.png" alt="Coral RPN on Android inverting a 2x2 matrix" width="720" height="1465" loading="lazy" />
+            </div>
+            <div class="shot-meta">
+              <span class="shot-tag">Android · Matrices</span>
+              <h3>Matrices &amp; Vectors</h3>
+              <p>Determinant, inverse, RREF, <code>Ax = B</code>, dot and cross products, pushed straight to the calculator.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="platform-more">
+          <span class="btn btn-dev">In Development</span>
+          <a href="/screenshots#android">All Android screenshots →</a>
         </div>
       </div>
     </section>
@@ -113,130 +176,106 @@
       <div class="container">
         <div class="section-header">
           <h2>Engineered for engineers, students, and RPN enthusiasts.</h2>
-          <p>Every tool you expect from a flagship scientific instrument — fast, tactile, and completely offline.</p>
+          <p>Every tool you expect from a flagship scientific instrument, fast, tactile, and offline. Features marked iPhone are not part of the Android version.</p>
         </div>
 
         <div class="feature-grid">
           <article class="card">
             <div class="card-icon">RPN</div>
             <h3>Authentic RPN &amp; Algebraic</h3>
-            <p>Choose a classic 4-level stack (X, Y, Z, T with T-replication and LASTx) or unlimited stack depth — or switch seamlessly to Algebraic mode with X ↔ ANS carry-over.</p>
+            <p>Choose a classic 4-level stack (X, Y, Z, T with T-replication and LASTx) or unlimited stack depth, or switch to Algebraic mode with X ↔ ANS carry-over.</p>
           </article>
 
           <article class="card">
             <div class="card-icon">S↔D</div>
             <h3>38-Digit Exact Symbolic Math</h3>
-            <p>Eliminates binary floating-point artifacts. Keeps exact reduced fractions, simplified radicals, and π linear combinations like <code>(15π + 8)/10</code> with one-tap S↔D decimal toggling.</p>
+            <p>Eliminates binary floating-point artifacts. Keeps exact reduced fractions, simplified radicals, and π combinations like <code>(15π + 8)/10</code> with one-tap S↔D decimal toggling.</p>
           </article>
 
           <article class="card">
             <div class="card-icon">0xF</div>
             <h3>Softkeys &amp; Programmer Base-N</h3>
-            <p>Permanent 6-softkey row for Complex (rectangular/polar) and Base-N (<code>HEX</code>, <code>DEC</code>, <code>OCT</code>, <code>BIN</code>, <code>A–F</code>, 8/16/32/64-bit, signed/unsigned, bitwise ops) with zero layout shift.</p>
+            <p>A permanent 6-softkey row for Complex (rectangular/polar) and Base-N (<code>HEX</code>, <code>DEC</code>, <code>OCT</code>, <code>BIN</code>, <code>A–F</code>, 8/16/32/64-bit, signed/unsigned, bitwise ops) with zero layout shift.</p>
           </article>
 
           <article class="card">
             <div class="card-icon">f(x)</div>
             <h3>2D Graphing, Matrices &amp; Stats</h3>
-            <p>Plot multiple curves with pan, pinch-to-zoom, tracing, numerical derivatives, integration, and root finding. Full matrix linear algebra, 5 regression models, and probability distributions.</p>
+            <p>Plot multiple curves with pan, pinch-to-zoom, tracing, derivatives, integration, and root finding. Full matrix linear algebra, regression models, and probability distributions.</p>
           </article>
 
           <article class="card">
             <div class="card-icon">AI</div>
             <h3>On-Device AI &amp; Equation Scanner</h3>
-            <p>Ask math, unit conversions, loan payments, or CODATA constant questions in plain English, or scan printed or handwritten equations with your camera. With Apple Intelligence (iOS 27 and later), Coral reads π, roots and stacked fractions straight from the photo. Every answer is computed deterministically on-device.</p>
+            <p>Ask math, unit, loan, or CODATA constant questions in plain English, or scan printed or handwritten equations. Apple Intelligence (iOS 27) on iPhone and Gemini Nano on supported Android phones read π, roots and fractions. Every answer is computed by Coral's exact engine.</p>
           </article>
 
           <article class="card">
             <div class="card-icon">TVM</div>
             <h3>Finance, Units &amp; Keystroke Macros</h3>
-            <p>TVM financial solver, quadratic/cubic solver, 50+ dimensional units &amp; CODATA constants, custom formulas, live keystroke macro recorder, and 30-step Undo.</p>
-          </article>
-
-          <article class="card">
-            <div class="card-icon">SIRI</div>
-            <h3>Shortcuts &amp; Siri</h3>
-            <p>Say “Calculate with Coral” or “Run hyp in Coral” to get an exact answer hands-free, or build your own automations in the Shortcuts app.</p>
+            <p>TVM financial solver, quadratic/cubic solver, dimensional units &amp; CODATA constants, custom formulas, a keystroke macro recorder, and Undo.</p>
           </article>
 
           <article class="card">
             <div class="card-icon">LAST</div>
             <h3>Last Result Widget</h3>
-            <p>A small or medium Home Screen widget shows your most recent result and when you calculated it. Tap it to jump back into Coral.</p>
+            <p>A Home Screen widget shows your most recent result and when you calculated it. Tap it to jump back into Coral.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">SIRI</div>
+            <h3>Shortcuts &amp; Siri <span class="platform-tag">iPhone</span></h3>
+            <p>Say “Calculate with Coral” or “Run hyp in Coral” to get an exact answer hands-free, or build your own automations in the Shortcuts app.</p>
           </article>
 
           <article class="card">
             <div class="card-icon">SYNC</div>
-            <h3>Optional iCloud Sync &amp; Backup</h3>
-            <p>Turn on iCloud Sync to keep history, variables, formulas, and programs on all your devices, or export formulas &amp; programs as a file to back up or share.</p>
+            <h3>Optional iCloud Sync <span class="platform-tag">iPhone</span></h3>
+            <p>Turn on iCloud Sync to keep history, variables, formulas, and programs on all your Apple devices. On both platforms you can export formulas &amp; programs as a file to back up or share.</p>
           </article>
         </div>
-      </div>
-    </section>
-
-    <section class="section" id="android">
-      <div class="container">
-        <div class="section-header">
-          <h2>Coming to Android.</h2>
-          <p>A native Android version of Coral RPN, built with Jetpack Compose, is in development. It runs the same exact engine as the iPhone app: RPN and Algebraic entry, every workspace, Coral AI, the Math Scanner and Key Help on every key. On phones with Gemini Nano, Google's on-device AI reads scanned equations and explains results in History.</p>
-        </div>
-
-        <div class="gallery-grid cols-3">
-          <article class="shot-card">
-            <div class="shot-frame">
-              <img src="assets/android-rpn-exact.png" alt="Coral RPN on Android showing the exact symbolic stack with (15π + 8)/10, √2 and 2/3" loading="lazy" />
-            </div>
-            <div class="shot-meta">
-              <span class="shot-tag">Android · Exact RPN</span>
-              <h3>The Same Exact Engine</h3>
-              <p>Fractions, radicals and π stay exact, with the full scientific keypad and amber 2nd functions.</p>
-            </div>
-          </article>
-
-          <article class="shot-card">
-            <div class="shot-frame">
-              <img src="assets/android-key-help.png" alt="Coral RPN on Android showing Key Help for the sin key and its 2nd function" loading="lazy" />
-            </div>
-            <div class="shot-meta">
-              <span class="shot-tag">Android · Key Help</span>
-              <h3>Help on Every Key</h3>
-              <p>Tap ? and then any key for what it does, its RPN and Algebraic syntax, and worked examples.</p>
-            </div>
-          </article>
-
-          <article class="shot-card">
-            <div class="shot-frame">
-              <img src="assets/android-ai.png" alt="Coral AI on Android answering a monthly payment question with RPN keystrokes" loading="lazy" />
-            </div>
-            <div class="shot-meta">
-              <span class="shot-tag">Android · Coral AI</span>
-              <h3>Coral AI, On-Device</h3>
-              <p>Ask in plain words. Every number comes from Coral's exact engine, with the RPN keystrokes to get there.</p>
-            </div>
-          </article>
-        </div>
-
-        <div class="hero-actions" style="margin: 28px 0 0;">
-          <span class="btn btn-dev">In Development</span>
-        </div>
-        <p class="fine-print">On Android, the Math Scanner and History explanations use Google's ML Kit, which sends Google some diagnostic data. See the <a href="/privacy">Privacy Policy</a>.</p>
       </div>
     </section>
 
     <section class="section" id="download">
       <div class="container">
-        <div class="card" style="text-align: center; padding: 40px 24px;">
-          <h2 style="margin: 0 0 10px; font-size: 1.7rem;">100% Free. 100% Private.</h2>
-          <p style="margin: 0 auto 24px; max-width: 560px; color: var(--ink-secondary);">
-            Coral RPN collects zero analytics, requires no account, and shows no ads. All calculations and AI features run on your device, and your history and formulas stay there too unless you turn on optional iCloud Sync, which uses your private iCloud account. Available now for iPhone — native Android version in development.
-          </p>
-          <div class="hero-actions" style="justify-content: center; margin-bottom: 0;">
-            <a class="btn btn-primary" href="https://apps.apple.com/app/id6844228748" target="_blank" rel="noopener">Download on the App Store</a>
-            <a class="btn btn-secondary" href="/assets/Coral-RPN-User-Manual-v1.0.1.pdf" download>User Manual v1.0.1 (PDF)</a>
-            <a class="btn btn-secondary" href="/support">Quick Start &amp; FAQ</a>
-            <a class="btn btn-secondary" href="/privacy">Privacy Policy</a>
-          </div>
+        <div class="section-header">
+          <h2>Free. Private. No account.</h2>
+          <p>No ads, no subscriptions, no sign-in. Calculations, history and formulas stay on your device unless you choose to sync or back them up.</p>
         </div>
+        <div class="platform-grid">
+          <article class="card">
+            <div class="platform-head">
+              <h3 style="margin: 0;">iPhone</h3>
+              <span class="status-pill live">Available now</span>
+            </div>
+            <ul>
+              <li>iOS 17 or later</li>
+              <li>No analytics or telemetry of any kind</li>
+              <li>Optional iCloud Sync through your private iCloud account</li>
+            </ul>
+            <div class="hero-actions" style="margin-bottom: 0;">
+              <a class="btn btn-primary" href="https://apps.apple.com/app/id6844228748" target="_blank" rel="noopener">Download on the App Store</a>
+              <a class="btn btn-secondary" href="/assets/Coral-RPN-User-Manual-v1.0.1.pdf" download>User Manual (PDF)</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="platform-head">
+              <h3 style="margin: 0;">Android</h3>
+              <span class="status-pill dev">In development</span>
+            </div>
+            <ul>
+              <li>Android 8 or later</li>
+              <li>Coral itself makes no network requests</li>
+              <li>The Math Scanner and History explanations use Google's ML Kit, which sends Google some diagnostic data</li>
+            </ul>
+            <div class="hero-actions" style="margin-bottom: 0;">
+              <span class="btn btn-dev">In Development</span>
+              <a class="btn btn-secondary" href="/privacy">Privacy Policy</a>
+            </div>
+          </article>
+        </div>
+        <p class="fine-print">New to RPN? See the <a href="/support">Quick Start &amp; FAQ</a>. The user manual's screenshots show the iPhone version.</p>
       </div>
     </section>
   </main>
