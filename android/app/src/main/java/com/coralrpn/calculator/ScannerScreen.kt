@@ -83,7 +83,15 @@ fun ScannerScreen(vm: CalculatorViewModel, onClose: () -> Unit, onDone: () -> Un
         photo = uri
         scanning = true
         error = null
-        val image = try { InputImage.fromFilePath(context, uri) } catch (e: Exception) {
+        // Decode upright: ML Kit reads a rotated photo's text but reports its boxes in the sideways frame,
+        // so a stacked fraction looked side by side. ImageDecoder applies the EXIF rotation.
+        val image = try {
+            if (Build.VERSION.SDK_INT >= 28) InputImage.fromBitmap(ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { d, info, _ ->
+                val scale = (2400.0 / maxOf(info.size.width, info.size.height)).coerceAtMost(1.0)
+                d.setTargetSize((info.size.width * scale).toInt().coerceAtLeast(1), (info.size.height * scale).toInt().coerceAtLeast(1))
+                d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            }, 0) else InputImage.fromFilePath(context, uri)
+        } catch (e: Exception) {
             scanning = false; error = "Could not read image."; return
         }
         TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(image)
