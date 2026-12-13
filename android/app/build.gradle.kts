@@ -16,8 +16,8 @@ android {
         applicationId = "com.coralrpn.calculator"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.8.6"
+        versionCode = 5
+        versionName = "0.8.7"
         // The Swift bridge is built for these two ABIs (android/build-bridge.sh).
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
