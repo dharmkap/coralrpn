@@ -690,3 +690,31 @@ textarea.form-control {
     font-size: 0.88rem;
   }
 }
+
+/* Android preview */
+.gallery-grid.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 860px) {
+  .gallery-grid.cols-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.btn-dev {
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  border: 1px dashed var(--border);
+  cursor: default;
+}
+
+.btn-dev:hover {
+  transform: none;
+}
+
+.fine-print {
+  margin: 14px 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+}
