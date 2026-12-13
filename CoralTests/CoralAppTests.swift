@@ -454,8 +454,11 @@ struct HistoryPruningTests {
     @Test("pruneHistory keeps the newest rows and deletes the oldest")
     func prunesOldestRows() throws {
         let schema = Schema([PersistedHistoryEntry.self])
-        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: .temporaryDirectory.appending(path: "\(UUID()).store"))])
         let ctx = container.mainContext
+        // Own store file per test, and the container kept alive to the end: in-memory stores share /dev/null, and a
+        // context doesn't retain its container, so either could close the store mid-test ("No eligible connection available").
+        defer { withExtendedLifetime(container) {} }
         let base = Date(timeIntervalSince1970: 1_000_000)
         for i in 0..<12 {
             let rec = CalcHistoryRecord(id: UUID(), timestamp: base.addingTimeInterval(Double(i)), mode: .rpn,
@@ -547,8 +550,11 @@ struct UpsertTests {
     @Test("Saving updates every row with an id, never deletes, and loading keeps the newest copy")
     func upsertFormulasAndPrograms() throws {
         let schema = Schema([PersistedFormula.self, PersistedKeystrokeProgram.self])
-        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: .temporaryDirectory.appending(path: "\(UUID()).store"))])
         let ctx = container.mainContext
+        // Own store file per test, and the container kept alive to the end: in-memory stores share /dev/null, and a
+        // context doesn't retain its container, so either could close the store mid-test ("No eligible connection available").
+        defer { withExtendedLifetime(container) {} }
 
         let a = UserFormula(name: "a", parameters: ["x"], body: "x+1", updatedAt: Date(timeIntervalSince1970: 100))
         let b = UserFormula(name: "b", parameters: ["x"], body: "x+2", updatedAt: Date(timeIntervalSince1970: 100))
