@@ -188,8 +188,7 @@ private fun AnswerCard(a: AiAnswer, onEdit: () -> Unit, onPush: () -> Unit) {
             }
             a.result?.let { result ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(result, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 24.sp), modifier = Modifier.weight(1f).padding(end = 8.dp))
+                    MathPretty(result, 24.sp, Modifier.weight(1f).padding(end = 8.dp), weight = FontWeight.SemiBold)
                     if (a.canPush) Button(onPush) { Text("Push to X") }
                 }
             }

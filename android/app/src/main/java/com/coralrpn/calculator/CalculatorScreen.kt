@@ -467,8 +467,11 @@ private fun RegisterLine(label: String, value: String, isX: Boolean, scale: Floa
         Text(label, fontFamily = LcdFont, fontWeight = FontWeight.Bold, fontSize = (if (isX) 11.sp else 10.sp) * scale, lineHeight = 1.15.em,
             color = if (isX) colors.lcdAccentInk else colors.lcdMutedInk)
         Spacer(Modifier.weight(1f))
-        Text(value, fontFamily = LcdFont, fontWeight = FontWeight.Medium, fontSize = fontSize.sp * scale, lineHeight = 1.15.em,
-            color = if (isX) colors.lcdInk else colors.lcdSecondaryInk, maxLines = 1, overflow = TextOverflow.StartEllipsis)
+        val ink = if (isX) colors.lcdInk else colors.lcdSecondaryInk
+        // Typed digits stay plain beside the caret; values are typeset as iOS's MathPrettyView.
+        if (caret) Text(value, fontFamily = LcdFont, fontWeight = FontWeight.Medium, fontSize = fontSize.sp * scale, lineHeight = 1.15.em,
+            color = ink, maxLines = 1, overflow = TextOverflow.StartEllipsis)
+        else MathPretty(value, fontSize.sp * scale, color = ink)
         if (caret) { Spacer(Modifier.width(2.dp)); BlinkingCaret((fontSize * 0.88f * scale).dp) }
     }
     if (clip != null) DropdownMenu(menu, { menu = false }) {
@@ -564,19 +567,12 @@ private fun FitHeight(modifier: Modifier, enabled: Boolean, content: @Composable
 
 @Composable
 private fun LcdLine(label: String, value: String, big: Boolean) {
-    Row(verticalAlignment = Alignment.Bottom) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         val colors = CoralColors.current
         Text(label, style = MaterialTheme.typography.labelLarge, fontFamily = LcdFont,
             color = if (label == "X" || label == "ANS") colors.lcdAccentInk else colors.lcdSecondaryInk)
         Spacer(Modifier.weight(1f))
-        Text(
-            value,
-            fontFamily = LcdFont,
-            fontSize = if (big) 32.sp else 20.sp,
-            lineHeight = 1.1.em,
-            maxLines = 1,
-            overflow = TextOverflow.StartEllipsis,
-        )
+        MathPretty(value, if (big) 32.sp else 20.sp, weight = FontWeight.Normal)
     }
 }
 

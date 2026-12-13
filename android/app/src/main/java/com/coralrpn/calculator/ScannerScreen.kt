@@ -172,7 +172,10 @@ fun ScannerScreen(vm: CalculatorViewModel, onClose: () -> Unit, onDone: () -> Un
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             result?.let { value ->
-                Text("= $value", fontFamily = FontFamily.Monospace, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("=", fontFamily = LcdFont, fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
+                    MathPretty(value, 24.sp, weight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button({ vm.perform("""{"pushExpression":{"expression":${JSONObject.quote(expression)}}}"""); onDone() }) { Text("Push Result to X") }
                     FilledTonalButton({ vm.perform("""{"loadExpression":{"expression":${JSONObject.quote(expression)}}}"""); onDone() }) { Text("Load in ALG") }
