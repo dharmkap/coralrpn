@@ -37,6 +37,11 @@ class AppPrefs(context: Context) {
     )
     val values: StateFlow<Values> = _values
 
+    /** POLY's last degree and coefficients as JSON, so reopening it shows them again (iOS keeps them the same way). */
+    var polyEntry: String
+        get() = store.getString("polyEntry", "") ?: ""
+        set(value) = store.edit().putString("polyEntry", value).apply()
+
     /** Coral AI questions, newest first, at most 10 (as iOS's recentAIPrompts). */
     private val _recentPrompts = MutableStateFlow(
         runCatching { JSONArray(store.getString("recentPrompts", "[]")).let { a -> List(a.length()) { a.getString(it) } } }.getOrDefault(emptyList())

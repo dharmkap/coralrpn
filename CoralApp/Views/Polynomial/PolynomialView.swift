@@ -7,11 +7,12 @@ struct PolynomialView: View {
     @Bindable var vm: CalculatorViewModel
     @Environment(\.dismiss) private var dismiss
 
-    @State private var degree = 2 // 2 = Quadratic, 3 = Cubic
-    @State private var coeffA = "1"
-    @State private var coeffB = "-3"
-    @State private var coeffC = "2"
-    @State private var coeffD = "0"
+    // The last entry is kept (also across launches), so reopening POLY after Push or Graph shows it again.
+    @AppStorage("coral.poly.degree") private var degree = 2 // 2 = Quadratic, 3 = Cubic
+    @AppStorage("coral.poly.a") private var coeffA = "1"
+    @AppStorage("coral.poly.b") private var coeffB = "-3"
+    @AppStorage("coral.poly.c") private var coeffC = "2"
+    @AppStorage("coral.poly.d") private var coeffD = "0"
     @State private var roots: [CalcValue] = []
     @State private var error: String? = nil
 

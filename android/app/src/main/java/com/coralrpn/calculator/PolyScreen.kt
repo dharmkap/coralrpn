@@ -20,6 +20,8 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -45,8 +47,15 @@ fun PolyScreen(vm: CalculatorViewModel, onClose: () -> Unit, onGraph: (String) -
 
 @Composable
 private fun PolynomialForm(vm: CalculatorViewModel, onClose: () -> Unit, onGraph: (String) -> Unit) {
-    var degree by rememberSaveable { mutableStateOf(2) }
-    val coeffs = rememberSaveable { mutableStateOf(mapOf("a" to "1", "b" to "-3", "c" to "2", "d" to "0")) }
+    // The last entry is kept in AppPrefs (also across launches), so reopening POLY after Push or Graph shows it again.
+    val saved = remember { runCatching { JSONObject(vm.prefs.polyEntry) }.getOrNull() }
+    var degree by rememberSaveable { mutableStateOf(saved?.optInt("degree", 2) ?: 2) }
+    val coeffs = rememberSaveable {
+        mutableStateOf(mapOf("a" to "1", "b" to "-3", "c" to "2", "d" to "0").mapValues { (k, v) -> saved?.optString(k, v) ?: v })
+    }
+    LaunchedEffect(degree, coeffs.value) {
+        vm.prefs.polyEntry = JSONObject(coeffs.value).put("degree", degree).toString()
+    }
     var roots by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
