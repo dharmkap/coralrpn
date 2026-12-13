@@ -50,6 +50,7 @@ Paste-ready plain text (no Markdown) is in `AppStore/app_store_description.txt`;
 
 ### Exact Symbolic Math & Natural Pretty-Print
 - Keep exact fractions, pi multiples, radicals, and linear combinations (like (15pi + 8)/10 or (sqrt 2 + 1)/2) rendered as clean stacked textbook fractions.
+- Short decimals you type stay exact too: 63 ÷ 6 × 1.25 shows 105/8, and EXACT / FLT switches between the two forms.
 - Tap `EXACT / DEC` at any time to toggle between exact symbolic form and high-precision decimal output.
 
 ### Deep Scientific, Number Theory & Engineering Toolkit

@@ -109,10 +109,17 @@ public enum CalcValue: Sendable, Hashable, Codable, CustomStringConvertible {
         self = .real(ExactReal(decimal))
     }
 
+    /// A typed number. A short decimal is exactly a fraction (1.25 = 5/4), so it stays exact and EXACT can show
+    /// results like 63/6×1.25 = 105/8; one whose fraction would be unwieldy (3.14159) stays decimal, as on a Casio.
     public init?(_ decimalString: String) {
         guard let dec = BigDecimal(decimalString) else { return nil }
+        if !dec.isInteger, dec.exponent < 0, dec.exponent >= -8 {
+            let r = Rational(dec.significand, BigInt.pow10(-dec.exponent))
+            if r.denominator <= BigInt(Self.maxTypedDenominator) { self = .real(.rational(r)); return }
+        }
         self = .real(ExactReal(dec))
     }
+    static let maxTypedDenominator = 10_000
 
     public var realValue: ExactReal? {
         if case .real(let r) = self { return r }

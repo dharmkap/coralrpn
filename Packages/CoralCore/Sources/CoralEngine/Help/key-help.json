@@ -316,7 +316,7 @@
     "example" : "(15π + 8)/10 → 5.51238898038",
     "label" : "FLT",
     "rpnUsage" : "Also toggled via the S↔D key",
-    "summary" : "Displays all results as floating-point decimals according to the active NORM / FIX / SCI / ENG format. Tap to toggle back to EXACT symbolic fractions.",
+    "summary" : "Displays all results as floating-point decimals according to the active NORM / FIX / SCI / ENG format. Tap to toggle back to EXACT symbolic fractions. Short decimals you type (such as 1.25) are kept exact, so switching back shows the fraction again.",
     "title" : "Floating-Point Decimal Mode"
   },
   "DEG" : {
@@ -356,7 +356,7 @@
     "example" : "3×π÷2 + 4÷5 = (15π + 8)/10",
     "label" : "EXACT",
     "rpnUsage" : "Also toggled via the S↔D key",
-    "summary" : "Displays fractions, π multiples, radicals, and linear combinations in exact textbook form (e.g., (15π + 8)/10 or √2/2) whenever possible. Tap to toggle EXACT ↔ DEC.",
+    "summary" : "Displays fractions, π multiples, radicals, and linear combinations in exact textbook form (e.g., (15π + 8)/10 or √2/2) whenever possible. Short decimals you type stay exact (63 ÷ 6 × 1.25 = 105/8). Tap to toggle EXACT ↔ DEC.",
     "title" : "Exact Symbolic Mode"
   },
   "FIB" : {

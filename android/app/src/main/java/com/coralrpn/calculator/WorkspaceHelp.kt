@@ -118,7 +118,8 @@ enum class WorkspaceHelp(
             "Natural-Language Math" to "Ask expressions (\"3*pi/2 + 4/5\"), unit conversions (\"convert 100 km to mi\"), loans (\"monthly payment on 400000 at 6.5% for 30 years\"), or functions (\"GCD of 48 and 18\", \"log base 3 of 81\", \"log of 50 to base 2\").",
             "Verified Exact Results & RPN Steps" to "Every numeric result is computed by CoralCore's deterministic math engine, never LLM guesswork, alongside the exact RPN keystrokes and a Push to X button.",
             "Recent Questions" to "Your last 10 questions appear under Recent. Tap one to ask it again, touch and hold to edit it, or tap ⓧ to remove it.",
-            "Private & On-Device" to "Answers come from Coral's offline solver: no cloud uploads, no API keys.",
+            "Math Scanner" to "Tap the scanner icon to read a printed or handwritten equation from the camera or a photo. Gemini Nano, Google's on-device AI model, reads it on phones that have it (tap Download Gemini Nano if the scanner offers it); otherwise text recognition does. Check the expression before you use the result.",
+            "Private & On-Device" to "Answers come from Coral's offline solver: no cloud uploads, no API keys. On phones with Gemini Nano, it also writes History explanations, on the device.",
         ),
     ),
 }

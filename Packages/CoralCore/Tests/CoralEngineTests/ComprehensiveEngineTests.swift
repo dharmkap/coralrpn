@@ -94,7 +94,7 @@ struct ComprehensiveRPNTests {
 
         // LASTx should recall 0.002
         calc.perform(.lastX)
-        #expect(calc.rpn.x == CalcValue(BigDecimal("0.002")!))
+        #expect(calc.rpn.x == CalcValue("0.002")!)  // exactly 1/500
 
         // Backspace during digit entry
         calc.perform(.digit("1"))
@@ -296,6 +296,23 @@ struct ComprehensiveRPNTests {
 
 @Suite("Comprehensive Algebraic Evaluator & Programs Tests")
 struct ComprehensiveAlgebraicTests {
+
+    @Test("Typed decimals with small denominators stay exact (63/6*1.25 = 105/8)")
+    func decimalLiteralsStayExact() {
+        let exact = CalcFormatter(preferExact: true), float = CalcFormatter(preferExact: false)
+        let v = AlgebraicEvaluator.evaluateString("63/6*1.25")
+        #expect(exact.format(v) == "105/8")
+        #expect(float.format(v) == "13.125")
+        #expect(exact.format(AlgebraicEvaluator.evaluateString("0.1+0.2")) == "3/10")
+        // Long decimals stay decimal, as on a Casio's natural display.
+        #expect(exact.format(AlgebraicEvaluator.evaluateString("3.14159")) == "3.14159")
+        #expect(exact.format(AlgebraicEvaluator.evaluateString("2.50")) == "5/2")
+        #expect(exact.format(AlgebraicEvaluator.evaluateString("4.0")) == "4")
+        // RPN: 63 ENTER 6 ÷ 1.25 ×.
+        var e = CalculatorEngine(inputMode: .rpn, stackMode: .classic4, angleMode: .deg)
+        for a: CalcAction in [.digit("6"), .digit("3"), .enter, .digit("6"), .divide, .digit("1"), .digit("."), .digit("2"), .digit("5"), .multiply] { e.perform(a) }
+        #expect(e.format(e.currentValue) == "105/8")
+    }
 
     @Test("Exact symbolic linear combinations and complex sqrt in AlgebraicEvaluator")
     func symbolicAndComplexEvaluation() {

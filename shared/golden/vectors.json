@@ -17,7 +17,7 @@
       "{\"square\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"0.25\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1\\/4\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 0.5 square DEG"
   },
@@ -83,7 +83,7 @@
       "{\"cube\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"0.125\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1\\/8\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 0.5 cube DEG"
   },
@@ -149,7 +149,7 @@
       "{\"sqrt\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"0.707106781187\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"√2\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 0.5 sqrt DEG"
   },
@@ -347,7 +347,7 @@
       "{\"abs\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"0.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 0.5 abs DEG"
   },
@@ -479,7 +479,7 @@
       "{\"percent\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"0.005\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1\\/200\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 0.5 percent DEG"
   },
@@ -1997,7 +1997,7 @@
       "{\"acosh\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"acosh domain is [1, ∞)\",\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"0.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"acosh domain is [1, ∞)\",\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 0.5 acosh DEG"
   },
@@ -2393,7 +2393,7 @@
       "{\"pow10\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"3.16227766017\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"√10\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 0.5 pow10 DEG"
   },
@@ -2459,7 +2459,7 @@
       "{\"pow2\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1.41421356237\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"√2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 0.5 pow2 DEG"
   },
@@ -2525,7 +2525,7 @@
       "{\"fibonacci\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"FIB requires integer 0…1000\",\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"0.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"FIB requires integer 0…1000\",\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 0.5 fibonacci DEG"
   },
@@ -2987,7 +2987,7 @@
       "{\"conjugate\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"0.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 0.5 conjugate DEG"
   },
@@ -3053,7 +3053,7 @@
       "{\"realPart\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"0.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 0.5 realPart DEG"
   },
@@ -3251,7 +3251,7 @@
       "{\"bitwiseNot\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Bitwise NOT requires integer\",\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"0.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Bitwise NOT requires integer\",\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 0.5 bitwiseNot DEG"
   },
@@ -3321,7 +3321,7 @@
       "{\"add\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"2.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"5\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 2 0.5 add"
   },
@@ -3399,7 +3399,7 @@
       "{\"subtract\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"3\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 2 0.5 subtract"
   },
@@ -3633,7 +3633,7 @@
       "{\"power\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1.41421356237\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"√2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 2 0.5 power"
   },
@@ -3867,7 +3867,7 @@
       "{\"nCr\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Invalid nCr arguments\",\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"0.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Invalid nCr arguments\",\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 2 0.5 nCr"
   },
@@ -3945,7 +3945,7 @@
       "{\"nPr\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Invalid nPr arguments\",\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"0.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Invalid nPr arguments\",\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 2 0.5 nPr"
   },
@@ -4023,7 +4023,7 @@
       "{\"gcd\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"GCD requires integer operands\",\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"0.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"GCD requires integer operands\",\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 2 0.5 gcd"
   },
@@ -4101,7 +4101,7 @@
       "{\"lcm\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"LCM requires integer operands\",\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"0.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"LCM requires integer operands\",\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 2 0.5 lcm"
   },
@@ -4413,7 +4413,7 @@
       "{\"bitwiseAnd\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Bitwise AND requires integers\",\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"0.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Bitwise AND requires integers\",\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 2 0.5 bitwiseAnd"
   },
@@ -4491,7 +4491,7 @@
       "{\"bitwiseOr\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Bitwise OR requires integers\",\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"0.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Bitwise OR requires integers\",\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 2 0.5 bitwiseOr"
   },
@@ -4569,7 +4569,7 @@
       "{\"bitwiseXor\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Bitwise XOR requires integers\",\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"0.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Bitwise XOR requires integers\",\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 2 0.5 bitwiseXor"
   },
@@ -4647,7 +4647,7 @@
       "{\"shiftLeft\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Shift requires integers\",\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"0.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Shift requires integers\",\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 2 0.5 shiftLeft"
   },
@@ -4725,7 +4725,7 @@
       "{\"shiftRight\":{}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Shift requires integers\",\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"0.5\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"error\":\"Shift requires integers\",\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"2\"},{\"label\":\"X\",\"value\":\"1\\/2\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn 2 0.5 shiftRight"
   },
@@ -5680,7 +5680,7 @@
       "{\"digit\":{\"_0\":\"3\"}}"
     ],
     "angle" : "DEG",
-    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"entry\":\"12.5e-3\",\"exact\":false,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"0.0125\"}],\"wordSize\":64}",
+    "expected" : "{\"afterCursor\":\"\",\"angle\":\"DEG\",\"ans\":\"0\",\"base\":10,\"beforeCursor\":\"\",\"canUndo\":true,\"entry\":\"12.5e-3\",\"exact\":true,\"expression\":\"\",\"lastExpression\":\"\",\"mode\":\"RPN\",\"settings\":{\"format\":\"NORM\",\"places\":4,\"preferExact\":true,\"siPrefixes\":true,\"thousandsSeparator\":true,\"unlimitedStack\":false},\"signed\":true,\"stack\":[{\"label\":\"T\",\"value\":\"0\"},{\"label\":\"Z\",\"value\":\"0\"},{\"label\":\"Y\",\"value\":\"0\"},{\"label\":\"X\",\"value\":\"1\\/80\"}],\"wordSize\":64}",
     "mode" : "RPN",
     "name" : "rpn typing in progress"
   },

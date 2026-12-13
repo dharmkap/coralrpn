@@ -40,14 +40,14 @@
         <p>
           <strong>Coral RPN</strong> is designed to respect your privacy completely. We do not collect,
           store, sell, or share any personal information. On iPhone and iPad, Coral sends no usage analytics or
-          diagnostic telemetry at all; on Android, the Math Scanner uses Google's ML Kit, which reports
+          diagnostic telemetry at all; on Android, the Math Scanner and History explanations use Google's ML Kit, which reports
           diagnostics to Google as described in section 4.
         </p>
 
         <h2>1. Data Collection &amp; Tracking</h2>
         <ul>
           <li><strong>No Personal Data Collected:</strong> Coral RPN does not require an account and never collects your name, email address or location. Coral itself never collects device identifiers.</li>
-          <li><strong>No Analytics or Ads:</strong> Coral RPN contains no advertising SDKs, tracking pixels, or analytics libraries. The one exception is Google's ML Kit in the Android Math Scanner (section 4).</li>
+          <li><strong>No Analytics or Ads:</strong> Coral RPN contains no advertising SDKs, tracking pixels, or analytics libraries. The one exception is Google's ML Kit in the Android Math Scanner and History explanations (section 4).</li>
         </ul>
 
         <h2>2. On-Device Storage</h2>
@@ -80,17 +80,19 @@
         <p>
           If you use the Math Scanner, camera images and selected photos are processed entirely on-device
           using Apple Intelligence's on-device model or Apple's Vision framework to recognize mathematical expressions and are never uploaded to
-          any server. On Android, the Math Scanner recognizes text on your device with Google's ML Kit; your
-          photos are not uploaded. All natural-language AI assistance runs 100% on-device on both platforms.
+          any server. On Android, the Math Scanner reads the photo on your device with Gemini Nano, Google's on-device AI model
+          (through ML Kit and Android's AICore service), on phones that have it, and otherwise with ML Kit's text
+          recognition; your photos are not uploaded. On phones with Gemini Nano, History explanations are also written
+          on-device by Gemini Nano. Coral never downloads Gemini Nano unless you tap <strong>Download Gemini Nano</strong> in the scanner. All natural-language AI assistance runs 100% on-device on both platforms.
         </p>
 
         <h2>4. Google ML Kit on Android</h2>
         <p>
-          When you use the Math Scanner on Android, Google's ML Kit (provided through Google Play services)
-          sends Google diagnostic and usage information: device model and OS version, app package name and
-          version, a device or installation identifier, performance metrics, error codes and API settings such
-          as image size. Google uses it to measure and improve ML Kit; it is encrypted in transit and, according
-          to Google, not transferred to third parties. Google's list does not include your photos or the recognized text.
+          When you use the Math Scanner or History's ✨ Explain on Android, Google's ML Kit (provided through Google Play
+          services and, for Gemini Nano, Android's AICore) sends Google diagnostic and usage information: device model
+          and OS version, app package name and version, a device or installation identifier, performance metrics,
+          error codes, API settings such as image size, and for Gemini Nano the configured languages. Google uses it to measure and improve ML Kit; it is encrypted in transit and, according
+          to Google, not transferred to third parties. According to Google, Gemini Nano and ML Kit process your photos, prompts and results on the device and do not send them to Google; its list does not include your photos, the recognized text or explanations.
           The developer does not receive this data. See
           <a href="https://developers.google.com/ml-kit/android-data-disclosure">Google's ML Kit data disclosure</a>.
         </p>

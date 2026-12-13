@@ -8,6 +8,7 @@ DUAL INPUT MODES: RPN AND ALGEBRAIC
 EXACT SYMBOLIC MATH
 • Keep exact fractions, multiples of π, radicals and combinations such as (15π + 8)/10.
 • Tap EXACT / FLT on the display to switch between exact form and high-precision decimals.
+• Short decimals you type stay exact too: 63 ÷ 6 × 1.25 shows 105/8.
 
 SCIENTIFIC, NUMBER THEORY AND ENGINEERING
 • Trig and inverse trig (DEG, RAD, GRAD), hyperbolic functions, ln and eˣ, log and 10ˣ, log to any base, powers and roots, 1/x and arbitrary-precision x!.
@@ -21,9 +22,10 @@ BUILT-IN WORKSPACES
 • STAT: descriptive statistics, regressions with R², and Normal, Binomial and Poisson distributions.
 • GRAPH: multi-function graphing with pan, zoom and trace, plus roots, derivatives and integrals.
 • FIN: time value of money (N, I/Y, PV, PMT, FV) and quadratic/cubic root solver, complex roots included.
-• PROG: custom formulas, keystroke program recording, and formula/program export and import.
+• PROG: custom formulas, keystroke program recording, and formula/program sharing, export and import.
 • Coral AI: ask math, unit or loan questions in plain words. It runs on your device, and every number comes from Coral's exact engine with its expression and RPN keystrokes.
-• Math Scanner: photograph a printed or handwritten equation and check the recognized expression before using it.
+• Math Scanner: photograph a printed or handwritten equation and check the recognized expression before using it. On phones with Gemini Nano, Google's on-device AI reads fractions, π and √.
+• History explanations: tap ✨ on any result for an explanation, written on-device by Gemini Nano where available.
 • Last Result home-screen widget.
 
 KEY HELP

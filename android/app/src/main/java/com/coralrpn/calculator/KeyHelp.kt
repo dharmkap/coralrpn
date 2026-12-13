@@ -160,14 +160,14 @@ fun QuickGuideSheet(onDismiss: () -> Unit) {
         "Workspaces, AI, Scanner & Explanations" to listOf(
             "The palette strip above the keys opens MAT, UNIT, STAT, GRAPH, FIN, PROG and AI; CPLX and BASE swap in extra keys. Each workspace has its own ? help.",
             "Open **AI** to ask math, unit or finance questions in plain English, see the RPN keystrokes, and push verified results to `X`.",
-            "Tap the **scanner icon** inside **AI** to read a printed or handwritten equation from the camera or a photo. Check the recognized expression before using it: handwriting can be misread.",
-            "Tap the **✨ button** next to any entry in **History** for a step-by-step explanation.",
+            "Tap the **scanner icon** inside **AI** to read a printed or handwritten equation from the camera or a photo. On phones with **Gemini Nano**, Google's on-device AI model reads it, fractions, π and √ included; otherwise text recognition does. Check the recognized expression before using it: handwriting can be misread.",
+            "Tap the **✨ button** next to any entry in **History** for an explanation: written by **Gemini Nano** on phones that have it, otherwise a step-by-step breakdown.",
         ),
         "Calculate Anywhere, Widget, Backup & Sharing" to listOf(
             "Select math in any app, such as `12×7` or `convert 100 km to mi`, and choose **Calculate with Coral** from the selection menu.",
             "Add the **Last Result** widget to your home screen to see your latest answer at a glance.",
             "With Android backup on, your history, variables, formulas and programs come back when you reinstall or move to a new phone.",
-            "In **Programs & Formulas**, tap **⋮** to export or import formulas and programs as a file, the same format as Coral on iPhone and iPad.",
+            "In **Programs & Formulas**, tap **⋮** to share, export or import formulas and programs as a file, the same format as Coral on iPhone and iPad.",
         ),
     )
     ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
